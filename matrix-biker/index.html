@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>Matrix-Biker 2036</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Matrix-Biker">
+<style>
+  /* Oberfläche im Design des 3D-Players, farbinvertiert (Duke Jera 03.12.): schwarz, Weiß als Akzent, graue Ränder.
+     Alles läuft in einem festen Rahmen 9:16 (Handy hochkant) und scrollt nicht. Oben immer die 3D-Bühne. */
+  :root {
+    --bg: #000; --panel: #000; --rand: #262626; --knopf-rand: #4a4a4a; --text: #eee; --leise: #999; --hover: #161616;
+    --akzent: #eee; --akzent-text: #000;
+    --gruen: #39ff88; --ice: #ff4d4d; --gold: #ffa64d;
+    /* W6-Seiten farbig (Duke Jera, 14.12.2026): 1 Dunkelrot, 2 bis 4 Schwarz, 5 und 6 Neongrün */
+    --w6-eins: #8b1010; --w6-mitte: #000000; --w6-erfolg: #39ff88;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; -webkit-text-size-adjust: 100%; }
+  body { color: var(--text); font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; justify-content: center; }
+  .app { container-type: inline-size; position: relative; width: min(100vw, calc(100dvh * 9 / 16)); height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+    padding-bottom: env(safe-area-inset-bottom); }
+  .hide { display: none !important; }
+  .klein { font-size: 11.5px; color: var(--leise); }
+  button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .knopf, .haupt, .zweit, .neben, .opt, .kaufknopf, .hosts button {
+    border: 1px solid var(--knopf-rand); border-radius: 7px; background: var(--panel); color: var(--text); font-size: 13px; }
+  .zweit:hover, .neben:hover, .opt:hover, .kaufknopf:hover, .hosts button:hover { background: var(--hover); }
+  .haupt { display: block; width: 100%; padding: 10px; background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); font-weight: 600; font-size: 14px; }
+  .haupt:hover { background: #ccc; }
+  .zweit { display: block; width: 100%; margin-top: 6px; padding: 9px; font-weight: 600; }
+  .neben { padding: 4px 9px; color: var(--leise); font-size: 11.5px; background: rgba(0,0,0,.55); }
+
+  /* Bühne: Höhe je Ansicht */
+  /* Die Felder unten nehmen nur ihre Inhaltshöhe, die Bühne den ganzen Rest (Duke Jera 05.12.), mindestens 160 px */
+  .buehne { position: relative; flex: 1 1 0; min-height: 160px; background: #000; }
+  /* Bühne so breit wie die Felder darunter (Duke Jera 03.12.), nur im Intro randlos */
+  .buehne { margin: 8px 12px 0; border: 1px solid var(--rand); border-radius: 8px; overflow: hidden; }
+  .app[data-ansicht="intro"] .buehne { margin: 0; border: 0; border-radius: 0; }
+  .app[data-ansicht="intro"] .unten { display: none; }
+  .buehne canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .hud { position: absolute; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+    font-size: 11.5px; color: rgba(238,238,238,.85); text-shadow: 0 1px 3px #000; font-variant-numeric: tabular-nums; }
+  .hud.oben { top: 8px; } .hud.unten { bottom: 9px; align-items: flex-end; }
+  .hud b { color: #fff; }
+  .hud button { pointer-events: auto; }
+  .hud .abst { text-align: right; line-height: 1.1; }
+  .hud .abst b { font-size: 24px; font-weight: 600; display: block; }
+  .hud .abst b.eng { color: var(--ice); }
+  .fortschritt { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.12); }
+  .fortschritt i { display: block; height: 100%; background: var(--gruen); box-shadow: 0 0 6px var(--gruen); transition: width .4s; }
+
+  /* Intro */
+  .intro { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 32% at 50% 47%, rgba(0,0,0,.72), rgba(0,0,0,0)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; z-index: 3; }
+  .intro h1 { margin: 0; white-space: nowrap; font-size: 30px; font-size: 8.4cqw; font-weight: 800; letter-spacing: .14em; color: var(--gruen);
+    text-shadow: 0 0 14px rgba(57,255,136,.7), 0 0 2px #fff; padding-left: .14em; }
+  .intro .jahr { font-size: 15px; letter-spacing: .6em; color: #fff; padding-left: .6em; margin-bottom: 26px; }
+  .intro .enter { padding: 10px 36px; border: 1px solid #fff; border-radius: 7px; background: rgba(0,0,0,.5); color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .3em; padding-left: calc(36px + .3em); }
+  .intro .enter:hover { background: #fff; color: #000; }
+  .intro .fuss { position: absolute; bottom: 14px; font-size: 11px; color: var(--leise); letter-spacing: .1em; }
+
+  /* Unterer Bereich */
+  .unten { flex: 0 1 auto; min-height: 0; max-height: calc(100% - 168px); overflow-y: auto; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--rand); border-radius: 8px; padding: 9px 10px; }
+
+  /* Monitore in einer Zeile */
+  .monitore { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; align-items: end; }
+  .monitor-kopf { display: flex; justify-content: space-between; font-size: 11px; color: var(--leise); margin-bottom: 3px; }
+  .kaestchen { display: grid; gap: 2px; }
+  .kaestchen span { height: 11px; border: 1px solid var(--knopf-rand); border-radius: 2px; background: #000; }
+  .kaestchen span.voll { background: #4a0f0f; border-color: var(--ice); box-shadow: inset 0 0 0 2px #a33; }
+  .ow { height: 11px; background: #111; border: 1px solid var(--rand); border-radius: 5px; overflow: hidden; }
+  .ow i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--ice)); transition: width .4s; }
+
+  /* Hinderniskarte */
+  .hname { font-size: 15px; font-weight: 700; margin: 0 0 1px; }
+  .htext { color: var(--leise); font-size: 12px; margin: 0 0 7px; }
+  .opt { display: block; width: 100%; text-align: left; padding: 7px 10px; margin-bottom: 5px; }
+  .opt:last-child { margin-bottom: 0; }
+  .opt-kopf { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 13.5px; }
+  .opt-kopf .chance { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .opt-zeile { font-size: 11.5px; color: var(--leise); margin-top: 1px; }
+  .opt .art { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #777; margin-right: 6px; }
+  .plus { color: var(--gruen); font-weight: 600; } .minus { color: var(--ice); font-weight: 600; }
+
+  /* Würfel: Farbe je Seite, Zahl gut lesbar (weiß auf Rot und Schwarz, schwarz auf Grün) */
+  .pool { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; }
+  .die { width: 26px; height: 26px; border: 1px solid #555; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--w6-mitte); color: #fff; }
+  .die.hit { background: var(--w6-erfolg); border-color: var(--w6-erfolg); color: #000; box-shadow: 0 0 5px rgba(57,255,136,.5); }
+  .die.one { background: var(--w6-eins); border-color: #c23030; color: #fff; }
+  .die.rolling { animation: shake .5s ease-in-out; }
+  @keyframes shake { 0%,100%{transform:rotate(0) scale(1);} 20%{transform:rotate(-10deg) scale(1.1);} 50%{transform:rotate(8deg) scale(.95);} 80%{transform:rotate(-4deg) scale(1.04);} }
+  .wreihe { display: grid; grid-template-columns: 82px 1fr; gap: 6px; align-items: center; margin-top: 4px; }
+  .wl { font-size: 10.5px; color: var(--leise); line-height: 1.2; }
+  .wl b { color: var(--text); font-weight: 600; }
+  .knopfreihe { display: flex; gap: 6px; }
+  .knopfreihe .haupt, .knopfreihe .zweit { flex: 1; margin-top: 0; }
+  .wurfkopf { display: flex; justify-content: space-between; font-size: 11px; color: var(--leise); margin-top: 4px; }
+  .ergtitel { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+  .ergtitel.gut { color: var(--gruen); } .ergtitel.schlecht { color: var(--ice); } .ergtitel.gold { color: var(--gold); }
+  .zeilen { margin: 6px 0 8px; padding: 0; list-style: none; }
+  .zeilen li { padding: 2px 0; border-top: 1px solid var(--rand); font-size: 12px; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 600; padding: 0 6px; border-radius: 9px; margin-left: 5px; }
+  .badge.patzer { background: #2a1a05; color: var(--gold); border: 1px solid #6b4a13; }
+  .topf { height: 10px; background: #111; border: 1px solid var(--rand); border-radius: 5px; overflow: hidden; margin: 3px 0 2px; }
+  .topf i { display: block; height: 100%; background: var(--gold); transition: width .4s; }
+
+  /* Werkstatt */
+  .statzeile { display: flex; align-items: center; justify-content: space-between; padding: 2px 0; border-top: 1px solid var(--rand); gap: 8px; }
+  .statzeile .wert { font-variant-numeric: tabular-nums; color: var(--leise); font-size: 12px; margin-right: 8px; white-space: nowrap; }
+  .kaufknopf { min-width: 38px; height: 27px; padding: 0 8px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+  .kaufknopf:disabled, .hosts button:disabled { opacity: .35; cursor: default; background: var(--panel); }
+  .karma, .euro { font-weight: 600; }
+  .hosts { display: flex; gap: 5px; margin: 4px 0 3px; }
+  .hosts button { flex: 1; padding: 5px 0; font-weight: 600; }
+  .hosts button.an { background: var(--akzent); border-color: var(--akzent); color: var(--akzent-text); }
+  h2, .gruppe { font-size: 10.5px; text-transform: uppercase; letter-spacing: .6px; color: #777; font-weight: 700; margin: 6px 0 2px; }
+  h2 { margin: 0; }
+  .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .fusszeile { display: flex; justify-content: space-between; gap: 8px; }
+
+  /* Ebene für Regeln und Protokoll */
+  .ebene { position: absolute; inset: 0; z-index: 10; background: rgba(0,0,0,.92); padding: 14px 14px 12px; display: flex; flex-direction: column; }
+  .ebene .inhalt { flex: 1; overflow-y: auto; font-size: 12.5px; color: #ccc; }
+  .ebene ul, .ebene ol { padding-left: 18px; margin: 6px 0; }
+  .ebene li { margin-bottom: 5px; }
+  .ende-titel { font-size: 20px; font-weight: 800; letter-spacing: .06em; margin: 0 0 4px; }
+  .ende-titel.sieg { color: var(--gruen); } .ende-titel.nl { color: var(--ice); }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-ansicht="intro">
+
+  <div class="buehne">
+    <canvas id="szene" role="img" aria-label="Dein Lichtbike vor dem Ice"></canvas>
+    <div class="hud oben" id="hudOben">
+      <span id="kopfRunde"></span>
+      <span class="abst" id="hudAbstand"><b id="rAbstand"></b>Abstand</span>
+    </div>
+    <div class="hud unten" id="hudUnten">
+      <span id="rZielLabel" class="klein"></span>
+      <button class="neben" id="btnProtokoll">Protokoll</button>
+      <button class="neben" id="btnRegeln">Regeln</button>
+    </div>
+    <div class="fortschritt" id="fortschritt"><i id="fBalken"></i></div>
+
+    <div class="intro" id="intro">
+      <h1>MATRIX-BIKER</h1>
+      <div class="jahr">2036</div>
+      <button class="enter" id="btnEnter">ENTER</button>
+      <div class="fuss">Blackrock 2036 · Solo-Fassung 0.13.5 · 15.12.2026</div>
+    </div>
+  </div>
+
+  <div class="unten" id="unten">
+    <!-- Werkstatt -->
+    <section id="garage" class="hide">
+      <div class="panel">
+        <div class="kopfzeile" style="align-items:center"><h2>Host</h2><div class="hosts" id="gHosts" style="flex:1;margin:0 0 0 10px"></div></div>
+        <div class="klein" id="gHostZeile"></div>
+      </div>
+      <div class="panel" style="margin-top:8px">
+        <div class="kopfzeile"><h2>Werkstatt</h2><span><span class="karma" id="gKarma"></span> Erfahrung · <span class="euro" id="gEuro"></span></span></div>
+        <div class="gruppe">Fertigkeiten, je 3 Erfahrung</div>
+        <div id="gKarmaWerte"></div>
+        <div class="gruppe">Cyberdeck, mit Euro aus dem CPU-Hack</div>
+        <div id="gEuroWerte"></div>
+      </div>
+      <button class="haupt" id="btnStart" style="margin-top:8px">Rennen starten</button>
+      <span class="hide"><b id="gpF"></b><b id="gpH"></b><b id="gpW"></b><span id="gZeile"></span></span>
+    </section>
+
+    <!-- Rennen -->
+    <section id="rennen" class="hide">
+      <div class="panel monitore">
+        <div><div class="monitor-kopf"><span>Zustand</span><span id="rZustand"></span></div><div class="kaestchen" id="rKaestchen"></div></div>
+        <div><div class="monitor-kopf"><span>Ortung</span><span id="rOw"></span></div><div class="ow"><i id="rOwBalken"></i></div></div>
+      </div>
+
+      <div class="panel" id="karte" style="margin-top:8px">
+        <p class="hname" id="hName"></p>
+        <p class="htext" id="hText"></p>
+        <div id="hOpts"></div>
+      </div>
+
+      <div class="panel hide" id="ziel" style="margin-top:8px">
+        <p class="ergtitel gut">Ziellinie erreicht</p>
+        <p class="htext">Vor dir die Schaltzentrale. Sieg mitnehmen oder die CPU knacken?</p>
+        <ul class="zeilen" id="zielZeilen"></ul>
+        <div class="knopfreihe"><button class="haupt" id="btnCpu">CPU knacken</button><button class="zweit" id="btnAussteigen">Aussteigen</button></div>
+      </div>
+
+      <div class="panel hide" id="ergebnis" style="margin-top:8px">
+        <p class="ergtitel" id="eTitel"></p>
+        <div id="eTopf"></div>
+        <div id="eWuerfe"></div>
+        <ul class="zeilen" id="eZeilen"></ul>
+        <div class="knopfreihe"><button class="haupt" id="btnWeiter">Weiter</button><button class="zweit hide" id="btnCpuAus">Aussteigen</button></div>
+      </div>
+    </section>
+
+    <!-- Ende -->
+    <section id="ende" class="hide">
+      <div class="panel" style="text-align:center">
+        <div class="ende-titel" id="endeTitel"></div>
+        <p id="endeText" style="margin:0 0 6px"></p>
+        <p class="klein" id="endeWerte" style="margin:0"></p>
+      </div>
+      <button class="haupt" id="btnGarage" style="margin-top:8px">Zur Werkstatt</button>
+    </section>
+  </div>
+
+  <!-- Ebene für Regeln und Protokoll -->
+  <div class="ebene hide" id="ebene">
+    <div class="kopfzeile" style="margin-bottom:8px"><h2 id="ebeneTitel"></h2><button class="neben" id="btnEbeneZu">Schließen</button></div>
+    <div class="inhalt" id="ebeneInhalt"></div>
+  </div>
+  <div class="hide" id="regelnText">
+    <ul>
+      <li>Halte 10 Runden durch. Das Ice jagt dich, der Abstand zeigt, wie dicht es dran ist.</li>
+      <li>W6-Pool, 5 und 6 sind Erfolge. Der Wert in eckigen Klammern ist das Limit: mehr Erfolge zählen nicht. Mehr als die Hälfte Einsen: Fehlschlag, das Ice holt 2 Abstand auf. Fehlschlag ohne einen Erfolg: Katastrophe (gleiche Folge).</li>
+      <li>Fahren (Hausregel Matrixfahrt): Computer + <span data-attr="LOG">Code</span> [Rechenleistung].</li>
+      <li>Hacken (Schnellhack): Hacking + <span data-attr="LOG">Code</span> [Tarnung] gegen Hoststufe + Host-Firewall. Die Erfolge des Hosts mindern deine und treiben die Ortung.</li>
+      <li>Das Ice verfolgt dich: alle 3 Kampfrunden steigt die Ortung um 1. Bei 40: Zugriff, du fliegst raus.</li>
+      <li>Holt dich das Ice ein (Jäger-Ice): Angriff Hoststufe × 2 [Host-Angriff] gegen Ausweichen <span data-attr="INT">Radar</span> + Firewall. Trifft es, ist der Schaden Host-Angriff + Nettoerfolge, du widerstehst mit Gerätestufe + Firewall. Danach steht der Abstand wieder auf 2.</li>
+      <li>Zustand 8 + Gerätestufe / 2. Voll: Flatline. Nach 10 Runden: Ziellinie, Erfahrung in Höhe der Host-Stufe.</li>
+      <li>An der Ziellinie kannst du aussteigen oder die CPU knacken: verlängerte Hack-Probe, dein Pool sinkt je Wurf um 1, das Ice rückt jede Runde näher. Gelingt es, gibt es Euro für das Cyberdeck. Flatline oder Zugriff in der CPU kostet den Sieg.</li>
+      <li>Niederlage bringt 1 Erfahrung. Nach 3 Siegen auf einem Host wird der nächste frei. Erfahrung steigert Fertigkeiten und Attribute, Euro das Cyberdeck (Rechenleistung, Firewall und Tarnung bis Gerätestufe + 3).</li>
+    </ul>
+  </div>
+  <div style="position:absolute;bottom:14px;right:14px;z-index:11" class="hide" id="resetFeld"><button class="neben" id="btnReset">Fortschritt zurücksetzen</button></div>
+</div>
+
+<script>
+/* ENGINE-START: Regelkern. sim.js liest genau diesen Block, daher keine DOM-Zugriffe hier. */
+var MJ = (function () {
+  /* Regeln (Hausregeln von Duke Jera):
+     - Matrixfahrt: Computer + Code [Rechenleistung]
+     - Schnellhack: Hacking + Code [Tarnung] gegen Hoststufe + Host-Firewall
+     - Ice-Angriff: Hoststufe x 2 [Host-Angriff] gegen Radar + Firewall (Ausweichen),
+       Schaden Host-Angriff + Nettoerfolge, Widerstand Gerätestufe + Firewall, Zustand 8 + GS/2
+     - Ortung: eigene Hacks um die Verteidigungserfolge des Hosts, dazu +1 alle 3 Kampfrunden, weil ein Ice verfolgt
+     Vorläufig: Host-Attribute Angriff = Stufe + 1, Firewall = Stufe + 2. */
+  var REGEL = {
+    start: 5, runden: 10, owMax: 40, schleudern: 2, owIntervall: 3, owJeIntervall: 1, patzerAbstand: 2,
+    hostStart: 3, hostMax: 6, siegeFuerNaechstenHost: 3,
+    karmaNiederlage: 1, karmaKosten: 3,                          // Sieg bringt Erfahrung = Host-Stufe
+    cpuArbeitswertPlus: 1, cpuEuroJeStufe: 2000, cpuIceJeWurf: 1  // CPU: Arbeitswert = Host-Stufe + Plus
+  };
+  var START = { c: 3, h: 4, log: 5, int: 4, gs: 2, dv: 5, fw: 2, sl: 3 };   // Startwerte, vorläufig
+  /* Zentrales Attribut-Mapping (Duke Jera 14.12.2026), die internen Keys bleiben.
+     Im Spiel genutzt: LOG (Code) und INT (Radar). Die übrigen sind ungenutzt und stehen nur für später hier.
+     Achtung: WIL → Firewall kollidiert mit der Deck-Firewall (fw); WIL ist ungenutzt, Entscheid offen. */
+  var ATTR_NAMEN = {
+    KON: { name: 'Chassis', kurz: 'CHS' }, GES: { name: 'Präzision', kurz: 'PRÄ' }, REA: { name: 'Taktrate', kurz: 'TAK' },
+    STR: { name: 'Servo', kurz: 'SRV' }, WIL: { name: 'Firewall', kurz: 'FIR' }, LOG: { name: 'Code', kurz: 'COD' },
+    INT: { name: 'Radar', kurz: 'RAD' }, CHA: { name: 'Signal', kurz: 'SIG' }, EDG: { name: 'Exploit', kurz: 'EXP' },
+    RES: { name: 'Bandbreite', kurz: 'BAN' }, ESS: { name: 'Integrität', kurz: 'ITG' }
+  };
+  var NAMEN = { c: 'Computer', h: 'Hacking', log: ATTR_NAMEN.LOG.name, int: ATTR_NAMEN.INT.name, gs: 'Gerätestufe', dv: 'Rechenleistung', fw: 'Firewall', sl: 'Tarnung' };
+  var KARMA_WERTE = ['c', 'h', 'log', 'int'];
+  var EURO_WERTE = ['gs', 'dv', 'fw', 'sl'];
+  function maxWert(ch, k) { if (k === 'gs') return 3; if (k === 'dv' || k === 'fw' || k === 'sl') return ch.gs + 3; return 6; }
+  function euroPreis(k, neueStufe) { return k === 'gs' ? 7500 * neueStufe : 1500 * neueStufe; }
+
+  var HINDERNISSE = [
+    { id: 'mauer', name: 'Lichtmauer', text: 'Eine Wand aus hartem Licht schießt vor dir aus dem Raster.', opts: [
+      { name: 'Wandritt', probe: 'fahren', sw: 3, ok: { d: 2 }, fail: { d: -1 } },
+      { name: 'Ausweichen', probe: 'fahren', sw: 1, ok: { d: 0 }, fail: { d: -1 } },
+      { name: 'Lücke hacken', probe: 'hacken', sw: 2, ok: { d: 4, iceAus: true }, fail: { d: -1 } } ] },
+    { id: 'tor', name: 'Torbogen', text: 'Ein Datentor pulsiert im Takt, offen, zu, offen.', opts: [
+      { name: 'Timing treffen', probe: 'fahren', sw: 2, ok: { d: 1 }, fail: { d: -2 } },
+      { name: 'Auf die nächste Öffnung warten', probe: null, sw: 0, ok: { d: -1 }, fail: { d: -1 } },
+      { name: 'Tor offen halten', probe: 'hacken', sw: 2, ok: { d: 4, iceAus: true }, fail: { d: -1 } } ] },
+    { id: 'glitch', name: 'Scharfe Kurve an einer Mauerecke', text: 'Die Bahn knickt an einer Lichtmauer scharf ab.', opts: [
+      { name: 'Vollgas', probe: 'fahren', sw: 3, ok: { d: 3 }, fail: { d: -2 } },
+      { name: 'Abbremsen', probe: 'fahren', sw: 1, ok: { d: 0 }, fail: { d: -1 } },
+      { name: 'Ecke durchlässig hacken', probe: 'hacken', sw: 3, ok: { d: 5, iceAus: true }, fail: { d: -1 } } ] },
+    { id: 'schlucht', name: 'Rasterschlucht', text: 'Das Raster reißt auf. Darunter nur schwarzes Rauschen.', opts: [
+      { name: 'Sprung', probe: 'fahren', sw: 4, ok: { d: 4 }, fail: { d: -2, schaden: 3 } },
+      { name: 'Umweg am Rand', probe: 'fahren', sw: 2, ok: { d: -1 }, fail: { d: -2 } },
+      { name: 'Lichtbrücke hacken', probe: 'hacken', sw: 3, ok: { d: 5, iceAus: true }, fail: { d: -1 } } ] },
+    { id: 'labyrinth', name: 'Spurenlabyrinth', text: 'Hunderte alte Lichtspuren kreuzen sich. Jede kann eine Falle sein.', opts: [
+      { name: 'Ideallinie finden', probe: 'fahren', sw: 2, ok: { d: 1 }, fail: { d: -1, schaden: 1 } },
+      { name: 'Durchtasten', probe: null, sw: 0, ok: { d: -2 }, fail: { d: -2 } },
+      { name: 'Spuren abschalten', probe: 'hacken', sw: 2, ok: { d: 4, iceAus: true }, fail: { d: -1 } } ] }
+  ];
+
+  function fahren(ch) { return ch.c + ch.log; }          // Limit Rechenleistung
+  function hacken(ch) { return ch.h + ch.log; }          // Limit Tarnung
+  function fahrLimit(ch) { return ch.dv; }
+  function hackLimit(ch) { return ch.sl; }
+  function ausweichen(ch) { return ch.int + ch.fw; }
+  function widerstand(ch) { return ch.gs + ch.fw; }
+  function cmMax(ch) { return 8 + Math.ceil(ch.gs / 2); }
+  function hostPool(st) { return 2 * st.host; }            // IC-Angriff
+  function hostAngriff(st) { return st.host + 1; }         // Limit und Grundschaden des IC (Vorschlag)
+  function hostVert(st) { return st.host + st.host + 2; }  // Hoststufe + Firewall (Firewall = Stufe + 2, Vorschlag)
+  function arbeitswert(st) { return st.host + REGEL.cpuArbeitswertPlus; }
+  function beute(st) { return st.host * REGEL.cpuEuroJeStufe; }
+
+  function wuerfle(n, rng) {
+    var v = [], hits = 0, ones = 0;
+    for (var i = 0; i < n; i++) { var w = 1 + Math.floor(rng() * 6); v.push(w); if (w >= 5) hits++; if (w === 1) ones++; }
+    var glitch = n > 0 && ones * 2 > n;
+    return { v: v, hits: hits, ones: ones, glitch: glitch, crit: glitch && hits === 0 };
+  }
+
+  /* Wahrscheinlichkeiten für Chance-Anzeige und Simulations-KI */
+  function binom(n, p) {
+    var a = [1];
+    for (var i = 0; i < n; i++) { var b = new Array(a.length + 1).fill(0); for (var k = 0; k < a.length; k++) { b[k] += a[k] * (1 - p); b[k + 1] += a[k] * p; } a = b; }
+    return a;
+  }
+  function pMind(n, k, lim) { if (lim !== undefined && k > lim) return 0; var a = binom(n, 1 / 3), s = 0; for (var i = k; i <= n; i++) s += a[i]; return s; }
+  function pHack(n, k, host, lim) {
+    var a = binom(n, 1 / 3), h = binom(host, 1 / 3), s = 0;
+    for (var i = 0; i <= n; i++) for (var j = 0; j <= host; j++) if (Math.min(i, lim === undefined ? i : lim) - j >= k) s += a[i] * h[j];
+    return s;
+  }
+  function pPatzer(n) { var a = binom(n, 1 / 6), s = 0; for (var i = 0; i <= n; i++) if (i * 2 > n) s += a[i]; return s; }
+  function chance(st, o) {
+    if (!o.probe) return 1;
+    if (o.probe === 'fahren') return pMind(fahren(st.ch), o.sw, fahrLimit(st.ch));
+    return pHack(hacken(st.ch), o.sw, hostVert(st), hackLimit(st.ch));
+  }
+
+  function neuesRennen(ch, host) {
+    return { ch: JSON.parse(JSON.stringify(ch)), host: host || REGEL.hostStart, runde: 1, dist: REGEL.start, schaden: 0, cm: cmMax(ch), ow: 0,
+      gehackt: false, iceAus: false, ende: null, hIdx: -1, hacks: 0, eingeholt: 0, cpu: null, euro: 0 };
+  }
+  function zieheHindernis(st, rng) {
+    var i;
+    do { i = Math.floor(rng() * HINDERNISSE.length); } while (i === st.hIdx);
+    st.hIdx = i;
+    return HINDERNISSE[i];
+  }
+
+  /* gemeinsamer Teil: Abstand ändern, Einholen, Ortungs-Scan, Ende prüfen */
+  function abschluss(st, ev, d, rng) {
+    if (ev.patzer) d -= REGEL.patzerAbstand;
+    if (st.iceAus && d < 0) { d = 0; ev.iceAusGenutzt = true; }
+    st.iceAus = false;
+    if (ev.iceAusNeu) st.iceAus = true;
+    ev.dDist = d;
+    st.dist += d;
+    st.schaden += ev.schaden;
+    if (st.dist <= 0) {
+      var ice = wuerfle(hostPool(st), rng); ice.eff = Math.min(ice.hits, hostAngriff(st));
+      var aus = wuerfle(ausweichen(st.ch), rng), netto = ice.eff - aus.hits, wid = null, dw = 0, s = 0;
+      if (netto > 0) { dw = hostAngriff(st) + netto; wid = wuerfle(widerstand(st.ch), rng); s = Math.max(0, dw - wid.hits); }
+      st.schaden += s; st.dist = REGEL.schleudern; st.eingeholt++;
+      ev.angriff = { ice: ice, aus: aus, netto: Math.max(0, netto), dw: dw, wid: wid, schaden: s };
+    }
+    if (st.runde % REGEL.owIntervall === 0) { st.ow += REGEL.owJeIntervall; ev.scan = REGEL.owJeIntervall; }   // Ice verfolgt: +1 alle 3 KR
+    if (st.schaden >= st.cm) { st.schaden = st.cm; st.ende = 'flatline'; }
+    else if (st.ow >= REGEL.owMax) st.ende = 'konvergenz';
+  }
+  function hackWurf(st, ev, n, rng) {
+    ev.wurf = wuerfle(n, rng); ev.wurf.eff = Math.min(ev.wurf.hits, hackLimit(st.ch)); ev.limit = hackLimit(st.ch);
+    ev.host = wuerfle(hostVert(st), rng);
+    ev.netto = Math.max(0, ev.wurf.eff - ev.host.hits);
+    ev.patzer = ev.wurf.glitch;
+    ev.owPlus = ev.host.hits;                                // Verteidigungserfolge des Hosts
+    st.ow += ev.owPlus; st.gehackt = true; st.hacks++;
+  }
+  function leeresEv(st) {
+    return { runde: st.runde, host: null, wurf: null, netto: null, erfolg: true, patzer: false, dDist: 0, schaden: 0, owPlus: 0,
+      iceAusGenutzt: false, iceAusNeu: false, angriff: null, scan: null, ende: null };
+  }
+
+  function waehle(st, oi, rng) {
+    var h = HINDERNISSE[st.hIdx], o = h.opts[oi], ev = leeresEv(st);
+    ev.hindernis = h.name; ev.option = o.name; ev.probe = o.probe; ev.sw = o.sw;
+    if (o.probe === 'fahren') {
+      ev.wurf = wuerfle(fahren(st.ch), rng); ev.wurf.eff = Math.min(ev.wurf.hits, fahrLimit(st.ch)); ev.limit = fahrLimit(st.ch);
+      ev.erfolg = ev.wurf.eff >= o.sw; ev.patzer = ev.wurf.glitch;
+    } else if (o.probe === 'hacken') {
+      hackWurf(st, ev, hacken(st.ch), rng);
+      ev.erfolg = ev.netto >= o.sw;
+    }
+    var r = ev.erfolg ? o.ok : o.fail;
+    ev.schaden = r.schaden || 0;
+    ev.iceAusNeu = !!(ev.erfolg && r.iceAus);
+    abschluss(st, ev, r.d, rng);
+    if (!st.ende) { if (st.runde >= REGEL.runden) st.ende = 'sieg'; else st.runde++; }
+    ev.ende = st.ende;
+    return ev;
+  }
+
+  /* CPU-Finale nach der Ziellinie: verlängerte Hack-Probe */
+  function cpuStart(st) { st.cpu = { pool: hacken(st.ch), topf: 0, wuerfe: 0, aw: arbeitswert(st), status: 'laeuft' }; st.ende = null; }
+  function cpuWurf(st, rng) {
+    st.runde++;
+    var ev = leeresEv(st); ev.cpu = true; ev.pool = st.cpu.pool;
+    hackWurf(st, ev, st.cpu.pool, rng);
+    st.cpu.topf += ev.netto; st.cpu.pool--; st.cpu.wuerfe++;
+    abschluss(st, ev, -REGEL.cpuIceJeWurf, rng);
+    if (!st.ende) {
+      if (st.cpu.topf >= st.cpu.aw) { st.cpu.status = 'geknackt'; st.euro = beute(st); st.ende = 'sieg'; }
+      else if (st.cpu.pool <= 0) { st.cpu.status = 'leer'; st.ende = 'sieg'; }
+    } else st.cpu.status = 'verloren';
+    ev.topf = st.cpu.topf; ev.aw = st.cpu.aw; ev.restPool = st.cpu.pool; ev.cpuStatus = st.cpu.status; ev.ende = st.ende;
+    return ev;
+  }
+  function cpuAussteigen(st) { if (st.cpu) st.cpu.status = 'ausgestiegen'; st.ende = 'sieg'; }
+  function karmaFuer(st) { return st.ende === 'sieg' ? st.host : REGEL.karmaNiederlage; }
+
+  return { REGEL: REGEL, START: START, maxWert: maxWert, NAMEN: NAMEN, ATTR_NAMEN: ATTR_NAMEN, KARMA_WERTE: KARMA_WERTE, EURO_WERTE: EURO_WERTE, euroPreis: euroPreis,
+    HINDERNISSE: HINDERNISSE, fahren: fahren, hacken: hacken, fahrLimit: fahrLimit, hackLimit: hackLimit, ausweichen: ausweichen,
+    widerstand: widerstand, cmMax: cmMax, hostPool: hostPool, hostAngriff: hostAngriff, hostVert: hostVert,
+    arbeitswert: arbeitswert, beute: beute, wuerfle: wuerfle, pMind: pMind, pHack: pHack, pPatzer: pPatzer, chance: chance,
+    neuesRennen: neuesRennen, zieheHindernis: zieheHindernis, waehle: waehle, cpuStart: cpuStart, cpuWurf: cpuWurf,
+    cpuAussteigen: cpuAussteigen, karmaFuer: karmaFuer };
+})();
+/* ENGINE-END */
+
+/* ---------- 3D-Szene: Gitterraster wie die VR-Matrix der 3D-Lage, Lichtbike, Ice als Gitter-Π ---------- */
+var SZENE = (function () {
+  var cv = document.getElementById('szene'), cx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1, F = 1;
+  var ziel = { dist: 5, iceAus: false, cpu: false, treffer: false, hind: null }, zeigDist = 5, fahrt = 0, t0 = 0, blitz = 0, laeuft = false;
+  var hindKey = '', hindStart = 0, wack = 0, flacker = 0, jetzt = 0;   // Hindernis-Durchfahrt
+  var ruhig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LUECKE = 0.8, MAXD = 9;            // Weltmeter je Abstand, angezeigter Höchstabstand
+  var cam = [-8.5, 4.4, -17.5], blick = [0, 1.3, -3.5], basis;
+  /* Kamerafahrten: 'ice' = hinter dem Ice auf das Bike (neues Hindernis), 'seite' = Seitenansicht (kurz nach dem Wurf),
+     'standard' = schräg hinter dem Ice. Die Kamera gleitet weich zum Ziel. */
+  var ansicht = 'standard', rueck = null, camDa = false;
+  function kameraZiel(zi, t) {
+    if (ansicht === 'intro') { var w = t * 0.18; return { c: [Math.sin(w) * 11, 3.6, -4 + Math.cos(w) * 11], b: [0, 1.4, -4] }; }
+    if (ansicht === 'garage') return { c: [-8.5, 2.8, 5.5], b: [0, 1.0, -2.5] };
+    if (ansicht === 'ice') return { c: [0.9, 6.0, zi - 7.5], b: [0, 0.2, 3.8] };   // über das Π hinweg auf Bike und Hindernis
+    if (ansicht === 'seite') return { c: [-15, 4.4, -6], b: [0, 1.2, -4.6] };
+    return { c: [-8.5, 4.4, -17.5], b: [0, 1.3, -3.5] };
+  }
+
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function kreuz(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function norm(a) { var l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+  function kamera() { var f = norm(sub(blick, cam)), r = norm(kreuz(f, [0, 1, 0])), u = kreuz(r, f); basis = { f: f, r: r, u: u }; }
+  function inKam(p) { var d = sub(p, cam); return [dot(d, basis.r), dot(d, basis.u), dot(d, basis.f)]; }
+  function aufSchirm(c) { return [W / 2 + F * c[0] / c[2], H * 0.42 - F * c[1] / c[2]]; }
+  function pr(p) { var c = inKam(p); return c[2] < 0.2 ? null : aufSchirm(c); }
+  function linie(a, b) {           // mit Schnitt an der Nahebene
+    var A = inKam(a), B = inKam(b), n = 0.2;
+    if (A[2] < n && B[2] < n) return;
+    if (A[2] < n) { var t = (n - A[2]) / (B[2] - A[2]); A = [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, n]; }
+    if (B[2] < n) { var u = (n - B[2]) / (A[2] - B[2]); B = [B[0] + (A[0] - B[0]) * u, B[1] + (A[1] - B[1]) * u, n]; }
+    var p = aufSchirm(A), q = aufSchirm(B);
+    cx.moveTo(p[0], p[1]); cx.lineTo(q[0], q[1]);
+  }
+
+  function groesse() {
+    var r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); F = W * 0.95; kamera();
+  }
+
+  function boden() {
+    var g = cx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#000'); g.addColorStop(0.4, '#021a0b'); g.addColorStop(0.43, '#0a3a1c'); g.addColorStop(1, '#000');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    var off = fahrt % 2;
+    cx.lineWidth = 1;
+    for (var k = 0; k < 4; k++) {          // Gitter in Tiefenbändern, hinten blasser
+      var z0 = -24 + k * 30, z1 = z0 + 30, a = [0.55, 0.35, 0.2, 0.1][k];
+      cx.strokeStyle = 'rgba(57,255,136,' + a + ')'; cx.beginPath();
+      for (var x = -40; x <= 40; x += 2) linie([x, 0, z0], [x, 0, z1]);
+      for (var z = z0; z < z1; z += 2) linie([-40, 0, z - off], [40, 0, z - off]);
+      cx.stroke();
+    }
+  }
+
+  function quader(x0, y0, z0, x1, y1, z1, teil) {   // Gitter-Quader mit Unterteilung
+    var P = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+    var K = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+    K.forEach(function (k) { linie(P[k[0]], P[k[1]]); });
+    for (var i = 1; i < teil; i++) {
+      var y = y0 + (y1 - y0) * i / teil, x = x0 + (x1 - x0) * i / teil;
+      linie([x0, y, z0], [x1, y, z0]); linie([x0, y, z1], [x1, y, z1]); linie([x0, y, z0], [x0, y, z1]); linie([x1, y, z0], [x1, y, z1]);
+      linie([x, y0, z0], [x, y1, z0]); linie([x, y0, z1], [x, y1, z1]);
+    }
+  }
+  function ice(z, t) {
+    var schweb = 0.45 + (ruhig ? 0 : Math.sin(t * 1.7) * 0.12), aus = ziel.iceAus;
+    var farbe = aus ? 'rgba(255,59,59,0.35)' : '#ff3b3b';
+    cx.save(); cx.strokeStyle = farbe; cx.lineWidth = 1.2; cx.shadowColor = '#ff3b3b'; cx.shadowBlur = aus ? 0 : 8;
+    cx.beginPath();
+    quader(-1.5, schweb + 1.8, z - 0.4, 1.5, schweb + 2.4, z + 0.4, 4);      // Querbalken
+    quader(-1.3, schweb, z - 0.32, -0.78, schweb + 1.8, z + 0.32, 4);         // linkes Bein
+    quader(0.78, schweb, z - 0.32, 1.3, schweb + 1.8, z + 0.32, 4);           // rechtes Bein
+    cx.stroke(); cx.restore();
+    var b = pr([0, 0.02, z]);              // roter Schein am Boden
+    if (b) { var r = 70 * (F / W) * 2.2 / Math.max(1, inKam([0, 0, z])[2] / 6); var gr = cx.createRadialGradient(b[0], b[1], 0, b[0], b[1], r);
+      gr.addColorStop(0, 'rgba(255,59,59,' + (aus ? 0.08 : 0.25) + ')'); gr.addColorStop(1, 'rgba(255,59,59,0)'); cx.fillStyle = gr; cx.fillRect(b[0] - r, b[1] - r, 2 * r, 2 * r); }
+  }
+
+  function bike(t) {
+    var S = 1.7;
+    function pb(p) { return pr([p[0] * S + wack, p[1] * S, p[2] * S]); }
+    var z = 0, x = 0;
+    // Lichtwand hinter dem Bike
+    var lang = ziel.cpu ? 0.1 : 6, hW = 0.5;
+    var a = pb([x, 0, z - 0.9]), b = pb([x, hW, z - 0.9]), c = pb([x, hW, z - 0.9 - lang]), d = pb([x, 0, z - 0.9 - lang]);
+    if (a && b && c && d && lang > 1) {
+      var g = cx.createLinearGradient(a[0], a[1], d[0], d[1]);
+      g.addColorStop(0, 'rgba(57,255,136,0.75)'); g.addColorStop(1, 'rgba(57,255,136,0)');
+      cx.fillStyle = g; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); cx.fill();
+      cx.strokeStyle = 'rgba(200,255,220,0.8)'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.stroke();
+    }
+    // Rumpf: Kapsel in zwei Ebenen (links/rechts), dazwischen verbunden
+    function rumpf(xx) {
+      var pts = [];
+      for (var i = 0; i <= 24; i++) {        // Oberkante als Bogen
+        var u = i / 24, zz = -1.1 + 2.2 * u, yy = 0.42 + 0.78 * Math.sin(Math.PI * Math.pow(u, 0.8));
+        pts.push(pb([xx, yy, zz + z]));
+      }
+      pts.push(pb([xx, 0.42, z + 1.1])); pts.push(pb([xx, 0.42, z - 1.1]));
+      return pts;
+    }
+    var L = rumpf(-0.32), Rr = rumpf(0.32);
+    if (L.some(function (p) { return !p; })) return;
+    cx.save();
+    var gb = cx.createLinearGradient(0, L[12][1], 0, L[25][1]);
+    gb.addColorStop(0, '#0f6a37'); gb.addColorStop(1, '#03140a');
+    [Rr, L].forEach(function (P, j) {
+      cx.beginPath(); P.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.closePath();
+      cx.fillStyle = j ? gb : '#021108'; cx.fill();
+      cx.strokeStyle = '#39ff88'; cx.lineWidth = j ? 1.6 : 1; cx.shadowColor = '#39ff88'; cx.shadowBlur = j ? 10 : 0; cx.stroke();
+    });
+    cx.beginPath(); for (var i = 0; i < L.length; i += 4) { cx.moveTo(L[i][0], L[i][1]); cx.lineTo(Rr[i][0], Rr[i][1]); } cx.lineWidth = 1; cx.stroke();
+    // Cockpitscheibe
+    var s1 = pb([-0.33, 0.95, z + 0.1]), s2 = pb([-0.33, 1.02, z + 0.55]), s3 = pb([-0.33, 0.78, z + 0.7]);
+    if (s1 && s2 && s3) { cx.beginPath(); cx.moveTo(s1[0], s1[1]); cx.lineTo(s2[0], s2[1]); cx.lineTo(s3[0], s3[1]); cx.closePath(); cx.fillStyle = 'rgba(0,0,0,0.85)'; cx.fill(); }
+    // Räder: leuchtende Ringe mit Speichenstrich
+    [[-0.62], [0.62]].forEach(function (w) {
+      var zz = z + w[0], ring = [], inn = [];
+      for (var k = 0; k <= 28; k++) { var ph = k / 28 * Math.PI * 2; ring.push(pb([-0.34, 0.42 + 0.42 * Math.sin(ph), zz + 0.42 * Math.cos(ph)])); inn.push(pb([-0.34, 0.42 + 0.22 * Math.sin(ph), zz + 0.22 * Math.cos(ph)])); }
+      if (ring.some(function (p) { return !p; })) return;
+      cx.beginPath(); ring.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); });
+      cx.fillStyle = '#010a05'; cx.fill(); cx.strokeStyle = '#7dffb0'; cx.lineWidth = 2.2; cx.shadowBlur = 12; cx.stroke();
+      cx.beginPath(); inn.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.lineWidth = 1; cx.shadowBlur = 0; cx.stroke();
+      var ph2 = ruhig || ziel.cpu ? 0 : -t * 9, q1 = pb([-0.35, 0.42 + 0.4 * Math.sin(ph2), zz + 0.4 * Math.cos(ph2)]), q2 = pb([-0.35, 0.42 - 0.4 * Math.sin(ph2), zz - 0.4 * Math.cos(ph2)]);
+      if (q1 && q2) { cx.beginPath(); cx.moveTo(q1[0], q1[1]); cx.lineTo(q2[0], q2[1]); cx.stroke(); }
+    });
+    cx.restore();
+  }
+
+  /* Abstand zählbar: ein leuchtender Querstrich auf dem Boden je Abstandspunkt, zwischen Ice und Bike */
+  function abstandStriche(zi) {
+    var n = Math.round(Math.min(ziel.dist, MAXD));
+    if (n < 1) return;
+    cx.save(); cx.lineWidth = 2.5; cx.strokeStyle = n <= 2 ? '#ff4d4d' : '#eaffef';
+    cx.shadowColor = n <= 2 ? '#ff4d4d' : '#39ff88'; cx.shadowBlur = 8;
+    cx.beginPath();
+    for (var k = 1; k <= n; k++) { var z = zi + 0.6 + (k - 0.5) * LUECKE; linie([-1.1, 0.02, z], [1.1, 0.02, z]); }
+    cx.stroke(); cx.restore();
+  }
+
+  /* ---------- Hindernisse (Stufe 1): Modell auf der Bahn, nach dem Wurf fährt das Bike hindurch ---------- */
+  var HZ0 = 6.5;                         // Standort vor dem Bike, solange gewählt wird
+  function zufall(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function stift(farbe, breite, glanz) { cx.strokeStyle = farbe; cx.lineWidth = breite; cx.shadowColor = farbe; cx.shadowBlur = glanz; }
+  /* feste Lichtwand: quer zur Bahn (x0..x1 bei z) oder längs (z0..z1 bei x), Höhe h, Deckkraft alpha */
+  function wandFlaeche(P, alpha) {
+    var a = pr(P[0]), b = pr(P[1]), c = pr(P[2]), d = pr(P[3]);
+    if (!(a && b && c && d) || alpha <= 0) return;
+    var g = cx.createLinearGradient(0, a[1], 0, d[1]);
+    g.addColorStop(0, 'rgba(57,255,136,' + (0.55 * alpha) + ')'); g.addColorStop(1, 'rgba(57,255,136,' + (0.18 * alpha) + ')');
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); cx.fill();
+  }
+  function wandQuer(x0, x1, z, h, alpha, ohneGitter) {
+    if (alpha === undefined) alpha = 1;
+    wandFlaeche([[x0, 0, z], [x1, 0, z], [x1, h, z], [x0, h, z]], alpha);
+    cx.save(); cx.beginPath(); stift('rgba(220,255,232,' + (0.95 * alpha) + ')', ohneGitter ? 1.2 : 1.6, ohneGitter ? 0 : 10);
+    linie([x0, 0.02, z], [x1, 0.02, z]); linie([x0, h, z], [x1, h, z]); linie([x0, 0, z], [x0, h, z]); linie([x1, 0, z], [x1, h, z]); cx.stroke();
+    if (ohneGitter) { cx.restore(); return; }
+    cx.beginPath(); stift('rgba(220,255,232,' + (0.35 * alpha) + ')', 1, 0);
+    for (var y = 0.52; y < h; y += 0.52) linie([x0, y, z], [x1, y, z]);
+    var lo = Math.max(Math.min(x0, x1), -30), hi = Math.min(Math.max(x0, x1), 30);
+    for (var x = Math.ceil(lo / 0.68) * 0.68; x < hi; x += 0.68) linie([x, 0, z], [x, h, z]);
+    cx.stroke(); cx.restore();
+  }
+  function wandLaengs(x, z0, z1, h, alpha, ohneGitter) {
+    if (alpha === undefined) alpha = 1;
+    wandFlaeche([[x, 0, z0], [x, 0, z1], [x, h, z1], [x, h, z0]], alpha);
+    cx.save(); cx.beginPath(); stift('rgba(220,255,232,' + (0.95 * alpha) + ')', ohneGitter ? 1.2 : 1.6, ohneGitter ? 0 : 10);
+    linie([x, 0.02, z0], [x, 0.02, z1]); linie([x, h, z0], [x, h, z1]); linie([x, 0, z0], [x, h, z0]); linie([x, 0, z1], [x, h, z1]); cx.stroke();
+    if (ohneGitter) { cx.restore(); return; }
+    cx.beginPath(); stift('rgba(220,255,232,' + (0.35 * alpha) + ')', 1, 0);
+    for (var y = 0.52; y < h; y += 0.52) linie([x, y, z0], [x, y, z1]);
+    for (var zz = Math.min(z0, z1) + 0.68; zz < Math.max(z0, z1); zz += 0.68) linie([x, 0, zz], [x, h, zz]);
+    cx.stroke(); cx.restore();
+  }
+
+  function hindernis(id, z, t) {
+    cx.save(); cx.beginPath();
+    var hell = 'rgba(220,255,232,0.95)', gruen = 'rgba(57,255,136,0.85)';
+    if (id === 'mauer') {                // Lichtmauer: feste, leuchtende Wand; ein gelungener Hack macht die Mitte durchsichtig
+      var XL = -8.6, XR = 80, HM = 2.6, luecke = 0;   /* rechts 3 Bodenfelder (je 2 m) breiter als zuerst, Duke 05.12. */   // im Blick hinter dem Ice: links bis zum Horizont, endet rechts der Bahnmitte (Duke 05.12.; Welt +x = Bild links)
+      var hi = ziel.hind;
+      if (hi && hi.phase === 'ergebnis' && hi.erfolg && hi.option === 'Lücke hacken') luecke = Math.min(1, (jetzt - hindStart) / 0.5);
+      var LB = 1.15 * luecke;            // halbe Lückenbreite
+      function flaeche(x0, x1, alpha) {
+        var a = pr([x0, 0, z]), b = pr([x1, 0, z]), c = pr([x1, HM, z]), d = pr([x0, HM, z]);
+        if (!(a && b && c && d)) return;
+        var g = cx.createLinearGradient(0, a[1], 0, d[1]);
+        g.addColorStop(0, 'rgba(57,255,136,' + (0.55 * alpha) + ')'); g.addColorStop(1, 'rgba(57,255,136,' + (0.18 * alpha) + ')');
+        cx.fillStyle = g; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); cx.fill();
+      }
+      flaeche(XL, -LB, 1); flaeche(LB, XR, 1);
+      if (luecke > 0) flaeche(-LB, LB, 1 - luecke);
+      stift(hell, 1.6, 10);
+      linie([XL, 0, z], [XL, HM, z]); linie([XL, HM, z], [-LB, HM, z]); linie([LB, HM, z], [XR, HM, z]);
+      linie([XL, 0.02, z], [XR, 0.02, z]);
+      if (luecke > 0) { linie([-LB, 0, z], [-LB, HM, z]); linie([LB, 0, z], [LB, HM, z]); }
+      else linie([-LB, HM, z], [LB, HM, z]);
+      cx.stroke(); cx.beginPath(); stift('rgba(220,255,232,0.35)', 1, 0);
+      for (var yy = 0.52; yy < HM; yy += 0.52) { linie([XL, yy, z], [-LB, yy, z]); linie([LB, yy, z], [XR, yy, z]); }
+      for (var xx = XL + 0.68; xx < 30; xx += 0.68) if (Math.abs(xx) > LB) linie([xx, 0, z], [xx, HM, z]);
+    } else if (id === 'tor') {           // Torbogen: feste Pfeiler und Balken, darin ein festes Tor, das im Takt hoch- und runterfährt
+      var hiT = ziel.hind, ttT = hiT && hiT.phase === 'ergebnis' ? jetzt - hindStart : -1;
+      var auf = 0.5 + 0.5 * Math.sin(t * 2.4);                 // 0 = zu, 1 = offen
+      if (ttT >= 0 && ((hiT.option === 'Tor offen halten' && hiT.erfolg) || hiT.option === 'Auf die nächste Öffnung warten')) auf = Math.min(1, auf + ttT * 2);   // Hack rastet ein bzw. abgewartet: oben
+      else if (ttT >= 0 && hiT.option === 'Timing treffen') auf = hiT.erfolg ? Math.min(1, 0.3 + ttT * 1.5) : Math.max(0, 0.6 - ttT * 1.2);
+      var TB = 2.2, TP = 0.6, TH = 3.2, TT = 0.7;                // halbe Torbreite, Pfeilerbreite, Höhe bis Balken, Balkendicke
+      function stueck(x0, x1, y0, y1, alpha) {
+        var a = pr([x0, y0, z]), b = pr([x1, y0, z]), c = pr([x1, y1, z]), d = pr([x0, y1, z]);
+        if (!(a && b && c && d)) return;
+        var g = cx.createLinearGradient(0, a[1], 0, d[1]);
+        g.addColorStop(0, 'rgba(57,255,136,' + (0.55 * alpha) + ')'); g.addColorStop(1, 'rgba(57,255,136,' + (0.2 * alpha) + ')');
+        cx.fillStyle = g; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.lineTo(c[0], c[1]); cx.lineTo(d[0], d[1]); cx.closePath(); cx.fill();
+        cx.beginPath(); stift(hell, 1.4, 8); linie([x0, y0, z], [x1, y0, z]); linie([x1, y0, z], [x1, y1, z]); linie([x1, y1, z], [x0, y1, z]); linie([x0, y1, z], [x0, y0, z]); cx.stroke();
+      }
+      wandQuer(TB + TP, 80, z, 2.6); wandQuer(-80, -TB - TP, z, 2.6);                                         // Mauern bis zum Horizont (Duke 05.12.)
+      stueck(-TB - TP, -TB, 0, TH + TT, 1); stueck(TB, TB + TP, 0, TH + TT, 1); stueck(-TB, TB, TH, TH + TT, 1);   // Rahmen
+      var unten = TH * auf;                                      // Unterkante des Tors
+      if (unten < TH - 0.05) {
+        stueck(-TB, TB, unten, TH, 0.9);
+        cx.beginPath(); stift('rgba(220,255,232,0.35)', 1, 0);
+        for (var yt = TH - 0.45; yt > unten; yt -= 0.45) linie([-TB, yt, z], [TB, yt, z]);
+        for (var xt = -TB + 0.55; xt < TB; xt += 0.55) linie([xt, unten, z], [xt, TH, z]);
+        cx.stroke();
+      }
+      cx.beginPath();
+    } else if (id === 'glitch') {        // Scharfe Kurve an einer Mauerecke: Mauer quer vor dem Bike, links eine Mauer längs, die Bahn knickt nach rechts ab
+      var hiK = ziel.hind, durch = 0;
+      if (hiK && hiK.phase === 'ergebnis' && hiK.erfolg && hiK.option === 'Ecke durchlässig hacken') durch = Math.min(1, (jetzt - hindStart) / 0.5);
+      var ZQ = z + 1.6, ZI = ZQ - 3.0, XA = 3.0, XI = -3.0;     // Welt +x = Bild links. Außen: links längs + vorn quer; innen: rechts längs bis zur Ecke, dann quer nach rechts
+      wandQuer(XA, 80, ZQ, 2.6);                                  // hinter der Außenecke bis zum linken Horizont
+      wandQuer(-80, XA, ZQ, 2.6, 1 - 0.8 * durch);                // Außenmauer vorn, quer bis zum rechten Horizont; der Hack macht sie durchlässig
+      wandLaengs(XA, z - 8, ZQ, 2.6);                             // Außenmauer links längs der Bahn
+      wandQuer(-80, XI, ZI, 2.6);                                 // Innenmauer der neuen Bahn nach rechts
+      wandLaengs(XI, z - 8, ZI, 2.6);                             // Innenmauer rechts längs bis zur Ecke
+      cx.save(); cx.beginPath(); stift('rgba(220,255,232,0.8)', 2, 8);   // Kurvenpfeil auf dem Boden
+      var ersterPunkt = true;
+      for (var i = 0; i <= 12; i++) { var w = i / 12 * Math.PI / 2, pk = pr([-4.5 * (1 - Math.cos(w)), 0.03, z - 3 + Math.sin(w) * (ZQ - 1.5 - (z - 3))]);
+        if (!pk) { ersterPunkt = true; continue; } if (ersterPunkt) { cx.moveTo(pk[0], pk[1]); ersterPunkt = false; } else cx.lineTo(pk[0], pk[1]); }
+      cx.stroke(); cx.restore();
+      cx.beginPath();
+    } else if (id === 'schlucht') {      // Rasterschlucht: schwarzer Spalt vom linken Horizont bis rechts der Bahn (Welt +x = Bild links), rechts bleibt der Rand frei
+      var hiS = ziel.hind, steg = 0;
+      if (hiS && hiS.phase === 'ergebnis' && hiS.erfolg && hiS.option === 'Lichtbrücke hacken') steg = Math.min(1, (jetzt - hindStart) / 0.5);
+      var SX0 = -8.6, SX1 = 80, SZ0 = z - 2.2, SZ1 = z + 2.2, ST = -4;
+      var a2 = pr([SX0, 0.01, SZ0]), b2 = pr([SX1, 0.01, SZ0]), c2 = pr([SX1, 0.01, SZ1]), d2 = pr([SX0, 0.01, SZ1]);
+      if (a2 && b2 && c2 && d2) { cx.fillStyle = '#000'; cx.beginPath(); cx.moveTo(a2[0], a2[1]); cx.lineTo(b2[0], b2[1]); cx.lineTo(c2[0], c2[1]); cx.lineTo(d2[0], d2[1]); cx.closePath(); cx.fill(); }
+      cx.beginPath(); stift('rgba(57,255,136,0.3)', 1, 0);     // Schluchtwände: Gitter, das in die Tiefe abfällt
+      for (var xw = SX0; xw < 30; xw += 1.0) { linie([xw, 0, SZ1], [xw, ST, SZ1]); linie([xw, 0, SZ0], [xw, ST, SZ0]); }
+      for (var yw = -0.8; yw > ST; yw -= 0.8) { linie([SX0, yw, SZ1], [30, yw, SZ1]); linie([SX0, yw, SZ0], [30, yw, SZ0]); }
+      cx.stroke();
+      cx.beginPath(); stift('rgba(57,255,136,0.45)', 1, 0);    // Rauschen in der Tiefe
+      for (var j = 0; j < 40; j++) { var q = zufall(j + Math.floor(t * 10) * 0.71), xx = SX0 + 0.5 + 16 * zufall(j * 5.3), zz = SZ0 + 0.2 + (SZ1 - SZ0 - 0.4) * q, tief = -0.5 - 3 * zufall(j * 2.1 + q);
+        linie([xx, tief, zz], [xx + 0.6, tief, zz]); }
+      cx.stroke(); cx.beginPath(); stift(hell, 1.8, 10);       // Abbruchkanten
+      linie([SX0, 0.02, SZ0], [SX1, 0.02, SZ0]); linie([SX0, 0.02, SZ1], [SX1, 0.02, SZ1]); linie([SX0, 0.02, SZ0], [SX0, 0.02, SZ1]);
+      linie([SX0, 0.02, SZ0], [SX0, -1.2, SZ0]); linie([SX0, 0.02, SZ1], [SX0, -1.2, SZ1]);
+      if (steg > 0) {                    // Lichtbrücke: Steg baut sich von vorn nach hinten auf
+        cx.stroke(); var zs = SZ0 + (SZ1 - SZ0) * steg;
+        var s1 = pr([-1.0, 0.03, SZ0]), s2 = pr([1.0, 0.03, SZ0]), s3 = pr([1.0, 0.03, zs]), s4 = pr([-1.0, 0.03, zs]);
+        if (s1 && s2 && s3 && s4) { cx.fillStyle = 'rgba(57,255,136,0.45)'; cx.beginPath(); cx.moveTo(s1[0], s1[1]); cx.lineTo(s2[0], s2[1]); cx.lineTo(s3[0], s3[1]); cx.lineTo(s4[0], s4[1]); cx.closePath(); cx.fill(); }
+        cx.beginPath(); stift(hell, 1.6, 10);
+        linie([-1.0, 0.03, SZ0], [-1.0, 0.03, zs]); linie([1.0, 0.03, SZ0], [1.0, 0.03, zs]);
+        for (var zb = SZ0 + 0.35; zb < zs; zb += 0.35) linie([-1.0, 0.03, zb], [1.0, 0.03, zb]);
+      }
+    } else if (id === 'labyrinth') {     // Spurenlabyrinth: alte Lichtspuren als niedrige Wände kreuz und quer, von Horizont zu Horizont
+      var hiL = ziel.hind, ttL = hiL && hiL.phase === 'ergebnis' ? jetzt - hindStart : -1;
+      var weg = ttL >= 0 && hiL.option === 'Spuren abschalten' && hiL.erfolg ? Math.min(1, ttL / 0.5) : 0;
+      var linieAn = ttL >= 0 && hiL.option === 'Ideallinie finden' && hiL.erfolg;
+      var al = 0.75 * (1 - 0.85 * weg), HL = 0.9, Z0L = z - 4, PFAD = [0, 2, 2, -2, -2, 0];   // Pfad: freie Spalte je Reihe (x-Mitte)
+      var stuecke = [];                   // verstreute Wandstücke auf großer Fläche bis zum hinteren Horizont (Duke 05.12.), von hinten nach vorn gezeichnet
+      for (var f = 0; f < 60; f++) stuecke.push({ z: Z0L + 10 + 70 * Math.pow(zufall(f + 300), 1.3), x: -40 + 80 * zufall(f + 400), l: 2 + 6 * zufall(f + 500), quer: zufall(f + 600) < 0.55 });
+      stuecke.sort(function (p, q) { return q.z - p.z; });
+      stuecke.forEach(function (w) { if (w.quer) wandQuer(w.x, w.x + w.l, w.z, HL, al, true); else wandLaengs(w.x, w.z, w.z + w.l, HL, al, true); });
+      for (var r = 0; r < 5; r++) {       // Querspuren je Reihe, mit einer Lücke am Pfad
+        var zr = Z0L + r * 2, gap = PFAD[r];
+        wandQuer(gap + 1, 40, zr, HL, al); wandQuer(-40, gap - 1, zr, HL, al);
+      }
+      for (var c = 0; c < 9; c++) {       // Längsspuren, versetzt, nie im Pfad
+        var xl = -8 + c * 2, r2 = Math.floor(zufall(c + 11) * 4), zl = Z0L + r2 * 2;
+        if (Math.abs(xl - PFAD[r2]) < 1.5 || Math.abs(xl - PFAD[r2 + 1]) < 1.5) continue;
+        wandLaengs(xl, zl, zl + 2, HL, al);
+      }
+      if (linieAn) {                      // Ideallinie leuchtet auf
+        cx.save(); cx.beginPath(); stift('rgba(255,255,255,0.95)', 2.5, 12); var ersteL = true;
+        for (var r3 = 0; r3 <= 5; r3++) { var pl = pr([PFAD[Math.min(r3, 5)], 0.04, Z0L - 1 + r3 * 2]); if (!pl) { ersteL = true; continue; }
+          if (ersteL) { cx.moveTo(pl[0], pl[1]); ersteL = false; } else cx.lineTo(pl[0], pl[1]); }
+        cx.stroke(); cx.restore();
+      }
+      cx.beginPath();
+    }
+    cx.stroke(); cx.restore();
+  }
+  /* Funken am Bike bei Fehlschlag */
+  function funken(st) {
+    var bp = pr([wack, 0.6, 0.4]); if (!bp) return;
+    cx.save(); stift('rgba(255,236,170,0.9)', 1.2, 6); cx.beginPath();
+    for (var i = 0; i < 18; i++) { var w = zufall(i + 7) * Math.PI * 2, l = (10 + 30 * zufall(i + 3)) * Math.min(1, st * 3) * (F / 360);
+      cx.moveTo(bp[0] + Math.cos(w) * l * 0.4, bp[1] + Math.sin(w) * l * 0.4); cx.lineTo(bp[0] + Math.cos(w) * l, bp[1] + Math.sin(w) * l); }
+    cx.stroke(); cx.restore();
+  }
+  function hindernisLage(t) {          // liefert z des Hindernisses oder null
+    var hi = ziel.hind; if (!hi) return null;
+    if (hi.phase === 'wahl') return HZ0;
+    var tt = t - hindStart, z = HZ0 - tt * 8;
+    return z < -10 ? null : z;
+  }
+
+  function cpuTurm() {
+    cx.save(); cx.strokeStyle = 'rgba(57,255,136,0.7)'; cx.shadowColor = '#39ff88'; cx.shadowBlur = 6; cx.lineWidth = 1;
+    cx.beginPath(); quader(-3, 0, 14, 3, 16, 20, 8); cx.stroke(); cx.restore();
+  }
+
+  function zeichne(ms) {
+    var t = ms / 1000, dt = Math.min(0.05, t - (t0 || t)); t0 = t;
+    if (!ruhig && !ziel.cpu) fahrt += dt * 7;
+    zeigDist += (Math.min(ziel.dist, MAXD) - zeigDist) * Math.min(1, dt * 3);
+    if (ruhig) zeigDist = Math.min(ziel.dist, MAXD);
+    var zi = -2.6 - Math.max(0.6, zeigDist) * LUECKE;
+    var kz = kameraZiel(zi, t), k = (ruhig || !camDa) ? 1 : 1 - Math.exp(-dt * (ansicht === 'intro' ? 6 : 2.4));
+    for (var i = 0; i < 3; i++) { cam[i] += (kz.c[i] - cam[i]) * k; blick[i] += (kz.b[i] - blick[i]) * k; }
+    camDa = true; kamera();
+    boden();
+    if (ziel.cpu) cpuTurm();
+    if (ansicht !== 'intro' && ansicht !== 'garage') abstandStriche(zi);
+    jetzt = t;
+    var hz = hindernisLage(t), hi = ziel.hind, tt = hi ? t - hindStart : 0;
+    var fehl = hi && hi.phase === 'ergebnis' && !hi.erfolg && tt > 0.85 && tt < 1.8;
+    wack = fehl && !ruhig ? Math.sin(t * 60) * 0.12 * (1.8 - tt) : 0;
+    if (hi && hi.phase === 'ergebnis' && hi.patzer && tt > 0.85 && tt < 1.6 && !ruhig) flacker = 0.35 * Math.abs(Math.sin(t * 40)); else flacker = 0;
+    if (hz !== null && hz > 0) hindernis(hi.id, hz, t);       // vor dem Bike: zuerst zeichnen
+    bike(t);                     // Bike liegt weiter weg als das Ice, also zuerst
+    if (hz !== null && hz <= 0 && hz > zi) hindernis(hi.id, hz, t);
+    if (fehl) funken(tt - 0.85);
+    ice(zi, t);
+    if (hz !== null && hz <= zi) hindernis(hi.id, hz, t);
+    if (flacker > 0) { cx.fillStyle = 'rgba(220,255,232,' + flacker + ')'; cx.fillRect(0, 0, W, H); }
+    if (blitz > 0) { cx.fillStyle = 'rgba(255,59,59,' + blitz * 0.35 + ')'; cx.fillRect(0, 0, W, H); blitz = Math.max(0, blitz - dt * 1.5); }
+  }
+  function schleife(ms) { if (!laeuft) return; zeichne(ms); requestAnimationFrame(schleife); }
+  function start() { if (laeuft) return; laeuft = true; t0 = 0; requestAnimationFrame(schleife); }
+  function stop() { laeuft = false; }
+
+  window.addEventListener('resize', function () { groesse(); });
+  if (window.ResizeObserver) new ResizeObserver(function () { groesse(); if (ruhig) zeichne(performance.now()); }).observe(cv);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+
+  return {
+    setze: function (z) {
+      if (z.treffer && !ziel.treffer) blitz = 1;
+      var k = z.hind ? z.hind.key : '';
+      if (k !== hindKey) { hindKey = k; hindStart = (performance.now() / 1000); }
+      ziel = z;
+      if (!W || cv.getBoundingClientRect().width !== W) groesse();
+      if (ruhig) { zeichne(performance.now()); return; }
+      start();
+    },
+    ansicht: function (name, zurueckMs) {
+      clearTimeout(rueck); ansicht = name;
+      if (zurueckMs) rueck = setTimeout(function () { ansicht = 'standard'; if (ruhig) zeichne(performance.now()); }, zurueckMs);
+      if (ruhig && W) zeichne(performance.now());
+    },
+    stop: stop
+  };
+})();
+
+/* ---------- Oberfläche ---------- */
+(function () {
+  var R = MJ.REGEL;
+  var $ = function (id) { return document.getElementById(id); };
+  document.querySelectorAll('[data-attr]').forEach(function (e) { e.textContent = MJ.ATTR_NAMEN[e.getAttribute('data-attr')].name; });   // Attributnamen aus dem Mapping
+  function laden(k) { try { var s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function sichern(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function neuesProfil() { return { ch: JSON.parse(JSON.stringify(MJ.START)), karma: 0, euro: 0, rennen: 0, siege: 0, hostFrei: R.hostStart, hostWahl: R.hostStart, siegeHost: {} }; }
+  function eur(n) { return n.toLocaleString('de-DE') + ' €'; }
+
+  var prof = laden('mb3-profil') || neuesProfil();
+  var lauf = laden('mb3-lauf');      // laufendes Rennen überlebt Neuladen
+  var proto = laden('mb3-proto') || [];
+
+  function zeige(id, ansicht) {
+    ['garage', 'rennen', 'ende'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); });
+    $('app').setAttribute('data-ansicht', ansicht || id);
+    $('intro').classList.toggle('hide', id !== 'intro');
+    var imRennen = id === 'rennen' || id === 'ende';
+    $('hudAbstand').classList.toggle('hide', !imRennen); $('fortschritt').classList.toggle('hide', !imRennen);
+    $('btnProtokoll').classList.toggle('hide', !imRennen || !proto.length);
+    $('btnRegeln').classList.toggle('hide', id !== 'garage');
+    $('hudOben').classList.toggle('hide', id === 'intro'); $('hudUnten').classList.toggle('hide', id === 'intro');
+    $('unten').scrollTop = 0;
+  }
+  function pools(ch) { return 'Fahren ' + MJ.fahren(ch) + ' [' + MJ.fahrLimit(ch) + '] · Hacken ' + MJ.hacken(ch) + ' [' + MJ.hackLimit(ch) + '] · Ausweichen ' + MJ.ausweichen(ch) + ' · Zustand ' + MJ.cmMax(ch); }
+  function vz(n) { return n > 0 ? '+' + n : String(n); }
+  function fmtD(n) { return '<span class="' + (n > 0 ? 'plus' : n < 0 ? 'minus' : '') + '">' + vz(n) + '</span>'; }
+
+  /* Garage */
+  function garage() {
+    var ch = prof.ch;
+    $('kopfRunde').innerHTML = '<b>Werkstatt</b>' + (prof.rennen ? ' · ' + prof.siege + ' / ' + prof.rennen + ' Siege' : '');
+    $('rZielLabel').textContent = pools(ch);
+    var hs = '';
+    for (var h = R.hostStart; h <= R.hostMax; h++)
+      hs += '<button data-h="' + h + '" class="' + (h === prof.hostWahl ? 'an' : '') + '"' + (h > prof.hostFrei ? ' disabled' : '') + '>' + h + '</button>';
+    $('gHosts').innerHTML = hs;
+    var hw = prof.hostWahl, sh = prof.siegeHost[hw] || 0;
+    $('gHostZeile').innerHTML = 'Ice ' + (2 * hw) + ' W · Abwehr ' + (2 * hw + 2) + ' W · Sieg +' + hw + ' Erfahrung · CPU ' + eur(hw * R.cpuEuroJeStufe) +
+      (hw === prof.hostFrei && hw < R.hostMax ? ' · Siege ' + sh + '/' + R.siegeFuerNaechstenHost + ' bis Host ' + (hw + 1) : '');
+    $('gKarma').textContent = prof.karma; $('gEuro').textContent = eur(prof.euro);
+    var kh = '';
+    MJ.KARMA_WERTE.forEach(function (k) {
+      var voll = ch[k] >= MJ.maxWert(prof.ch, k);
+      kh += '<div class="statzeile"><span>' + MJ.NAMEN[k] + '</span><span><span class="wert">' + ch[k] + ' / ' + MJ.maxWert(prof.ch, k) + '</span>' +
+        '<button class="kaufknopf" data-k="' + k + '"' + (voll || prof.karma < R.karmaKosten ? ' disabled' : '') + '>+</button></span></div>';
+    });
+    $('gKarmaWerte').innerHTML = kh;
+    var eh = '';
+    MJ.EURO_WERTE.forEach(function (k) {
+      var voll = ch[k] >= MJ.maxWert(prof.ch, k), preis = MJ.euroPreis(k, ch[k] + 1);
+      var wert = ch[k] + ' / ' + MJ.maxWert(prof.ch, k);
+      eh += '<div class="statzeile"><span>' + MJ.NAMEN[k] + '</span><span><span class="wert">' + wert + '</span>' +
+        '<button class="kaufknopf euro" data-e="' + k + '"' + (voll || prof.euro < preis ? ' disabled' : '') + '>' + (voll ? 'max' : eur(preis)) + '</button></span></div>';
+    });
+    $('gEuroWerte').innerHTML = eh;
+    zeige('garage');
+    SZENE.setze({ dist: 4, iceAus: false, cpu: false, treffer: false }); SZENE.ansicht('garage');
+  }
+  $('gKarmaWerte').addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-k');
+    if (!k || prof.karma < R.karmaKosten || prof.ch[k] >= MJ.maxWert(prof.ch, k)) return;
+    prof.ch[k]++; prof.karma -= R.karmaKosten; sichern('mb3-profil', prof); garage();
+  });
+  $('gEuroWerte').addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-e');
+    if (!k || prof.ch[k] >= MJ.maxWert(prof.ch, k)) return;
+    var preis = MJ.euroPreis(k, prof.ch[k] + 1); if (prof.euro < preis) return;
+    prof.ch[k]++; prof.euro -= preis; sichern('mb3-profil', prof); garage();
+  });
+  $('gHosts').addEventListener('click', function (e) {
+    var h = e.target.getAttribute && +e.target.getAttribute('data-h');
+    if (!h || h > prof.hostFrei) return;
+    prof.hostWahl = h; sichern('mb3-profil', prof); garage();
+  });
+  $('btnReset').addEventListener('click', function () {
+    if (!confirm('Alle Werte, Erfahrung, Euro und Siege zurücksetzen?')) return;
+    prof = neuesProfil(); lauf = null; sichern('mb3-profil', prof); sichern('mb3-lauf', null); $('ebene').classList.add('hide'); $('resetFeld').classList.add('hide'); garage();
+  });
+  $('btnStart').addEventListener('click', function () {
+    lauf = MJ.neuesRennen(prof.ch, prof.hostWahl); lauf.phase = 'wahl'; lauf.ev = null; proto = [];
+    MJ.zieheHindernis(lauf, Math.random); sichern('mb3-lauf', lauf); sichern('mb3-proto', proto); rennen();
+  });
+
+  function bahn() {
+    var hind = null, h = MJ.HINDERNISSE[lauf.hIdx];
+    if (h && !lauf.cpu && lauf.phase === 'wahl') hind = { id: h.id, phase: 'wahl', key: 'w' + lauf.runde + h.id };
+    else if (h && !lauf.cpu && lauf.phase === 'ergebnis' && lauf.ev && !lauf.ev.cpu)
+      hind = { id: h.id, phase: 'ergebnis', erfolg: lauf.ev.erfolg, patzer: lauf.ev.patzer, option: lauf.ev.option, key: 'e' + lauf.ev.runde + h.id };
+    SZENE.setze({ dist: lauf.dist, iceAus: lauf.iceAus, cpu: !!lauf.cpu, treffer: !!(lauf.phase === 'ergebnis' && lauf.ev && lauf.ev.angriff), hind: hind });
+  }
+
+  function status() {
+    var r = lauf.phase === 'ergebnis' && lauf.ev ? lauf.ev.runde : lauf.runde;
+    if (lauf.cpu) {
+      $('kopfRunde').innerHTML = 'Host ' + lauf.host + ' · <b>CPU</b>';
+      $('rZielLabel').textContent = 'F ' + MJ.fahren(lauf.ch) + '[' + MJ.fahrLimit(lauf.ch) + '] · H ' + MJ.hacken(lauf.ch) + '[' + MJ.hackLimit(lauf.ch) + '] · A ' + MJ.ausweichen(lauf.ch);
+      $('fBalken').style.width = '100%';
+    } else {
+      $('kopfRunde').innerHTML = 'Host ' + lauf.host + ' · Runde <b>' + Math.min(r, R.runden) + '</b> / ' + R.runden;
+      $('rZielLabel').textContent = 'F ' + MJ.fahren(lauf.ch) + '[' + MJ.fahrLimit(lauf.ch) + '] · H ' + MJ.hacken(lauf.ch) + '[' + MJ.hackLimit(lauf.ch) + '] · A ' + MJ.ausweichen(lauf.ch);
+      $('fBalken').style.width = (100 * (r - (lauf.phase === 'wahl' ? 1 : 0)) / R.runden) + '%';
+    }
+    $('rAbstand').textContent = lauf.dist;
+    $('rAbstand').classList.toggle('eng', lauf.dist <= 2);
+    var k = ''; for (var i = 0; i < lauf.cm; i++) k += '<span class="' + (i < lauf.schaden ? 'voll' : '') + '"></span>';
+    $('rKaestchen').innerHTML = k;
+    $('rKaestchen').style.gridTemplateColumns = 'repeat(' + lauf.cm + ', 1fr)';
+    $('rZustand').textContent = lauf.schaden + ' / ' + lauf.cm;
+    $('rOw').textContent = lauf.ow + ' / ' + R.owMax;
+    $('rOwBalken').style.width = Math.min(100, 100 * lauf.ow / R.owMax) + '%';
+    bahn();
+  }
+
+  function karte() {
+    var h = MJ.HINDERNISSE[lauf.hIdx], ch = lauf.ch, html = '';
+    $('hName').textContent = h.name; $('hText').textContent = h.text;
+    h.opts.forEach(function (o, i) {
+      var p = Math.round(100 * MJ.chance(lauf, o));
+      var cls = o.probe === 'hacken' ? 'hack' : o.probe === 'fahren' ? 'fahr' : 'frei';
+      var probe = !o.probe ? 'keine Probe' : (o.probe === 'fahren' ? 'Fahren ' + MJ.fahren(ch) + ' [' + MJ.fahrLimit(ch) + ']' : 'Hacken ' + MJ.hacken(ch) + ' [' + MJ.hackLimit(ch) + '] gegen Host ' + MJ.hostVert(lauf)) + ', SW ' + o.sw;
+      var ok = 'Erfolg ' + fmtD(o.ok.d) + (o.ok.iceAus ? ', Ice setzt aus' : '');
+      var fail = o.probe ? ' · Daneben ' + fmtD(o.fail.d) + (o.fail.schaden ? ', ' + o.fail.schaden + ' Schaden' : '') : '';
+      if (!o.probe) ok = 'Abstand ' + fmtD(o.ok.d);
+      html += '<button class="opt ' + cls + '" data-i="' + i + '"><div class="opt-kopf"><span><span class="art">' + (o.probe === 'hacken' ? 'Hack' : o.probe === 'fahren' ? 'Fahren' : 'frei') + '</span>' + o.name + '</span><span class="chance">' +
+        (o.probe ? p + ' %' : 'sicher') + '</span></div><div class="opt-zeile">' + probe + (o.probe === 'hacken' ? ' · treibt die Ortung' : '') +
+        '</div><div class="opt-zeile">' + ok + fail + '</div></button>';
+    });
+    $('hOpts').innerHTML = html;
+  }
+  function nachWurf(ev) {
+    lauf.ev = ev; lauf.phase = 'ergebnis';
+    proto.unshift(protoZeile(ev));
+    sichern('mb3-lauf', lauf); sichern('mb3-proto', proto);
+    rennen(true);
+  }
+  $('hOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt'); if (!b || lauf.phase !== 'wahl') return;
+    nachWurf(MJ.waehle(lauf, +b.getAttribute('data-i'), Math.random));
+  });
+
+  function zielPanel() {
+    var aw = MJ.arbeitswert(lauf), pool = MJ.hacken(lauf.ch);
+    $('zielZeilen').innerHTML = [
+      'Hacken ' + pool + ' [' + MJ.hackLimit(lauf.ch) + '] gegen Host ' + MJ.hostVert(lauf) + ' W, Arbeitswert ' + aw + ', Pool sinkt je Wurf um 1',
+      'Das Ice rückt je Wurf 1 näher, jeder Wurf treibt die Ortung',
+      'Beute <span class="euro">' + eur(MJ.beute(lauf)) + '</span>. Flatline oder Zugriff kostet den Sieg'
+    ].map(function (x) { return '<li>' + x + '</li>'; }).join('');
+  }
+  $('btnCpu').addEventListener('click', function () {
+    if (lauf.phase !== 'ziel') return;
+    MJ.cpuStart(lauf); nachWurf(MJ.cpuWurf(lauf, Math.random));
+  });
+  $('btnAussteigen').addEventListener('click', function () { if (lauf.phase !== 'ziel') return; ende(); });
+  $('btnCpuAus').addEventListener('click', function () { MJ.cpuAussteigen(lauf); ende(); });
+
+  function wuerfelReihe(titel, w, rechts) {
+    var s = '<div class="wreihe"><span class="wl">' + titel + '<br><b>' + rechts + '</b></span><div class="pool">';
+    w.v.forEach(function (x) { s += '<div class="die ' + (x >= 5 ? 'hit' : x === 1 ? 'one' : '') + '">' + x + '</div>'; });
+    return s + '</div></div>';
+  }
+  /* Mehr als die Hälfte Einsen: Fehlschlag, dazu kein Erfolg: Katastrophe (nur Anzeige, Duke Jera 14.12.2026) */
+  function fsName(ev) { return ev.wurf && ev.wurf.crit ? 'Katastrophe' : 'Fehlschlag'; }
+  function erg(n) { return n + (n === 1 ? ' Erfolg' : ' Erfolge'); }
+  function ergL(w) { return w.eff !== undefined && w.eff < w.hits ? w.hits + ', Limit → ' + w.eff : erg(w.hits); }
+
+  function ergebnis(animieren) {
+    var ev = lauf.ev, z = [], w = '', topf = '', l1 = '', extra = [];
+    var pz = ev.patzer ? '<span class="badge patzer">' + fsName(ev) + '</span>' : '';
+    if (ev.cpu) {
+      var st = ev.cpuStatus;
+      $('eTitel').innerHTML = (st === 'geknackt' ? 'CPU geknackt!' : st === 'leer' ? 'Pool leer, CPU hält' : st === 'verloren' ? 'Rausgeflogen' : 'CPU-Hack: ' + vz(ev.netto)) +
+        ' <span class="klein" style="float:right">Topf ' + ev.topf + ' / ' + ev.aw + '</span>';
+      $('eTitel').className = 'ergtitel ' + (st === 'geknackt' ? 'gold' : st === 'laeuft' ? (ev.netto ? 'gut' : 'schlecht') : 'schlecht');
+      topf = '<div class="topf"><i style="width:' + Math.min(100, 100 * ev.topf / ev.aw) + '%"></i></div>';
+      w += wuerfelReihe('Hacken (' + ev.pool + ')', ev.wurf, ergL(ev.wurf) + pz);
+      w += wuerfelReihe('Host ' + lauf.host, ev.host, erg(ev.host.hits));
+      l1 = 'Netto ' + ev.netto + ' in den Topf';
+      if (st === 'geknackt') extra.push('<span class="euro">+' + eur(lauf.euro) + '</span> fürs Cyberdeck');
+    } else {
+      $('eTitel').textContent = ev.option + ': ' + (ev.probe ? (ev.erfolg ? 'geschafft' : 'daneben') : 'sicher durch');
+      $('eTitel').className = 'ergtitel ' + (ev.erfolg ? 'gut' : 'schlecht');
+      if (ev.wurf) {
+        w += wuerfelReihe(ev.probe === 'fahren' ? 'Fahren' : 'Hacken', ev.wurf, ergL(ev.wurf) + pz);
+        if (ev.host) { w += wuerfelReihe('Host ' + lauf.host, ev.host, erg(ev.host.hits)); l1 = 'Netto ' + ev.netto + ' gegen SW ' + ev.sw; }
+        else l1 = erg(ev.wurf.eff) + ' gegen SW ' + ev.sw;
+      }
+    }
+    z.push((l1 ? l1 + ' · ' : '') + 'Abstand ' + fmtD(ev.dDist) + (ev.patzer ? ' <span style="color:var(--gold)">(' + fsName(ev) + ' −2)</span>' : ''));
+    if (ev.iceAusGenutzt) extra.push('Ice setzt aus');
+    if (ev.iceAusNeu) extra.push('Hack sitzt: Ice setzt nächste Runde aus');
+    if (ev.schaden) extra.push('<span class="minus">' + ev.schaden + ' Schaden</span> durch den Sturz');
+    if (extra.length) z.push(extra.join(' · '));
+    if (ev.host || ev.scan) z.push('Ortung ' + (ev.host ? '+' + ev.owPlus + '' : '') +
+      (ev.scan ? (ev.host ? ', ' : '') + '+' + ev.scan + ' Verfolgung' : ''));
+    if (ev.angriff) {
+      var a = ev.angriff;
+      w += wuerfelReihe('Ice-Angriff', a.ice, ergL(a.ice));
+      w += wuerfelReihe('Ausweichen', a.aus, erg(a.aus.hits));
+      if (a.wid) w += wuerfelReihe('Widerstand', a.wid, erg(a.wid.hits));
+      z.push('<b class="minus">Eingeholt!</b> ' + (a.wid ? 'Schaden ' + a.dw + ' − ' + a.wid.hits + ' = ' + a.schaden + ' Kästchen' : 'ausgewichen') + ', zurück auf Abstand 2');
+    }
+    $('eTopf').innerHTML = topf;
+    $('eWuerfe').innerHTML = w;
+    $('eZeilen').innerHTML = z.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var cpuLaeuft = ev.cpu && !lauf.ende;
+    $('btnWeiter').textContent = cpuLaeuft ? 'Hacken (' + ev.restPool + ' W)' : ev.ende && (ev.ende !== 'sieg' || ev.cpu) ? 'Auswertung' : ev.ende === 'sieg' ? 'Zur Ziellinie' : 'Nächstes Hindernis';
+    $('btnCpuAus').classList.toggle('hide', !cpuLaeuft);
+    if (animieren) $('eWuerfe').querySelectorAll('.die').forEach(function (d) { d.classList.add('rolling'); });
+  }
+  $('btnWeiter').addEventListener('click', function () {
+    var ev = lauf.ev;
+    if (ev && ev.cpu && !lauf.ende) { nachWurf(MJ.cpuWurf(lauf, Math.random)); return; }
+    if (lauf.ende === 'sieg' && !lauf.cpu) { lauf.phase = 'ziel'; sichern('mb3-lauf', lauf); rennen(); return; }
+    if (lauf.ende) { ende(); return; }
+    MJ.zieheHindernis(lauf, Math.random); lauf.phase = 'wahl'; lauf.ev = null; sichern('mb3-lauf', lauf); rennen();
+  });
+
+  function protoZeile(ev) {
+    var s;
+    if (ev.cpu) s = 'CPU, Pool ' + ev.pool + ': netto ' + ev.netto + ', Topf ' + ev.topf + '/' + ev.aw + (ev.patzer ? ', ' + fsName(ev) : '') + ', Abstand ' + vz(ev.dDist);
+    else s = 'R' + ev.runde + ' ' + ev.hindernis + ', ' + ev.option + ': ' + (ev.probe ? (ev.erfolg ? 'Erfolg' : 'Daneben') : 'sicher') +
+      (ev.patzer ? ', ' + fsName(ev) : '') + ', Abstand ' + vz(ev.dDist);
+    if (ev.schaden) s += ', ' + ev.schaden + ' Schaden';
+    if (ev.owPlus) s += ', Ortung +' + ev.owPlus;
+    if (ev.angriff) s += ', eingeholt: ' + ev.angriff.schaden + ' Schaden';
+    if (ev.scan) s += ', Verfolgung Ortung +' + ev.scan;
+    return s;
+  }
+
+  function rennen(animieren) {
+    zeige('rennen', lauf.phase === 'ergebnis' ? 'ergebnis' : 'rennen'); status();
+    var ph = lauf.phase;
+    $('karte').classList.toggle('hide', ph !== 'wahl');
+    $('ziel').classList.toggle('hide', ph !== 'ziel');
+    $('ergebnis').classList.toggle('hide', ph !== 'ergebnis');
+    if (ph === 'wahl') karte(); else if (ph === 'ziel') zielPanel(); else ergebnis(animieren);
+    SZENE.ansicht(ph === 'wahl' ? 'ice' : animieren ? 'seite' : 'standard', ph === 'ergebnis' && animieren ? 2800 : 0);
+    
+  }
+
+  function ende() {
+    var sieg = lauf.ende === 'sieg';
+    if (!lauf.verbucht) {
+      lauf.verbucht = true; prof.rennen++;
+      lauf.karma = MJ.karmaFuer(lauf); prof.karma += lauf.karma; prof.euro += lauf.euro || 0;
+      if (sieg) {
+        prof.siege++;
+        prof.siegeHost[lauf.host] = (prof.siegeHost[lauf.host] || 0) + 1;
+        if (lauf.host === prof.hostFrei && prof.hostFrei < R.hostMax && prof.siegeHost[lauf.host] >= R.siegeFuerNaechstenHost) { prof.hostFrei++; lauf.neuerHost = prof.hostFrei; }
+      }
+      sichern('mb3-profil', prof);
+    }
+    var cs = lauf.cpu ? lauf.cpu.status : null;
+    $('endeTitel').textContent = sieg ? (cs === 'geknackt' ? 'CPU GEKNACKT' : 'ZIELLINIE') : lauf.ende === 'flatline' ? 'FLATLINE' : 'ZUGRIFF';
+    $('endeTitel').className = 'ende-titel ' + (sieg ? 'sieg' : 'nl');
+    $('endeText').textContent = sieg ? (cs === 'geknackt' ? 'Die Daten sind deine, das Geld auch.' : cs === 'leer' ? 'Die CPU hat gehalten, aber du bist heil raus.' : 'Du bist durch. Das Ice bleibt im Raster zurück.') :
+      lauf.ende === 'flatline' ? 'Dein Zustandsmonitor ist voll. Das Ice hat dich zerlegt.' :
+      'Ortung bei ' + lauf.ow + '. Der Zugriff wirft dich aus der Matrix.';
+    $('endeWerte').innerHTML = 'Host ' + lauf.host + ' · Schaden ' + lauf.schaden + '/' + lauf.cm + ' · Ortung ' + lauf.ow +
+      '<br>+' + lauf.karma + ' Erfahrung' + (lauf.euro ? ', +' + eur(lauf.euro) : '') +
+      (lauf.neuerHost ? '<br><b>Host ' + lauf.neuerHost + ' freigeschaltet</b>' : '');
+    $('kopfRunde').innerHTML = 'Host ' + lauf.host + ' · <b>Auswertung</b>';
+    lauf.phase = 'ende';
+    sichern('mb3-lauf', lauf);
+    zeige('ende');
+    SZENE.setze({ dist: lauf.dist, iceAus: false, cpu: !!lauf.cpu, treffer: false }); SZENE.ansicht(sieg ? 'seite' : 'ice');
+  }
+  $('btnGarage').addEventListener('click', function () { lauf = null; sichern('mb3-lauf', null); garage(); });
+
+  function weiterNachIntro() {
+    if (lauf && lauf.phase === 'ende') ende();
+    else if (lauf) rennen();
+    else garage();
+  }
+  $('btnEnter').addEventListener('click', weiterNachIntro);
+  zeige('intro');
+  SZENE.setze({ dist: 5, iceAus: false, cpu: false, treffer: false }); SZENE.ansicht('intro');
+
+  /* Ebene für Regeln und Protokoll */
+  function ebene(titel, html) { $('ebeneTitel').textContent = titel; $('ebeneInhalt').innerHTML = html; $('ebene').classList.remove('hide'); }
+  $('btnEbeneZu').addEventListener('click', function () { $('ebene').classList.add('hide'); $('resetFeld').classList.add('hide'); });
+  $('btnRegeln').addEventListener('click', function () { ebene('Regeln', $('regelnText').innerHTML); $('resetFeld').classList.remove('hide'); });
+  $('btnProtokoll').addEventListener('click', function () { ebene('Protokoll', '<ol>' + proto.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ol>'); });
+})();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ Kleine Browser-Spiele aus der Welt von Blackrock 2036. Alle laufen ohne Installa
 |---|---|---|
 | Magierschach | [`magierschach/`](magierschach/) | Version 0.11.1 |
 | Jetball | [`jetball/`](jetball/) | Version 0.6.2 |
-| Matrix-Biker | `matrix-biker/` | kommt |
+| Matrix-Biker | [`matrix-biker/`](matrix-biker/) | Solo-Fassung 0.13.5 |
 
 ## Magierschach
 
@@ -20,6 +20,10 @@ Optional lässt sich ein Roster als JSON laden, dann kommen die Spielerwerte dar
 
 Ballsport auf Jetskis im Hafenbecken Gelsenkirchen: Hafenhaie gegen Docker, drei Chukker, kommentiert von Kalle Hauer (Kettwig.TV). Du fährst immer den Hai mit dem Ball. Kommt ein Gegner zu nah oder stehst Du vor dem Tor, läuft die Zeit langsam und Du wählst eine von drei Optionen, dann wird gewürfelt (W6-Pool, 5 und 6 sind Erfolge). Eine einzige HTML-Datei, läuft auf dem Handy und am Rechner.
 
+## Matrix-Biker
+
+Mit dem Lichtbike durch die Matrix, ein rotes Ice sitzt Dir im Nacken. Zehn Runden lang kommt je ein Hindernis, Du wählst eine von drei Optionen: fahren, abwarten oder hacken. Gewürfelt wird mit dem W6-Pool, 5 und 6 sind Erfolge. Holt Dich das Ice ein, greift es an. An der Ziellinie kannst Du aussteigen oder die CPU knacken; Erfahrung und Euro steigern in der Werkstatt Fertigkeiten und Cyberdeck. Eine einzige HTML-Datei, selbst gezeichnet ohne Bibliothek, für das Handy hochkant.
+
 ## Lizenzen
 
 - **Code:** MIT, siehe [`LICENSE`](LICENSE).
@@ -28,3 +32,4 @@ Ballsport auf Jetskis im Hafenbecken Gelsenkirchen: Hafenhaie gegen Docker, drei
 - **Jetball, Hafenkarte:** auf Grundlage von OpenStreetMap-Daten, © OpenStreetMap-Mitwirkende, Lizenz ODbL (https://www.openstreetmap.org/copyright). Die MIT-Lizenz gilt nicht für diese Kartendaten.
 - **Jetball, Bilder** (Kalle Hauer, Nixphone 37): Gerhard Schröder. Credits in [`jetball/CREDITS.md`](jetball/CREDITS.md) und im Spiel unter „Optionen“.
 - **three.js** (in `magierschach/arena3d.js` gebündelt): MIT, Copyright © 2010-2026 three.js authors, https://github.com/mrdoob/three.js
+- **Matrix-Biker:** Code und Grafik komplett eigen (MIT), keine fremden Teile.
