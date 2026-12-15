@@ -176,7 +176,11 @@
   /* Vollbild der Arena (0.7.11): Klasse .vollbild für echtes Vollbild und Fenster-Vollbild. Die 3D-Ansicht nimmt nur den Rest,
      Würfel, Leiste und Knöpfe bleiben immer sichtbar (Befund Duke Jera 13.12.: Würfelknopf war im Vollbild weg). */
   .arena.vollbild { width: 100vw; height: 100vh; max-width: none; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; padding: 10px 14px; }
-  .arena.fenstervoll { position: fixed; inset: 0; z-index: 50; }
+  .arena.fenstervoll { position: fixed; inset: auto 0 auto 0; top: var(--sicht-oben, 0px); height: var(--sicht-hoehe, 100dvh); z-index: 50; }
+  /* 0.11.2: Safari auf dem iPhone legt seine Adressleiste unten über die Seite. Im normalen Browser-Modus auf Touch-Geräten unten Platz lassen (Screenshot Duke 15.12.) */
+  @media (display-mode: browser) and (hover: none) and (pointer: coarse) {
+    .arena.fenstervoll { padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 20px) + 72px) !important; }
+  }
   /* Web-App und Handy (0.10.0): Tippen ohne Doppeltipp-Zoom, Ränder der Notch frei, Menü bricht um, Knöpfe fingergroß */
   button, select, label, .brett, #brett3d { touch-action: manipulation; }
   body { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
@@ -348,14 +352,15 @@
 
 
 
-<script src="modelle.js?v=0.11.1"></script>
-<script src="arena3d.js?v=0.11.1"></script>
-<script src="figuren.js?v=0.11.1"></script>
-<script src="magierschach-regeln.js?v=0.11.1"></script>
-<script src="magierschach-partie.js?v=0.11.1"></script>
-<script src="kalle-texte.js?v=0.11.1"></script>
+<script src="modelle.js?v=0.11.2"></script>
+<script src="arena3d.js?v=0.11.2"></script>
+<script src="figuren.js?v=0.11.2"></script>
+<script src="magierschach-regeln.js?v=0.11.2"></script>
+<script src="magierschach-partie.js?v=0.11.2"></script>
+<script src="kalle-texte.js?v=0.11.2"></script>
 <script>
-var MS_VERSION = '0.11.1';   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
+var MS_VERSION = '0.11.2';   /* 0.11.2: Vollbild auf dem iPhone in Safari: Knöpfe nicht mehr unter der Adressleiste */
+/* 0.11.1: */   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
 /* 0.11.0: */   /* 0.11.0: Hamburger-Menü auf schmalen Bildschirmen, Roster und Modus darin */
 /* 0.10.0: */   /* 0.10.0: Web-App fürs iPhone (Icon, Manifest, offline über sw.js, Handy-Layout) */
 /* 0.9.1: */   /* 0.9.1: bereinigt (kein GRW, Fortuna anrufen, Limit, Kalle ohne Chummer) */
@@ -1043,6 +1048,7 @@ function vollbildUmschalten() {
   } else if (a.requestFullscreen) a.requestFullscreen().catch(function () { a.classList.add('fenstervoll'); alles(); });
   else if (a.webkitRequestFullscreen) a.webkitRequestFullscreen();
   else a.classList.add('fenstervoll');
+  sichtSetzen();
   setTimeout(alles, 300);
 }
 document.addEventListener('fullscreenchange', function () { alles(); });
@@ -1067,6 +1073,15 @@ if (S.ver !== MS_VERSION) {   /* Partie aus einer älteren Version passt nicht m
 if (S.modus === 'ganz' && !S.spiel) { S.modus = 'demo'; S.partie = neuePartie(); }
 if (S.partie.lauf && !(S.partie.lauf.offen && S.partie.lauf.offen.schild == null)) S.partie.lauf = null;
 MS_ARENA.aufbauen(); figTabelle(); hauptbogenVersuchen(); alles();
+
+/* 0.11.2: Ersatz-Vollbild genau so hoch wie der sichtbare Bereich (iPhone: Safari-Leisten kommen und gehen) */
+function sichtSetzen() {
+  var v = window.visualViewport, w = document.documentElement.style;
+  w.setProperty('--sicht-hoehe', (v ? v.height : window.innerHeight) + 'px');
+  w.setProperty('--sicht-oben', (v ? v.offsetTop : 0) + 'px');
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', sichtSetzen); visualViewport.addEventListener('scroll', sichtSetzen); }
+window.addEventListener('resize', sichtSetzen); sichtSetzen();
 
 /* 0.11.0: Hamburger-Menü. Auf schmalen Bildschirmen liegt der Block mit Roster, Wunden und Modus im Menü, auf großen an seinem alten Platz. */
 (function () {
