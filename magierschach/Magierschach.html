@@ -172,6 +172,8 @@
   .vl-a { justify-self: start; } .vl-b { justify-self: end; } .vl-mitte { display: flex; gap: 8px; align-items: center; }
   .arena.vollbild .arena-knoepfe { margin-top: 6px; }
   .arena.vollbild .wuerfelzeile { margin-top: 6px; }
+  .vl-lp { display: block; height: 7px; margin-top: 4px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; min-width: 90px; }
+  .vl-lp i { display: block; height: 100%; background: #43a047; transition: width .4s; } .vl-lp.knapp i { background: #e53935; }
   .vl-seite { display: flex; gap: 6px; align-items: center; } .vl-name { font-size: 12px; font-weight: 600; } .vl-name.licht { color: #ffd166; } .vl-name.finsternis { color: #c48bff; }
   /* Vollbild der Arena (0.7.11): Klasse .vollbild für echtes Vollbild und Fenster-Vollbild. Die 3D-Ansicht nimmt nur den Rest,
      Würfel, Leiste und Knöpfe bleiben immer sichtbar (Befund Duke Jera 13.12.: Würfelknopf war im Vollbild weg). */
@@ -179,7 +181,7 @@
   .arena.fenstervoll { position: fixed; inset: auto 0 auto 0; top: var(--sicht-oben, 0px); height: var(--sicht-hoehe, 100dvh); z-index: 50; }
   /* 0.11.2: Safari auf dem iPhone legt seine Adressleiste unten über die Seite. Im normalen Browser-Modus auf Touch-Geräten unten Platz lassen (Screenshot Duke 15.12.) */
   @media (display-mode: browser) and (hover: none) and (pointer: coarse) {
-    .arena.fenstervoll { padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 20px) + 72px) !important; }
+    .arena.fenstervoll { padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), 20px) + 52px) !important; }
   }
   /* Web-App und Handy (0.10.0): Tippen ohne Doppeltipp-Zoom, Ränder der Notch frei, Menü bricht um, Knöpfe fingergroß */
   button, select, label, .brett, #brett3d { touch-action: manipulation; }
@@ -187,6 +189,30 @@
   @media (display-mode: standalone) { body { margin-top: max(12px, env(safe-area-inset-top)); } }
   /* Hamburger-Menü (0.11.0, Duke Jera 14.12.): auf schmalen Bildschirmen klappt die Kopfleiste zu, Roster und Modus wandern hinein */
   .menue-knopf { display: none; }
+  /* 0.12.0 Startschirm (Duke Jera 15.12.: ganze Partie als Standard, großer Knopf wie im Jetball) */
+  .arena { position: relative; }
+  .startschirm { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px;
+    background: radial-gradient(circle at 50% 40%, rgba(10,13,18,.55), rgba(10,13,18,.92)); border-radius: inherit; text-align: center; }
+  .startschirm[hidden] { display: none; }
+  .start-icon { width: 128px; height: 128px; border-radius: 28px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  .start-titel { font-size: clamp(28px, 7vw, 40px); font-weight: 800; letter-spacing: .02em; color: #f3f4f6; }
+  .start-unter { font-size: 14px; color: #9aa4b2; margin-bottom: 8px; }
+  .startknopf { background: #ffc23d; border: 0; color: #1a1205; font-size: clamp(22px, 6vw, 30px); font-weight: 900; letter-spacing: .08em; text-transform: uppercase;
+    padding: 16px 44px; border-radius: 16px; box-shadow: 0 0 30px rgba(255,194,61,.55); cursor: pointer; touch-action: manipulation; }
+  .startknopf:active { transform: scale(.97); }
+  .start-demo { background: none; border: 0; color: #9aa4b2; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
+  .menue-ansicht { display: none; }
+  .voll-aus { display: none; }
+  /* Handy im Vollbild: nur das Spiel, Menü oben rechts, Vollbild-Knopf unten */
+  body.handy-voll .kopf { position: fixed; top: calc(var(--sicht-oben, 0px) + max(6px, env(safe-area-inset-top))); right: max(8px, env(safe-area-inset-right)); left: auto; z-index: 70; margin: 0; }
+  body.handy-voll .kopf h1 { display: none; }
+  body.handy-voll .menue { left: auto; right: 0; width: min(320px, calc(100vw - 20px)); }
+  body.handy-voll .menue-ansicht { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid #3a414d; }
+  body.handy-voll #ansicht { display: none; }
+  body.handy-voll .arena-kopf { padding-right: 52px; min-height: 40px; }
+  body.handy-voll .voll-aus { display: inline-block; }
+  body.handy-voll .fenster:not([hidden]) { position: fixed; z-index: 65; left: 8px; right: 8px; top: calc(var(--sicht-oben, 0px) + max(54px, env(safe-area-inset-top) + 48px));
+    max-height: calc(var(--sicht-hoehe, 100dvh) - 70px); overflow-y: auto; margin: 0; background: #11151c; box-shadow: 0 12px 30px rgba(0,0,0,.7); }
   .menue-setup:empty, .menue-modus:empty { display: none; }
   .modus-zeile { display: contents; }
   @media (max-width: 760px) {
@@ -242,9 +268,9 @@
 <div class="kopf">
   <h1>Magierschach</h1>
   <button class="menue-knopf" id="menueKnopf" aria-label="Menü" aria-expanded="false" aria-controls="menue"><span></span><span></span><span></span></button>
-  <span class="menue" id="menue"><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
+  <span class="menue" id="menue"><span class="menue-ansicht"><button class="mini-btn" data-kamera="weit">Übersicht</button><button class="mini-btn" data-kamera="feld">Ins Feld</button><button class="mini-btn" data-ansicht="3d">3D</button><button class="mini-btn" data-ansicht="2d">2D</button></span><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
 </div>
-<div class="subtitle" id="untertitel">Kettwig.TV live · Demo mit drei Hauptkämpfen · Version <span id="ver"></span></div>
+<div class="subtitle" id="untertitel">Kettwig.TV live · <span id="modusText">Ganze Partie</span> · Version <span id="ver"></span></div>
 
 <div class="block fenster" id="fenster-regeln" hidden>
   <div class="bar" style="justify-content:space-between"><h2>Regeln</h2><button class="mini-btn" data-zu="regeln">Schließen</button></div>
@@ -331,6 +357,13 @@
   <div class="seite licht" id="seite-licht"></div>
   <div class="mitte">
     <div class="arena">
+      <div class="startschirm" id="startschirm" hidden>
+        <img src="icons/icon-512.png" alt="" class="start-icon">
+        <div class="start-titel">Magierschach</div>
+        <div class="start-unter">Licht gegen Finsternis · Kettwig.TV live</div>
+        <button class="startknopf" id="partieStarten">Partie starten</button>
+        <button class="start-demo" id="demoStarten">oder Demo: 3 Kämpfe</button>
+      </div>
       <div class="arena-kopf"><span id="kampfTitel">Aufstellung</span><span class="ansicht" id="ansicht"></span><span id="rundeTitel"></span></div>
       <div class="buehne">
         <div class="brettbox" id="brettbox"><div class="brett" id="brett"></div></div>
@@ -352,14 +385,15 @@
 
 
 
-<script src="modelle.js?v=0.11.2"></script>
-<script src="arena3d.js?v=0.11.2"></script>
-<script src="figuren.js?v=0.11.2"></script>
-<script src="magierschach-regeln.js?v=0.11.2"></script>
-<script src="magierschach-partie.js?v=0.11.2"></script>
-<script src="kalle-texte.js?v=0.11.2"></script>
+<script src="modelle.js?v=0.12.0"></script>
+<script src="arena3d.js?v=0.12.0"></script>
+<script src="figuren.js?v=0.12.0"></script>
+<script src="magierschach-regeln.js?v=0.12.0"></script>
+<script src="magierschach-partie.js?v=0.12.0"></script>
+<script src="kalle-texte.js?v=0.12.0"></script>
 <script>
-var MS_VERSION = '0.11.2';   /* 0.11.2: Vollbild auf dem iPhone in Safari: Knöpfe nicht mehr unter der Adressleiste */
+var MS_VERSION = '0.12.0';   /* 0.12.0: Startschirm „Partie starten“, ganze Partie als Standard, Handy startet im Vollbild mit Menü oben rechts */
+/* 0.11.2: */   /* 0.11.2: Vollbild auf dem iPhone in Safari: Knöpfe nicht mehr unter der Adressleiste */
 /* 0.11.1: */   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
 /* 0.11.0: */   /* 0.11.0: Hamburger-Menü auf schmalen Bildschirmen, Roster und Modus darin */
 /* 0.10.0: */   /* 0.10.0: Web-App fürs iPhone (Icon, Manifest, offline über sw.js, Handy-Layout) */
@@ -761,6 +795,7 @@ function lpZeigen(lp, K) {
     var max = K.k[s].lpMax, w = Math.max(0, lp[s]) / max * 100;
     el.querySelector('div').style.width = w + '%'; el.classList.toggle('knapp', w <= 34);
     var t = $('lpt-' + s); if (t) t.textContent = 'LP ' + lp[s] + '/' + max;
+    var vb = $('lpv-' + s), vt = $('lpvt-' + s); if (vb) { vb.querySelector('i').style.width = w + '%'; vb.classList.toggle('knapp', w <= 34); } if (vt) vt.textContent = Math.max(0, lp[s]) + '/' + max;
   });
 }
 function seiteZeigen(seite) {
@@ -842,8 +877,10 @@ function ablaufZeigen() {
   $('losliste').innerHTML = h;
 }
 function alles() {
+  $('startschirm').hidden = !!S.gestartet;
   $('losTitel').textContent = S.modus === 'ganz' ? 'Stand der Partie' : 'Auslosung und Kämpfe';
   $('ver').textContent = MS_VERSION;
+  $('modusText').textContent = S.modus === 'ganz' ? 'Ganze Partie' : 'Demo mit drei Hauptkämpfen';
   $('wunden').checked = S.wunden !== false;
   $('rosterStand').textContent = S.roster ? ('Roster: ' + S.roster.quelle + (S.roster.stand ? ', Export ' + zeitLokal(S.roster.stand) : '') + ', ' + S.roster.chars.length + ' Figuren. Wird nur gelesen.') : 'Kein Roster geladen. Ohne Roster nur NSC-Werte.';
   SEITEN.forEach(seiteZeigen);
@@ -993,7 +1030,8 @@ document.addEventListener('click', function (ev) {
   var K = aktKampf();
   if (t.id === 'kLos') auslosen();
   else if (t.id === 'kFeld') feldAuslosen();
-  else if (t.id === 'vollbild') vollbildUmschalten();
+  else if (t.id === 'vollbild' || t.hasAttribute('data-vollbild')) vollbildUmschalten();
+  else if (t.id === 'partieStarten' || t.id === 'demoStarten') starten(t.id === 'partieStarten' ? 'ganz' : 'demo');
   else if (t.hasAttribute('data-ansicht')) { S.ansicht = t.getAttribute('data-ansicht'); speichern(); alles(); }
   else if (t.getAttribute('data-kamera') === 'weit') MS_ARENA3D.uebersicht();
   else if (t.getAttribute('data-kamera') === 'feld') MS_ARENA3D.zoomFeld(aktKampf());
@@ -1016,7 +1054,13 @@ var drop = $('drop');
 drop.addEventListener('drop', function (e) { var d = e.dataTransfer.files && e.dataTransfer.files[0]; if (d) dateiLesen(d); });
 $('edgeReset').onclick = function () { if (confirm('Fortuna-Verbrauch aller Spieler auf 0 setzen?')) { S.edgeVerbraucht = {}; speichern(); alles(); } };
 $('neuePartie').onclick = function () { if (confirm('Neue Partie? Die laufende wird verworfen (Aufstellung bleibt).')) { neuStart(S.modus); } };
+/* 0.12.0: Startschirm. Ganze Partie ist Standard, auf dem Handy geht es gleich ins Vollbild. */
+function starten(modus) {
+  S.gestartet = true; neuStart(modus);
+  var a = document.querySelector('.arena'); if (handy() && !istVollbild()) { a.classList.add('fenstervoll'); sichtSetzen(); alles(); }
+}
 function neuStart(modus) {
+  S.gestartet = true;
   S.modus = modus; S.protokoll = []; S.ticker = ''; UNDO = [];
   S.edgeVerbraucht = {};   /* Edge zählt pro Partie (Duke Jera 13.12.): jede neue Partie mit vollen Punkten */
   if (modus === 'ganz') { S.spiel = MS_PARTIE.neuesSpiel(); S.partie = brettPartie(); prot('Ganze Partie: je Seite 7 Soldaten, 6 Offiziere, 1 Zauberer. Licht beginnt.'); tick(fuell(zieh(TXT.amZug), { seite: 'Licht' })); }
@@ -1028,10 +1072,14 @@ $('modusGanz').onclick = function () { if (S.modus === 'ganz') return; if (!spie
 /* Vollbild der Arena (Duke Jera 13.12.): echtes Vollbild, wo der Browser es kann, sonst füllt die Arena das Fenster */
 /* Im Vollbild fehlen die Seitenspalten: kompakte Leiste je Seite mit LP, Special und Edge */
 function vollKampfLeiste(K, mitte) {
+  if (istVollbild() && handy()) mitte += ' <button class="mini-btn voll-aus" data-vollbild>Vollbild aus</button>';
   if (!istVollbild() || !K || S.partie.phase !== 'kampf') return mitte;
   var sper = SPIEL.laeuft || !!S.partie.lauf || !!K.k.sieger;
   var seiten = ['a', 'b'].map(function (s) {
-    var x = K.k[s], f = FIG[x.fig], h = '<span class="vl-name ' + x.seite + '">' + escH(x.name) + ' ' + x.lp + '/' + x.lpMax + '</span>';
+    var x = K.k[s], f = FIG[x.fig], lpz = SPIEL.laeuft && SPIEL.lp ? SPIEL.lp[s] : x.lp, pz = Math.max(0, lpz) / x.lpMax * 100;
+    /* 0.12.0: LP-Balken auch im Vollbild (Duke Jera 15.12.: auf dem Handy fehlte er) */
+    var h = '<span class="vl-name ' + x.seite + '">' + escH(x.name) + ' <span id="lpvt-' + s + '">' + lpz + '/' + x.lpMax + '</span>'
+      + '<span class="vl-lp' + (pz <= 34 ? ' knapp' : '') + '" id="lpv-' + s + '"><i style="width:' + pz + '%"></i></span></span>';
     if (f.special.wann === 'vorher') h += '<button class="mini-btn' + (K.ans[s].special ? ' an' : '') + '" data-special="' + s + '"' + (x.specialGenutzt || sper ? ' disabled' : '') + '>' + escH(f.special.name) + '</button>';
     h += '<button class="mini-btn' + (K.ans[s].edge ? ' an' : '') + '" data-edge="' + s + '"' + (edgeRest(x.spieler) <= 0 || sper ? ' disabled' : '') + '>Fortuna ' + edgeRest(x.spieler) + '</button>';
     return '<span class="vl-seite vl-' + s + '">' + h + '</span>';
@@ -1039,7 +1087,8 @@ function vollKampfLeiste(K, mitte) {
   /* eine Zeile (Duke Jera 13.12.): links Licht, Mitte Würfeln und Zurück, rechts Finsternis */
   return '<div class="vollzeile">' + seiten[0] + '<span class="vl-mitte">' + mitte + '</span>' + seiten[1] + '</div>';
 }
-function istVollbild() { var a = document.querySelector('.arena'), v = !!(document.fullscreenElement === a || document.webkitFullscreenElement === a || (a && a.classList.contains('fenstervoll'))); if (a) a.classList.toggle('vollbild', v); return v; }
+function handy() { return window.matchMedia('(max-width: 760px)').matches; }
+function istVollbild() { var a = document.querySelector('.arena'), v = !!(document.fullscreenElement === a || document.webkitFullscreenElement === a || (a && a.classList.contains('fenstervoll'))); if (a) a.classList.toggle('vollbild', v); document.body.classList.toggle('handy-voll', v && handy()); return v; }
 function vollbildUmschalten() {
   var a = document.querySelector('.arena');
   if (istVollbild()) {
@@ -1082,6 +1131,10 @@ function sichtSetzen() {
 }
 if (window.visualViewport) { visualViewport.addEventListener('resize', sichtSetzen); visualViewport.addEventListener('scroll', sichtSetzen); }
 window.addEventListener('resize', sichtSetzen); sichtSetzen();
+
+/* 0.12.0: Auf dem Handy startet die Seite im Vollbild (Fokus aufs Spiel). Drehen oder Fenster ändern passt die Leisten an. */
+if (handy()) { document.querySelector('.arena').classList.add('fenstervoll'); sichtSetzen(); alles(); }
+window.addEventListener('resize', function () { var v = istVollbild(); document.body.classList.toggle('handy-voll', v && handy()); });
 
 /* 0.11.0: Hamburger-Menü. Auf schmalen Bildschirmen liegt der Block mit Roster, Wunden und Modus im Menü, auf großen an seinem alten Platz. */
 (function () {

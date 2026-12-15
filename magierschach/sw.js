@@ -1,8 +1,8 @@
 /* Magierschach: Offline-Speicher für die Web-App (0.10.0, Duke Jera 14.12.: Weg 1, Spiel aufs iPhone).
    Läuft nur über https oder localhost. Neue Version = neuer Cache-Name, alte Caches räumt der Browser beim Aktivieren weg. */
-var VERSION = 'magierschach-0.11.2';
-var DATEIEN = ['./Magierschach.html', './manifest.webmanifest', './modelle.js?v=0.11.2', './arena3d.js?v=0.11.2', './figuren.js?v=0.11.2',
-  './magierschach-regeln.js?v=0.11.2', './magierschach-partie.js?v=0.11.2', './kalle-texte.js?v=0.11.2', './bilder/kalle.png',
+var VERSION = 'magierschach-0.12.0';
+var DATEIEN = ['./Magierschach.html', './manifest.webmanifest', './modelle.js?v=0.12.0', './arena3d.js?v=0.12.0', './figuren.js?v=0.12.0',
+  './magierschach-regeln.js?v=0.12.0', './magierschach-partie.js?v=0.12.0', './kalle-texte.js?v=0.12.0', './bilder/kalle.png',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(DATEIEN); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {
