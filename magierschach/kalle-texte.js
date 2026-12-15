@@ -126,6 +126,12 @@
       'Hömma, dat is Ruhrpott-Geist: klein anfangen, groß rauskommen. {a} is gezz ein Held!'
     ],
     heilung: ['Dat Machtfeld heilt {a}. Frisch wie’n Pfund Mett!', '{a} tankt auf dem Machtfeld auf.', 'Kurz durchschnaufen: {a} heilt auf dem Machtfeld.'],
+    remis: [
+      'Unentschieden! Zwei Magier, keiner gibt nach. Dat gibbet nur bei Kettwig.TV!',
+      'Remis, Leute! Die Magier schütteln sich die Hände. Oder wollen se sich doch noch verhexen?',
+      'Keiner hat gewonnen, keiner hat verloren. Dat war Magierschach auf Augenhöhe!',
+      'Patt auf dem Brett! Beide Zauberer stehen noch, und wir sind fix und fertig.'
+    ],
     partie: [
       '{sieger} gewinnt Magierschach! Glück auf und bis zum nächsten Mal bei Kettwig.TV!',
       'Sieg für {sieger}! Heute Abend gibbet Pommes für alle!',
@@ -134,6 +140,6 @@
     ]
   };
   /* Farbe der Einblendung je Ereignis wie im Jetball: gut = grün, schlecht = rot */
-  T.ton = { befoerderung: 'gut', treffer: 'gut', aus: 'gut', partie: 'gut', prozent: 'gut', patzer: 'schlecht', kritpatzer: 'schlecht' };
+  T.ton = { befoerderung: 'gut', treffer: 'gut', aus: 'gut', partie: 'gut', remis: 'gut', prozent: 'gut', patzer: 'schlecht', kritpatzer: 'schlecht' };
   if (typeof module !== 'undefined' && module.exports) module.exports = T; else root.MS_TEXTE = T;
 })(this);

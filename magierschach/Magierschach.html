@@ -290,6 +290,7 @@
         <li>Schaden = Schaden der Figur (3) + Nettotreffer − Panzerung (P) des Ziels, mindestens 0, geht von den LP ab.</li>
         <li>Reihenfolge: Fern vor Nah, dann Figuren-Ini, dann Geistesgegenwart, Sehergabe, Fingerfertigkeit des Spielers, dann Zufall.</li>
         <li>Bis zu 3 Runden, bei 0 LP sofort Schluss. Danach gewinnt, wer prozentual mehr LP hat, bei Gleichstand Stechrunde.</li>
+        <li>Zauberer gegen Zauberer (Gerhard Schröder 2026-12-15): höchstens 3 Stechrunden. Steht es danach immer noch gleich, endet die Partie unentschieden.</li>
         <li>Fehlschlag: Die Figur verliert den Angriff. Katastrophe: zusätzlich 2 LP Verlust.</li>
         <li>Specials einmal pro Kampf: Steinschild P +3 für eine Runde, Feueratem Schaden +3 und halbe Panzerung (aufgerundet), Sprung Ini +2 (nur gegen Nahkämpfer), Manaschild negiert einen ganzen Angriff nach dem Treffer.</li>
         <li>Ohne AR-Spiele: Ersatzpool Sehergabe − 1 (Hausregel). Anderes Hobbywissen: SL-Entscheid.</li>
@@ -385,14 +386,15 @@
 
 
 
-<script src="modelle.js?v=0.12.0"></script>
-<script src="arena3d.js?v=0.12.0"></script>
-<script src="figuren.js?v=0.12.0"></script>
-<script src="magierschach-regeln.js?v=0.12.0"></script>
-<script src="magierschach-partie.js?v=0.12.0"></script>
-<script src="kalle-texte.js?v=0.12.0"></script>
+<script src="modelle.js?v=0.13.0"></script>
+<script src="arena3d.js?v=0.13.0"></script>
+<script src="figuren.js?v=0.13.0"></script>
+<script src="magierschach-regeln.js?v=0.13.0"></script>
+<script src="magierschach-partie.js?v=0.13.0"></script>
+<script src="kalle-texte.js?v=0.13.0"></script>
 <script>
-var MS_VERSION = '0.12.0';   /* 0.12.0: Startschirm „Partie starten“, ganze Partie als Standard, Handy startet im Vollbild mit Menü oben rechts */
+var MS_VERSION = '0.13.0';   /* 0.13.0: Zauberer gegen Zauberer höchstens 3 Stechrunden, sonst unentschieden */
+/* 0.12.0: */   /* 0.12.0: Startschirm „Partie starten“, ganze Partie als Standard, Handy startet im Vollbild mit Menü oben rechts */
 /* 0.11.2: */   /* 0.11.2: Vollbild auf dem iPhone in Safari: Knöpfe nicht mehr unter der Adressleiste */
 /* 0.11.1: */   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
 /* 0.11.0: */   /* 0.11.0: Hamburger-Menü auf schmalen Bildschirmen, Roster und Modus darin */
@@ -538,7 +540,7 @@ function tickerZeigen() {
 
 /* Eine Runde rechnen. Die Logik ist sofort fertig, nur Manaschild hält an. Die Anzeige spielt danach die Ereignisse ab. */
 function rundeStarten() {
-  var K = aktKampf(); if (!K || K.k.sieger || S.partie.lauf || SPIEL.laeuft || !K.k.feld) return;
+  var K = aktKampf(); if (!K || R.vorbei(K.k) || S.partie.lauf || SPIEL.laeuft || !K.k.feld) return;
   merken();
   var k = K.k, ans = kopie(K.ans), ev = [];
   SPIEL.lp = { a: k.a.lp, b: k.b.lp }; SPIEL.laeuft = true;
@@ -557,7 +559,7 @@ function rundeStarten() {
 }
 function weiter() {
   var K = aktKampf(), k = K.k, L = S.partie.lauf;
-  while (L.i < 2 && !k.sieger) {
+  while (L.i < 2 && !R.vorbei(k)) {
     if (!L.offen) L.offen = R.angriff(k, L.folge[L.i], L.ans, Math.random);
     var e = L.offen;
     if (e.manaschildMoeglich && e.schild == null) { speichern(); alles(); abspielen(L.ev.splice(0)); return; }   /* Entscheid abwarten */
@@ -569,6 +571,7 @@ function weiter() {
   K.ans = { a: { special: false, edge: false }, b: { special: false, edge: false } };
   var ev = L.ev; S.partie.lauf = null;
   if (k.sieger) kampfEnde(K, ev);
+  else if (k.remis) remisEnde(K, ev);
   else if (k.stech) { ev.push({ art: 'stechrunde' }); prot('  Gleichstand nach Prozent, Stechrunde.'); }
   speichern(); alles(); abspielen(ev);
 }
@@ -608,6 +611,15 @@ function kampfEnde(K, ev) {
   if (K.nr === 3) { p.sieger = K.sieger; p.phase = 'ende'; prot('PARTIE: ' + MF.SEITEN[p.sieger] + ' gewinnt.'); ev.push({ art: 'partie', sieger: p.sieger }); }
   else p.phase = 'zwischen';
 }
+/* Duke Jera 15.12.: Zauberer gegen Zauberer nach 3 Stechrunden ohne Sieger = Partie unentschieden (Demo und ganze Partie) */
+function remisEnde(K, ev) {
+  var k = K.k, p = S.partie; K.remis = true;
+  prot('Unentschieden: ' + k.a.name + ' und ' + k.b.name + ' stehen auch nach ' + R.STECH_MAX_MAGIER + ' Stechrunden gleich (LP ' + k.a.lp + '/' + k.a.lpMax + ' gegen ' + k.b.lp + '/' + k.b.lpMax + ').');
+  if (K.ganz) { var lp = {}; lp[K.ids.a] = k.a.lp; lp[K.ids.b] = k.b.lp; MS_PARTIE.kampfRemis(S.spiel, lp); }
+  p.phase = 'ende'; p.sieger = null; p.remis = true;
+  prot('PARTIE: Unentschieden.'); ev.push({ art: 'remis', lp: { a: k.a.lp, b: k.b.lp } });
+}
+function partieEndeText(p) { return p.remis ? '🤝 Unentschieden, keiner gewinnt die Partie' : '🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie'; }
 function naechsterKampf() {
   var p = S.partie; if (p.phase !== 'zwischen' || SPIEL.laeuft) return;
   if (S.modus === 'ganz') { zurueckZumBrett(); return; }
@@ -767,6 +779,7 @@ function kommentar(ev, K) {
     case 'aus': return fuell(zieh(ev.ende === 'prozent' ? TXT.prozent : TXT.aus), o);
     case 'stechrunde': return zieh(TXT.stechrunde);
     case 'partie': return fuell(zieh(TXT.partie), o);
+    case 'remis': return zieh(TXT.remis);
     case 'befoerderung': return fuell(zieh(TXT.befoerderung), { a: ev.held, z: z && z.name });
   }
   return '';
@@ -830,7 +843,7 @@ function seiteZeigen(seite) {
     h += '<div class="notiz' + (sp.hausregel ? ' hr-text' : '') + '">' + escH(sp.notiz) + '</div>';
   } else h += '<div class="warnbox">Figur nicht im Roster.</div>';
   if (K) {
-    var x = K.k[s], f = FIG[x.fig], sper = SPIEL.laeuft || !!S.partie.lauf || !!K.k.sieger;
+    var x = K.k[s], f = FIG[x.fig], sper = SPIEL.laeuft || !!S.partie.lauf || R.vorbei(K.k);
     var lpz = SPIEL.laeuft && SPIEL.lp ? SPIEL.lp[s] : x.lp;
     h += '<div class="figkarte"><div class="fname">' + SYMBOL[seite][x.fig] + ' ' + escH(x.name) + '</div>';
     h += '<div class="werte">' + (f.art === 'fern' ? 'Fernkampf' : 'Nahkampf') + ' · V ' + R.wert(K.k, x, 'v') + ' · P ' + R.wert(K.k, x, 'p') + ' · Schaden ' + R.wert(K.k, x, 'schaden') + ' · Ini ' + R.wert(K.k, x, 'ini') + '</div>';
@@ -851,7 +864,7 @@ function knoepfe() {
   else if (p.phase === 'kampf' && K) h = (K.k.runde === 0 ? '<button class="mini-btn" id="kFeld">Feld neu auslosen</button> ' : '') + '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
   else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
   else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">' + (K && K.nr === 1 ? 'Weiter zu Kampf 2' : 'Weiter zum Finale') + '</button>';
-  else if (p.phase === 'ende') h = '<span style="font-size:15px">🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie</span>';
+  else if (p.phase === 'ende') h = '<span style="font-size:15px">' + partieEndeText(p) + '</span>';
   h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
   $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
   var L = p.lauf;
@@ -867,12 +880,12 @@ function ablaufZeigen() {
   $('ablauf').innerHTML = schritte.map(function (t, i) { return '<span class="' + (i < jetzt ? 'fertig' : i === jetzt ? 'jetzt' : '') + '">' + t + '</span>'; }).join('');
   var K = aktKampf();
   $('kampfTitel').textContent = K ? ('Kampf ' + K.nr + (K.nr === 3 ? ' (Finale)' : '') + ': ' + K.k.a.name + ' gegen ' + K.k.b.name) : 'Aufstellung';
-  $('rundeTitel').textContent = K && !K.k.feld && !K.k.sieger ? 'Kampffeld wählen' : K ? ((K.k.feld ? MF.GELAENDE[K.k.feld.typ].name + ' · ' : '') + (K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
+  $('rundeTitel').textContent = K && !K.k.feld && !K.k.sieger ? 'Kampffeld wählen' : K ? ((K.k.feld ? MF.GELAENDE[K.k.feld.typ].name + ' · ' : '') + (K.k.remis ? 'unentschieden' : K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
   var h = '';
   if (p.los) {
     h += '<div>Auslosung Licht: ' + p.los.licht.map(function (f, i) { return (i === 2 ? '<i>' : '') + MF.NAMEN.licht[f] + (i === 2 ? ' (dritter)</i>' : ''); }).join(', ') + '</div>';
     h += '<div>Auslosung Finsternis: ' + p.los.finsternis.map(function (f, i) { return (i === 2 ? '<i>' : '') + MF.NAMEN.finsternis[f] + (i === 2 ? ' (dritter)</i>' : ''); }).join(', ') + '</div>';
-    p.kaempfe.forEach(function (K) { h += '<div>Kampf ' + K.nr + ': ' + escH(K.k.a.name) + ' gegen ' + escH(K.k.b.name) + (K.sieger ? ' → <b>' + MF.SEITEN[K.sieger] + '</b>' : ' läuft') + '</div>'; });
+    p.kaempfe.forEach(function (K) { h += '<div>Kampf ' + K.nr + ': ' + escH(K.k.a.name) + ' gegen ' + escH(K.k.b.name) + (K.sieger ? ' → <b>' + MF.SEITEN[K.sieger] + '</b>' : K.remis ? ' → <b>unentschieden</b>' : ' läuft') + '</div>'; });
   } else h = '<span class="lbl">Noch nicht ausgelost. Erst beide Seiten aufstellen, dann „Offiziere auslosen“.</span>';
   $('losliste').innerHTML = h;
 }
@@ -985,7 +998,7 @@ function ganzKnoepfe() {
   } else if (p.phase === 'kampf' && K) h = '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
   else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
   else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">Zurück zum Brett</button>';
-  else if (p.phase === 'ende') h = '<span style="font-size:15px">🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie</span>';
+  else if (p.phase === 'ende') h = '<span style="font-size:15px">' + partieEndeText(p) + '</span>';
   h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
   $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
   var L = p.lauf;
@@ -997,10 +1010,10 @@ function ganzKnoepfe() {
 }
 function ganzAblauf() {
   var sp = S.spiel, K = aktKampf(), p = S.partie;
-  $('ablauf').innerHTML = '<span class="jetzt">Ganze Partie</span><span>Zug ' + sp.zug + '</span><span class="' + (p.phase === 'ende' ? 'fertig' : '') + '">' + (p.phase === 'ende' ? MF.SEITEN[p.sieger] + ' gewinnt' : MF.SEITEN[sp.amZug] + ' am Zug') + '</span>'
+  $('ablauf').innerHTML = '<span class="jetzt">Ganze Partie</span><span>Zug ' + sp.zug + '</span><span class="' + (p.phase === 'ende' ? 'fertig' : '') + '">' + (p.phase === 'ende' ? (p.remis ? 'Unentschieden' : MF.SEITEN[p.sieger] + ' gewinnt') : MF.SEITEN[sp.amZug] + ' am Zug') + '</span>'
     + '<span>Licht ' + MS_PARTIE.zahl(sp, 'licht') + ' Figuren</span><span>Finsternis ' + MS_PARTIE.zahl(sp, 'finsternis') + ' Figuren</span>';
   $('kampfTitel').textContent = K ? ('Kampf in Zug ' + K.nr + ': ' + K.k.a.name + ' gegen ' + K.k.b.name) : 'Brett';
-  $('rundeTitel').textContent = K ? (MF.GELAENDE[K.k.feld.typ].name + ' · ' + (K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
+  $('rundeTitel').textContent = K ? (MF.GELAENDE[K.k.feld.typ].name + ' · ' + (K.k.remis ? 'unentschieden' : K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
   var h = '';
   ['licht', 'finsternis'].forEach(function (seite) {
     var z = sp.figuren.filter(function (f) { return f.seite === seite && f.fig === 'zauberer'; })[0];
@@ -1074,7 +1087,7 @@ $('modusGanz').onclick = function () { if (S.modus === 'ganz') return; if (!spie
 function vollKampfLeiste(K, mitte) {
   if (istVollbild() && handy()) mitte += ' <button class="mini-btn voll-aus" data-vollbild>Vollbild aus</button>';
   if (!istVollbild() || !K || S.partie.phase !== 'kampf') return mitte;
-  var sper = SPIEL.laeuft || !!S.partie.lauf || !!K.k.sieger;
+  var sper = SPIEL.laeuft || !!S.partie.lauf || R.vorbei(K.k);
   var seiten = ['a', 'b'].map(function (s) {
     var x = K.k[s], f = FIG[x.fig], lpz = SPIEL.laeuft && SPIEL.lp ? SPIEL.lp[s] : x.lp, pz = Math.max(0, lpz) / x.lpMax * 100;
     /* 0.12.0: LP-Balken auch im Vollbild (Duke Jera 15.12.: auf dem Handy fehlte er) */

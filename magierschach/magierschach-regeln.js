@@ -129,12 +129,16 @@
   }
 
   /* Rundenende: Zähler, nach 3 Runden Prozentvergleich, sonst Stechrunde. */
+  var STECH_MAX_MAGIER = 3;
+  function vorbei(k) { return !!(k.sieger || k.remis); }
   function rundeEnde(k) {
     k.runde++;
-    if (k.sieger) return;
+    if (vorbei(k)) return;
     if (k.runde >= 3) {
       var x = k.a.lp * k.b.lpMax, y = k.b.lp * k.a.lpMax;
       if (x !== y) { k.sieger = x > y ? 'a' : 'b'; k.ende = 'prozent'; }
+      /* Duke Jera 15.12.: Zauberer gegen Zauberer höchstens 3 Stechrunden, danach unentschieden (Demo und ganze Partie) */
+      else if (k.a.fig === 'zauberer' && k.b.fig === 'zauberer' && k.runde >= 3 + STECH_MAX_MAGIER) { k.remis = true; k.stech = false; k.ende = 'remis'; }
       else k.stech = true;
     }
   }
@@ -144,7 +148,7 @@
     ans = { a: Object.assign({}, ans.a), b: Object.assign({}, ans.b) };
     rundeStart(k, ans);
     var r = reihenfolge(k, ans, rng), liste = [r.erster, anderer(r.erster)], ev = [];
-    for (var i = 0; i < 2 && !k.sieger; i++) {
+    for (var i = 0; i < 2 && !vorbei(k); i++) {
       var e = angriff(k, liste[i], ans, rng);
       anwenden(k, e, e.manaschildMoeglich ? (schild ? schild(k, e) : true) : false);
       ev.push(e);
@@ -199,6 +203,6 @@
 
   var o = { w6: w6, limitGeistig: limitGeistig, wurf: wurf, kaempfer: kaempfer, neuerKampf: neuerKampf, anderer: anderer, reihenfolge: reihenfolge,
     angriff: angriff, anwenden: anwenden, rundeStart: rundeStart, rundeEnde: rundeEnde, runde: runde, auslosen: auslosen, mischen: mischen,
-    finale: finale, wert: wert, ATTR_NAMEN: ATTR_NAMEN, ERGEBNIS_NAMEN: ERGEBNIS_NAMEN, spielerAusRoster: spielerAusRoster, hobbyListe: hobbyListe };
+    finale: finale, vorbei: vorbei, STECH_MAX_MAGIER: STECH_MAX_MAGIER, wert: wert, ATTR_NAMEN: ATTR_NAMEN, ERGEBNIS_NAMEN: ERGEBNIS_NAMEN, spielerAusRoster: spielerAusRoster, hobbyListe: hobbyListe };
   if (typeof module !== 'undefined' && module.exports) module.exports = o; else root.MS_REGELN = o;
 })(this);

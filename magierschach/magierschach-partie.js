@@ -94,6 +94,13 @@
     return { ende: false, sieger: sieger.id, verlierer: verlierer.id, befoerdert: befoerdert, geheilt: weiter(sp) };
   }
 
+  /* Unentschieden im Duell der Zauberer (Duke Jera 15.12.): beide bleiben stehen, die Partie endet ohne Sieger */
+  function kampfRemis(sp, lp) {
+    Object.keys(lp || {}).forEach(function (id) { var x = figur(sp, id); if (x) x.lp = Math.max(0, lp[id]); });
+    sp.kampf = null; sp.sieger = null; sp.remis = true; sp.phase = 'ende';
+    return { ende: true, remis: true, geheilt: [] };
+  }
+
   /* Seitenwechsel, dann heilen die Figuren der neuen Seite auf Machtfeldern */
   function weiter(sp) {
     sp.amZug = anderer(sp.amZug);
@@ -111,6 +118,6 @@
   function passen(sp) { if (sp.phase !== 'zug' || kannZiehen(sp)) return null; sp.auswahl = null; return weiter(sp); }
   function zahl(sp, seite) { return sp.figuren.filter(function (f) { return !f.aus && f.seite === seite; }).length; }
 
-  var o = { neuesSpiel: neuesSpiel, figur: figur, figurAn: figurAn, zielFelder: zielFelder, ziehen: ziehen, kampfErgebnis: kampfErgebnis, kannZiehen: kannZiehen, passen: passen, typAn: typAn, zahl: zahl, anderer: anderer, HEILUNG: HEILUNG };
+  var o = { neuesSpiel: neuesSpiel, figur: figur, figurAn: figurAn, zielFelder: zielFelder, ziehen: ziehen, kampfErgebnis: kampfErgebnis, kampfRemis: kampfRemis, kannZiehen: kannZiehen, passen: passen, typAn: typAn, zahl: zahl, anderer: anderer, HEILUNG: HEILUNG };
   if (typeof module !== 'undefined' && module.exports) module.exports = o; else root.MS_PARTIE = o;
 })(this);
