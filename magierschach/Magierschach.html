@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magierschach · Blackrock 2036</title>
+<!-- Web-App fürs iPhone (0.10.0): in Safari „Teilen“ > „Zum Home-Bildschirm“ -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magierschach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0d12">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #fff; color: #111; max-width: 1100px; margin: 20px auto 80px; padding: 0 16px; }
+  h1 { font-size: 17px; font-weight: 600; }
+  h2 { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .kopf { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .subtitle { font-size: 11px; color: #666; margin-bottom: 12px; }
+  .block { border: 1px solid #e2e2e2; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lbl { font-size: 11px; color: #666; }
+  .warnbox { font-size: 11px; color: #8a5a00; background: #fff8e8; border: 1px dashed #d9b45c; border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
+  .mini-btn { padding: 4px 9px; border: 1px solid #ccc; border-radius: 6px; background: #fff; font-size: 12px; cursor: pointer; color: #333; }
+  .mini-btn:hover { background: #f0f0f0; } .mini-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .mini-btn.an { background: #111; color: #fff; border-color: #111; }
+  .wurf-btn { padding: 8px 16px; border: 1px solid #111; border-radius: 8px; background: #111; color: #fff; font-size: 14px; cursor: pointer; }
+  .wurf-btn:disabled { opacity: .4; cursor: not-allowed; }
+  input, select { font-size: 12px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+  input[type=number] { width: 52px; }
+  .hausregel { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 5px; border: 1px solid #0891B2; background: #e6f6fa; color: #0891B2; font-weight: 600; }
+  .hr-text { color: #0891B2; }
+  .drop { border: 1px dashed #bbb; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #555; }
+  .drop.ueber { background: #f3f3f3; border-color: #111; }
+
+  /* Hauptraster: Licht, Arena, Finsternis */
+  .raster { display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; gap: 12px; align-items: start; }
+  @media (max-width: 900px) { .raster { grid-template-columns: 1fr; } .raster .mitte { order: -1; } }
+  .seite { border: 1px solid #e2e2e2; border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+  .seite.licht { border-top: 4px solid #d4a017; } .seite.finsternis { border-top: 4px solid #6a3fa0; }
+  .seite h2 { display: flex; justify-content: space-between; align-items: center; }
+  .seite .zeile { display: flex; justify-content: space-between; gap: 6px; margin: 3px 0; }
+  .seite .notiz { font-size: 11px; color: #666; margin: 4px 0; line-height: 1.4; }
+  .seite select { width: 100%; margin: 4px 0; }
+  .seite .nsc { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin: 6px 0; }
+  .seite .nsc label { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .seite .nsc input[type=text] { width: 100%; }
+  .figkarte { border-top: 1px solid #eee; margin-top: 8px; padding-top: 8px; }
+  .figkarte .fname { font-size: 14px; font-weight: 600; }
+  .figkarte .werte { font-size: 11px; color: #555; margin: 2px 0 6px; }
+  .knopfreihe { display: flex; flex-direction: column; gap: 5px; }
+  .knopfreihe .mini-btn { text-align: left; }
+  .lpbalken { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+  .lpbalken > div { height: 100%; background: #2e7d32; transition: width .5s; }
+  .lpbalken.knapp > div { background: #c62828; }
+
+  /* Arena (AR-Show, dunkel) */
+  .arena { background: #0d1117; border-radius: 12px; padding: 12px; color: #e8e8e8; }
+  .brett3d { width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; display: none; touch-action: none; }
+  .arena.drei .brett3d { display: block; } .arena.drei .brettbox { display: none; }
+  .ansicht { display: flex; gap: 4px; align-items: center; }
+  .ansicht .mini-btn { padding: 2px 8px; font-size: 11px; } .arena .ansicht .mini-btn.an { background: #e8e8e8; color: #111; }
+  .arena-kopf { display: flex; justify-content: space-between; font-size: 11px; color: #9aa4b2; margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .brettbox { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1; }
+  .brett { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); gap: 2px; }
+  .feld { border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: clamp(12px, 3.4vw, 22px); position: relative; }
+  .feld.hell { background: #8a7a5c; } .feld.dunkel { background: #5b4a35; }
+  .feld.wald { background: #24452a; } .feld.berg { background: #5d6268; }
+  .feld.macht::after { content: ''; position: absolute; inset: 18%; border: 2px solid rgba(120, 220, 255, .75); border-radius: 50%; box-shadow: 0 0 8px rgba(120, 220, 255, .6); }
+  .token { position: absolute; width: 22%; height: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%;
+    font-size: clamp(26px, 7vw, 48px); transition: transform .35s, opacity .5s; z-index: 2; }
+  .token.licht { background: radial-gradient(circle, rgba(255, 215, 90, .35), rgba(255, 215, 90, 0) 70%); }
+  .token.finsternis { background: radial-gradient(circle, rgba(160, 90, 230, .4), rgba(160, 90, 230, 0) 70%); }
+  .token.imfeld { transition: left 1.3s ease-in-out, top 1.3s ease-in-out, width 1.3s, height 1.3s, transform .35s, opacity .5s; width: 7.6%; height: 7.6%; font-size: clamp(13px, 3.2vw, 24px); background: none; }
+  .token.imfeld .tname { display: none; }
+  .token { pointer-events: none; }
+  /* ganze Partie in 2D: Brett dreht sich zur Seite am Zug (Licht unten bzw. Finsternis unten), Figuren bleiben aufrecht */
+  .brettbox { transition: transform 1.2s ease-in-out; }
+  .brettbox.blick-licht { transform: rotate(-90deg); } .brettbox.blick-finsternis { transform: rotate(90deg); }
+  .brettbox.blick-licht .feld, .brettbox.blick-licht .token > span:first-child { transform: rotate(90deg); }
+  .brettbox.blick-finsternis .feld, .brettbox.blick-finsternis .token > span:first-child { transform: rotate(-90deg); }
+  .brettbox .token > span:first-child { display: inline-block; transition: transform 1.2s; }
+  .feld.macht.besitz-licht::after { border-color: #ffc23d; box-shadow: 0 0 10px #ffb000; }
+  .feld.macht.besitz-finsternis::after { border-color: #c48bff; box-shadow: 0 0 10px #9a3cff; }
+  .feld.ziel::before { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: rgba(120, 255, 160, .55); }
+  .feld.angriffziel { outline: 3px solid #ff5252; outline-offset: -3px; }
+  .feld.auswahl { outline: 3px solid #ffd166; outline-offset: -3px; }
+  .token .tname { font-size: 10px; color: #fff; background: rgba(0, 0, 0, .55); padding: 1px 5px; border-radius: 4px; white-space: nowrap; margin-top: -4px; }
+  .token .zahl { position: absolute; top: -10%; font-size: 18px; font-weight: 700; color: #ff5252; text-shadow: 0 0 4px #000; animation: steigen 1.1s forwards; }
+  .token .zahl.null { color: #cfd8dc; }
+  @keyframes steigen { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-40px); opacity: 0; } }
+  .token.a-angriff-r { animation: angrR .6s; } .token.a-angriff-l { animation: angrL .6s; }
+  @keyframes angrR { 50% { transform: translateX(70%) scale(1.15); } } @keyframes angrL { 50% { transform: translateX(-70%) scale(1.15); } }
+  .token.a-treffer { animation: wackel .5s; filter: drop-shadow(0 0 10px #ff1744); }
+  @keyframes wackel { 20% { transform: translateX(-8%); } 40% { transform: translateX(8%); } 60% { transform: translateX(-5%); } 80% { transform: translateX(5%); } }
+  .token.a-daneben { animation: ausw .5s; } @keyframes ausw { 50% { transform: translateY(-30%) rotate(-8deg); } }
+  .token.a-special { animation: puls .9s; } @keyframes puls { 50% { transform: scale(1.3); filter: drop-shadow(0 0 16px #80deea); } }
+  .token.a-patzer { animation: patz .8s; } @keyframes patz { 30% { transform: rotate(25deg); } 60% { transform: rotate(-20deg); } }
+  .token.a-sieg { animation: sieg 1s 2; } @keyframes sieg { 50% { transform: translateY(-25%) scale(1.15); } }
+  .token.aus { opacity: .15; transform: scale(.6) rotate(20deg); filter: grayscale(1); }
+  .wuerfelzeile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 11px; }
+  .wuerfelzeile .rechts { text-align: right; }
+  .wuerfel { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; } .rechts .wuerfel { justify-content: flex-end; }
+  .wf { width: 22px; height: 22px; border: 1px solid #556; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #ccd; }
+  .wf { font-weight: 700; }   /* Farben je Augenzahl: WUERFEL_FARBEN im Skript */
+  .wf.kapp { text-decoration: line-through; opacity: .5; } .wf.edge { box-shadow: 0 0 0 2px #80deea; }
+  .arena-knoepfe { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .arena .wurf-btn { background: #e8e8e8; color: #111; border-color: #e8e8e8; }
+  .arena .mini-btn { background: transparent; color: #ccd; border-color: #556; }
+  .entscheid { margin-top: 10px; background: #12303a; border: 1px solid #80deea; border-radius: 8px; padding: 8px 10px; font-size: 12px; text-align: center; }
+  .entscheid .bar { justify-content: center; margin-top: 6px; }
+  /* Kalle-Einblendung oben rechts in der Arena (0.7.11) */
+  .buehne { position: relative; }
+  .kalle-ein { position: absolute; top: 10px; right: 10px; z-index: 4; max-width: min(64%, 440px); background: rgba(0, 0, 0, .84); border: 1px solid #333; border-radius: 10px;
+    padding: 8px 12px; display: flex; gap: 10px; align-items: center; pointer-events: none; opacity: 0; transform: translateY(-10px); transition: opacity .35s, transform .35s; }
+  .kalle-ein.zeigen { opacity: 1; transform: none; }
+  .kalle-ein img { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #ffa64d; object-fit: cover; }
+  .kalle-ein .name { font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: #ffa64d; font-weight: 700; margin-bottom: 2px; }
+  .kalle-ein .text { font-size: 14px; font-weight: 700; line-height: 1.3; color: #eee; }
+  .kalle-ein.gut .text { color: #39ff88; } .kalle-ein.schlecht .text { color: #ff4d4d; }
+  @media (max-width: 600px) { .kalle-ein { max-width: 92%; right: 4%; } .kalle-ein .text { font-size: 12px; } .kalle-ein img { width: 34px; height: 34px; } }
+  /* Kalle-Tafel wie im Jetball (Kettwig.TV) */
+  .kalle { margin-top: 10px; background: #000; border: 1px solid #262626; border-radius: 10px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; min-height: 70px; }
+  .kalle img { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 3px solid #ffa64d; object-fit: cover; }
+  .kalle .name { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: #ffa64d; font-weight: 700; margin-bottom: 2px; }
+  .kalle .text { font-size: 15px; font-weight: 700; line-height: 1.3; color: #eee; }
+  .kalle.gut .text { color: #39ff88; } .kalle.schlecht .text { color: #ff4d4d; }
+  .feld.waehlbar { cursor: pointer; } .feld.waehlbar:hover { outline: 2px solid rgba(255, 255, 255, .6); }
+  .feld.kampffeld { outline: 3px solid #ffa64d; outline-offset: -1px; z-index: 1; }
+  .gelaende { font-size: 11px; margin: 2px 0 6px; } .gelaende b { color: #0891B2; }
+
+  /* Ablaufleiste */
+  .ablauf { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .ablauf span { font-size: 11px; padding: 4px 10px; border-radius: 6px; background: #f1f1f1; color: #555; }
+  .ablauf span.jetzt { background: #111; color: #fff; } .ablauf span.fertig { background: #e8f5e9; color: #1b5e20; }
+  .losliste { font-size: 12px; line-height: 1.6; }
+  textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 11px; border: 1px solid #ddd; border-radius: 6px; padding: 6px; }
+  .regeltext { font-size: 11.5px; color: #444; line-height: 1.5; }
+  .regeltext li { margin-left: 16px; }
+  .menue { margin-left: auto; display: flex; gap: 6px; }
+  #figtabelle th, #figtabelle td { padding: 3px 8px; border-bottom: 1px solid #eee; text-align: center; } #figtabelle th:first-child, #figtabelle td:first-child, #figtabelle th:last-child, #figtabelle td:last-child { text-align: left; }
+  .fenster { border-color: #c9c9c9; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); }
+  .credittab { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .credittab th { text-align: left; font-weight: 600; color: #666; font-size: 11px; border-bottom: 1px solid #ddd; padding: 4px 6px; }
+  .credittab td { border-bottom: 1px solid #eee; padding: 5px 6px; vertical-align: top; }
+  .credittab a, .credits a { color: #0b62a4; }
+  @media (max-width: 640px) { .credittab th:nth-child(4), .credittab td:nth-child(4) { display: none; } }
+  .credits { font-size: 10.5px; color: #555; } .credits li { margin: 0 0 6px 16px; word-break: break-word; }
+  details summary { cursor: pointer; font-size: 12px; font-weight: 600; }
+
+  /* 0.7.8: ganze Seite dunkel wie die Arena (Duke Jera 13.12.) */
+  body { background: #0a0d12; color: #e3e6ea; }
+  .subtitle, .lbl, .seite .notiz { color: #9aa4b2; }
+  .block, .seite { background: #11151c; border-color: #262c36; }
+  .fenster { border-color: #3a4250; box-shadow: 0 4px 18px rgba(0, 0, 0, .5); }
+  .mini-btn { background: #1a1f28; color: #d8dde3; border-color: #3a414d; } .mini-btn:hover { background: #242b36; }
+  .mini-btn.an { background: #e6e6e6; color: #111; border-color: #e6e6e6; }
+  .wurf-btn { background: #e8e8e8; color: #111; border-color: #e8e8e8; }
+  input, select, textarea { background: #1a1f28; color: #e3e6ea; border-color: #3a414d; }
+  .hausregel { background: #0b2f38; color: #5fd3ec; border-color: #1f8aa3; } .hr-text { color: #5fd3ec; }
+  .warnbox { background: #2b2210; color: #f0c76a; border-color: #8a6a20; }
+  .drop { border-color: #3a414d; color: #9aa4b2; } .drop.ueber { background: #1a1f28; border-color: #e3e6ea; }
+  .ablauf span { background: #1a1f28; color: #9aa4b2; } .ablauf span.jetzt { background: #e6e6e6; color: #111; } .ablauf span.fertig { background: #12351c; color: #8fe0a0; }
+  .regeltext { color: #c9d0d8; } .figkarte { border-top-color: #262c36; } .figkarte .werte, .rechnung { color: #aab3be; } .lpbalken { background: #2a303a; }
+  .credittab th { color: #9aa4b2; border-bottom-color: #3a414d; } .credittab td, #figtabelle th, #figtabelle td { border-bottom-color: #262c36; }
+  .credittab a, .credits a { color: #7db8ff; } .credits { color: #9aa4b2; } .gelaende b { color: #5fd3ec; }
+  .menue .trenner { width: 1px; background: #3a414d; margin: 0 4px; }
+  .vollzeile { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; width: 100%; }
+  .vl-a { justify-self: start; } .vl-b { justify-self: end; } .vl-mitte { display: flex; gap: 8px; align-items: center; }
+  .arena.vollbild .arena-knoepfe { margin-top: 6px; }
+  .arena.vollbild .wuerfelzeile { margin-top: 6px; }
+  .vl-seite { display: flex; gap: 6px; align-items: center; } .vl-name { font-size: 12px; font-weight: 600; } .vl-name.licht { color: #ffd166; } .vl-name.finsternis { color: #c48bff; }
+  /* Vollbild der Arena (0.7.11): Klasse .vollbild für echtes Vollbild und Fenster-Vollbild. Die 3D-Ansicht nimmt nur den Rest,
+     Würfel, Leiste und Knöpfe bleiben immer sichtbar (Befund Duke Jera 13.12.: Würfelknopf war im Vollbild weg). */
+  .arena.vollbild { width: 100vw; height: 100vh; max-width: none; border-radius: 0; display: flex; flex-direction: column; overflow: hidden; padding: 10px 14px; }
+  .arena.fenstervoll { position: fixed; inset: 0; z-index: 50; }
+  /* Web-App und Handy (0.10.0): Tippen ohne Doppeltipp-Zoom, Ränder der Notch frei, Menü bricht um, Knöpfe fingergroß */
+  button, select, label, .brett, #brett3d { touch-action: manipulation; }
+  body { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  @media (display-mode: standalone) { body { margin-top: max(12px, env(safe-area-inset-top)); } }
+  /* Hamburger-Menü (0.11.0, Duke Jera 14.12.): auf schmalen Bildschirmen klappt die Kopfleiste zu, Roster und Modus wandern hinein */
+  .menue-knopf { display: none; }
+  .menue-setup:empty, .menue-modus:empty { display: none; }
+  .modus-zeile { display: contents; }
+  @media (max-width: 760px) {
+    .kopf { position: relative; flex-wrap: nowrap; }
+    .kopf h1 { width: auto; flex: 1; }
+    .menue-knopf { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 40px; padding: 0 11px; background: #1a1f28; border: 1px solid #3a414d; border-radius: 8px; cursor: pointer; }
+    .menue-knopf span { display: block; height: 2px; background: #e3e6ea; border-radius: 2px; transition: transform .2s, opacity .2s; }
+    .kopf.offen .menue-knopf span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .kopf.offen .menue-knopf span:nth-child(2) { opacity: 0; }
+    .kopf.offen .menue-knopf span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .menue { display: none; position: absolute; top: 48px; right: 0; left: 0; z-index: 60; flex-direction: column; align-items: stretch; gap: 6px; margin: 0; padding: 12px;
+      background: #11151c; border: 1px solid #3a414d; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.6); max-height: calc(100vh - 80px); overflow-y: auto; }
+    .kopf.offen .menue { display: flex; }
+    .menue .mini-btn { min-height: 40px; text-align: left; padding: 8px 12px; font-size: 14px; }
+    .menue .trenner { display: block; width: auto; height: 1px; margin: 4px 0; }
+    .menue-modus { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid #3a414d; }
+    .menue-modus .modus-zeile { display: flex; flex-direction: column; gap: 6px; }
+    .menue-modus .lbl { margin-left: 0 !important; }
+    .menue-setup { display: block; padding-top: 8px; margin-top: 4px; border-top: 1px solid #3a414d; }
+    .menue-setup::before { content: "Roster (eher am Rechner)"; display: block; font-size: 11px; color: #9aa4b2; margin-bottom: 6px; }
+    .menue-setup .block { border: 0; padding: 0; margin: 0; }
+    .menue-setup .bar { flex-direction: column; align-items: stretch; }
+    .menue-setup .drop { border: 0; padding: 0; }
+    .menue-setup .drop .mini-btn { width: 100%; }
+    .nur-gross { display: none; }
+  }
+  /* Vollbild im Hochformat (0.11.1): Leiste zweizeilig, oben Licht links und Finsternis rechts, darunter Würfeln und Zurück in voller Breite */
+  @media (max-width: 600px) {
+    .vollzeile { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vollzeile .vl-a { grid-column: 1; grid-row: 1; flex-wrap: wrap; }
+    .vollzeile .vl-b { grid-column: 2; grid-row: 1; flex-wrap: wrap; justify-content: flex-end; }
+    .vollzeile .vl-mitte { grid-column: 1 / 3; grid-row: 2; }
+    .vollzeile .vl-mitte > button { min-height: 44px; font-size: 15px; white-space: nowrap; flex: 0 0 auto; }
+    .vollzeile .vl-mitte > button:first-child { flex: 1 1 auto; }
+    .vl-name { width: 100%; }
+    .vollzeile .vl-b .vl-name { text-align: right; }
+  }
+  @media (max-width: 600px) {
+    body { margin: 10px auto 40px; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+    .mini-btn { min-height: 34px; font-size: 13px; }
+    .arena { padding: 8px; }
+    .arena.fenstervoll { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  }
+  .arena.vollbild > * { flex: none; }
+  .arena.vollbild .buehne { flex: 1 1 auto; min-height: 0; }
+  .arena.vollbild .brett3d { position: absolute; inset: 0; aspect-ratio: auto; width: 100%; height: 100%; }
+  .arena.vollbild .brettbox { height: 100%; max-height: 100%; width: auto; max-width: 100%; margin: 0 auto; }
+  .arena.vollbild .kalle-ein .text { font-size: 18px; }
+  .arena.vollbild #losblock { display: none; }
+</style>
+</head>
+<body>
+<div class="kopf">
+  <h1>Magierschach</h1>
+  <button class="menue-knopf" id="menueKnopf" aria-label="Menü" aria-expanded="false" aria-controls="menue"><span></span><span></span><span></span></button>
+  <span class="menue" id="menue"><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
+</div>
+<div class="subtitle" id="untertitel">Kettwig.TV live · Demo mit drei Hauptkämpfen · Version <span id="ver"></span></div>
+
+<div class="block fenster" id="fenster-regeln" hidden>
+  <div class="bar" style="justify-content:space-between"><h2>Regeln</h2><button class="mini-btn" data-zu="regeln">Schließen</button></div>
+  <p style="margin-bottom:8px"><span class="hausregel">Eigene Spielregel Magierschach</span> Zuerst die Würfelregeln, danach die Spielregel des Spiels in der Welt.</p>
+    <div class="regeltext">
+      <p style="margin:6px 0"><b>Würfelregeln:</b></p>
+      <ul>
+        <li>Angriff = Probe AR-Spiele + Sehergabe (SEH) des Spielers, der die Figur führt. W6, 5 und 6 sind Treffer.</li>
+        <li>Limit (GEL × 2 + SEH + STA) / 3, aufgerundet, kappt die Treffer, nicht den Pool. Booster zählen.</li>
+        <li>Fortuna anrufen (FOR), 1 Punkt je Wurf: Fortuna-Würfel dazu, 6er explodieren, kein Limit.</li>
+        <li>Fehlschlag: mehr als die Hälfte der Würfel sind Einsen. Katastrophe: Fehlschlag ohne einen einzigen Treffer.</li>
+        <li>Spezialisierung +2, Wunden −1 je 3 Kästchen.</li>
+      </ul>
+      <p style="margin:6px 0" class="hr-text"><b>Eigene Spielregel Magierschach (Gerhard Schröder, 2026-12-06):</b></p>
+      <ul class="hr-text">
+        <li>Kampfmodell M3 (Gerhard Schröder 2026-12-13): Der Spieler des Ziels würfelt seinen Pool dagegen (Vergleichende Probe, mit Limit, ohne Fortuna). Nettotreffer = Angriffstreffer − Verteidigungstreffer − Verteidigung (V) der Figur. Bei 0 oder weniger daneben.</li>
+        <li>Schaden = Schaden der Figur (3) + Nettotreffer − Panzerung (P) des Ziels, mindestens 0, geht von den LP ab.</li>
+        <li>Reihenfolge: Fern vor Nah, dann Figuren-Ini, dann Geistesgegenwart, Sehergabe, Fingerfertigkeit des Spielers, dann Zufall.</li>
+        <li>Bis zu 3 Runden, bei 0 LP sofort Schluss. Danach gewinnt, wer prozentual mehr LP hat, bei Gleichstand Stechrunde.</li>
+        <li>Fehlschlag: Die Figur verliert den Angriff. Katastrophe: zusätzlich 2 LP Verlust.</li>
+        <li>Specials einmal pro Kampf: Steinschild P +3 für eine Runde, Feueratem Schaden +3 und halbe Panzerung (aufgerundet), Sprung Ini +2 (nur gegen Nahkämpfer), Manaschild negiert einen ganzen Angriff nach dem Treffer.</li>
+        <li>Ohne AR-Spiele: Ersatzpool Sehergabe − 1 (Hausregel). Anderes Hobbywissen: SL-Entscheid.</li>
+        <li>Kampffeld: ausgelost oder von der SL gewählt. Geländeboni gelten den ganzen Kampf, nur Boni, keine Mali: Berg Erdelementar Panzerung +1, Wald Bestie Verteidigung +1, Büsche und Bäume Bestie Ini +2, offenes Feld Drache Schaden +2, Machtfeld Zauberer Verteidigung +1.</li>
+      </ul>
+      <p style="margin:6px 0" class="hr-text"><b>Ganze Partie (eigene Spielregel, Gerhard Schröder 2026-12-13):</b></p>
+      <ul class="hr-text">
+        <li>Je Seite 7 Soldaten, 6 Offiziere (je 2 Erdelementare, Drachen, Bestien), 1 Zauberer. Licht beginnt, ein Zug je Runde.</li>
+        <li>Züge gerade oder schräg: Soldat 1 Feld; Erdelementar bis 2 am Boden, Berg hält ihn nicht auf; Bestie bis 3 am Boden, Wald hält sie nicht auf; Drache fliegt bis 3, mit Wald auf dem Weg nur 2; Zauberer schwebt bis 2, vom Machtfeld auf jedes andere Machtfeld. Bodenfiguren nicht durch Figuren, Wald und Berg beenden ihren Zug.</li>
+        <li>Wer auf ein gegnerisches Feld zieht, löst dort einen Kampf aus. Der Verlierer verlässt das Brett, der Sieger behält seinen Schaden.</li>
+        <li>Machtfeld heilt 2 LP zu Beginn des eigenen Zugs. Fortuna zählt pro Partie. Gewonnen hat, wer den gegnerischen Zauberer besiegt.</li>
+        <li>Beförderung: Besiegt ein Soldat einen Offizier (Erdelementar, Drache, Bestie), wird er zum Helden: LP 9, V 1, P 3, Schaden 3, Ini 4, zieht weiter 1 Feld, trägt Helm und Schild in Gold (Licht) bzw. Rot (Finsternis), Special Heldenmut (Schaden +2 für eine Runde). Die zusätzlichen LP kommen auf seine aktuellen LP drauf.</li>
+      </ul>
+    </div>
+</div>
+<div class="block fenster" id="fenster-figuren" hidden>
+  <div class="bar" style="justify-content:space-between"><h2>Spielwerte der Figuren</h2><button class="mini-btn" data-zu="figuren">Schließen</button></div>
+  <div class="regeltext"><p style="margin-bottom:6px">Die Würfel kommen nicht von der Figur, sondern vom Spieler, der sie führt: <b>AR-Spiele + Sehergabe</b> (Pool, steht in den Seitenspalten links und rechts), für Angriff und Verteidigung. Die Figur bringt LP, Verteidigung, Panzerung, Schaden, Ini und ihr Special mit.</p>
+  <p class="hr-text" style="margin-bottom:6px">Eigene Spielregel Magierschach. Geländeboni kommen im Kampf dazu (siehe Regeln).</p>
+  <table style="font-size:11.5px;border-collapse:collapse;width:100%" id="figtabelle"></table></div>
+</div>
+<div class="block fenster" id="fenster-protokoll" hidden>
+  <div class="bar" style="justify-content:space-between"><h2>Protokoll</h2><span><button class="mini-btn" id="kopieren">Kopieren</button> <button class="mini-btn" data-zu="protokoll">Schließen</button></span></div>
+  <textarea id="protokoll" rows="10" readonly></textarea>
+</div>
+<div class="block fenster" id="fenster-credits" hidden>
+  <div class="bar" style="justify-content:space-between"><h2>Credits: 3D-Figuren</h2><button class="mini-btn" data-zu="credits">Schließen</button></div>
+  <div class="regeltext">
+    <p style="margin-bottom:6px">Die Figuren baut Claude Code auf Vorlagen von Sketchfab. Alle Vorlagen stehen unter CC BY 4.0.</p>
+    <table class="credittab"><tr><th>Figuren</th><th>Vorlage</th><th>Urheber</th><th>Lizenz</th></tr>
+<tr><td><b>Sonnendrache und Schattenwyrm</b></td><td><a href="https://sketchfab.com/3d-models/low-poly-dragon-c88dbc2e4e304035872b897316525082" target="_blank" rel="noopener">Low Poly Dragon</a></td><td><a href="https://sketchfab.com/email2cp" target="_blank" rel="noopener">email2cp</a></td><td><a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+<tr><td><b>Granitwächter und Feuerdämon</b></td><td><a href="https://sketchfab.com/3d-models/low-poly-rock-golem-f523dae018ef41368bba6d105e598c57" target="_blank" rel="noopener">Low Poly Rock Golem</a></td><td><a href="https://sketchfab.com/RNA-Studio" target="_blank" rel="noopener">Dwight</a></td><td><a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+<tr><td><b>Einhorn und Höllenhund</b></td><td><a href="https://sketchfab.com/3d-models/low-poly-wolf-ca673585e3df4dbcb3bf95261a8af647" target="_blank" rel="noopener">Low Poly Wolf</a></td><td><a href="https://sketchfab.com/ccreap21" target="_blank" rel="noopener">Creap</a></td><td><a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+<tr><td><b>Lichtmagier und Schattenmagier</b></td><td><a href="https://sketchfab.com/3d-models/low-poly-mage-rigged-free-10771a1d02a145df95824b483515eeb6" target="_blank" rel="noopener">Low Poly Mage Rigged Free</a></td><td><a href="https://sketchfab.com/madtrollstudio" target="_blank" rel="noopener">MadTrollStudio</a></td><td><a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+<tr><td><b>Lichtgardist und Schattengardist, auch als Lichtheld und Schattenheld</b></td><td><a href="https://sketchfab.com/3d-models/low-poly-knight-b1a2647210d14e88b86ba84e46da859b" target="_blank" rel="noopener">Low Poly Knight</a></td><td><a href="https://sketchfab.com/Dawid2K" target="_blank" rel="noopener">Dawid2K</a></td><td><a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></td></tr>
+    </table>
+    <p style="margin-top:8px">Farben, Texturen und Animationen geändert, Teile ergänzt, Größen angepasst.</p>
+    <p style="margin:10px 0 4px"><b>Namensnennung im Wortlaut</b></p>
+    <ul class="credits">
+<li>This work is based on "Low Poly Dragon" (<a href="https://sketchfab.com/3d-models/low-poly-dragon-c88dbc2e4e304035872b897316525082" target="_blank" rel="noopener">https://sketchfab.com/3d-models/low-poly-dragon-c88dbc2e4e304035872b897316525082</a>) by email2cp (<a href="https://sketchfab.com/email2cp" target="_blank" rel="noopener">https://sketchfab.com/email2cp</a>) licensed under CC-BY-4.0 (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>)</li>
+<li>This work is based on "Low Poly Rock Golem" (<a href="https://sketchfab.com/3d-models/low-poly-rock-golem-f523dae018ef41368bba6d105e598c57" target="_blank" rel="noopener">https://sketchfab.com/3d-models/low-poly-rock-golem-f523dae018ef41368bba6d105e598c57</a>) by Dwight (<a href="https://sketchfab.com/RNA-Studio" target="_blank" rel="noopener">https://sketchfab.com/RNA-Studio</a>) licensed under CC-BY-4.0 (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>)</li>
+<li>This work is based on "Low Poly Wolf" (<a href="https://sketchfab.com/3d-models/low-poly-wolf-ca673585e3df4dbcb3bf95261a8af647" target="_blank" rel="noopener">https://sketchfab.com/3d-models/low-poly-wolf-ca673585e3df4dbcb3bf95261a8af647</a>) by Creap (<a href="https://sketchfab.com/ccreap21" target="_blank" rel="noopener">https://sketchfab.com/ccreap21</a>) licensed under CC-BY-4.0 (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>)</li>
+<li>This work is based on "Low Poly Mage Rigged Free" (<a href="https://sketchfab.com/3d-models/low-poly-mage-rigged-free-10771a1d02a145df95824b483515eeb6" target="_blank" rel="noopener">https://sketchfab.com/3d-models/low-poly-mage-rigged-free-10771a1d02a145df95824b483515eeb6</a>) by MadTrollStudio (<a href="https://sketchfab.com/madtrollstudio" target="_blank" rel="noopener">https://sketchfab.com/madtrollstudio</a>) licensed under CC-BY-4.0 (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>)</li>
+<li>This work is based on "Low Poly Knight" (<a href="https://sketchfab.com/3d-models/low-poly-knight-b1a2647210d14e88b86ba84e46da859b" target="_blank" rel="noopener">https://sketchfab.com/3d-models/low-poly-knight-b1a2647210d14e88b86ba84e46da859b</a>) by Dawid2K (<a href="https://sketchfab.com/Dawid2K" target="_blank" rel="noopener">https://sketchfab.com/Dawid2K</a>) licensed under CC-BY-4.0 (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a>)</li>
+    </ul>
+  </div>
+</div>
+<div id="setupPlatz"></div>
+<div class="block" id="setup">
+  <div class="bar">
+    <div class="drop" id="drop"><span class="nur-gross">Roster-JSON hierher ziehen oder </span><button class="mini-btn" id="rosterKnopf">Roster wählen</button>
+      <input type="file" id="rosterDatei" accept=".json,application/json" hidden></div>
+    <span class="lbl" id="rosterStand">Kein Roster geladen.</span>
+  </div>
+  <div class="bar" style="margin-top:8px">
+    <label class="lbl"><input type="checkbox" id="wunden"> Wunden der Spielerfigur zählen (−1 je 3 Kästchen)</label>
+    <span id="modusPlatz"></span><span class="modus-zeile" id="modusZeile"><span class="lbl" style="margin-left:8px">Modus:</span>
+    <button class="mini-btn" id="modusDemo">Demo: 3 Kämpfe</button><button class="mini-btn" id="modusGanz">Ganze Partie</button></span>
+  </div>
+</div>
+
+<div class="ablauf" id="ablauf"></div>
+
+<div class="raster">
+  <div class="seite licht" id="seite-licht"></div>
+  <div class="mitte">
+    <div class="arena">
+      <div class="arena-kopf"><span id="kampfTitel">Aufstellung</span><span class="ansicht" id="ansicht"></span><span id="rundeTitel"></span></div>
+      <div class="buehne">
+        <div class="brettbox" id="brettbox"><div class="brett" id="brett"></div></div>
+        <div class="brett3d" id="brett3d"></div>
+        <div class="kalle-ein" id="ticker"><img src="bilder/kalle.png" alt=""><div><div class="name">Kalle Hauer · Kettwig.TV</div><div class="text" id="tickerText"></div></div></div>
+      </div>
+      <div class="wuerfelzeile"><div id="wuerfel-licht"></div><div class="rechts" id="wuerfel-finsternis"></div></div>
+      <div id="entscheid"></div><div id="fehler"></div>
+      <div class="arena-knoepfe" id="arenaKnoepfe"></div>
+    </div>
+    <div class="block" id="losblock" style="margin-top:12px">
+      <h2 id="losTitel">Auslosung und Kämpfe</h2>
+      <div class="losliste" id="losliste"></div>
+    </div>
+  </div>
+  <div class="seite finsternis" id="seite-finsternis"></div>
+</div>
+
+
+
+
+<script src="modelle.js?v=0.11.1"></script>
+<script src="arena3d.js?v=0.11.1"></script>
+<script src="figuren.js?v=0.11.1"></script>
+<script src="magierschach-regeln.js?v=0.11.1"></script>
+<script src="magierschach-partie.js?v=0.11.1"></script>
+<script src="kalle-texte.js?v=0.11.1"></script>
+<script>
+var MS_VERSION = '0.11.1';   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
+/* 0.11.0: */   /* 0.11.0: Hamburger-Menü auf schmalen Bildschirmen, Roster und Modus darin */
+/* 0.10.0: */   /* 0.10.0: Web-App fürs iPhone (Icon, Manifest, offline über sw.js, Handy-Layout) */
+/* 0.9.1: */   /* 0.9.1: bereinigt (kein GRW, Fortuna anrufen, Limit, Kalle ohne Chummer) */
+/* 0.9.0: */   /* 0.9.0: eigene Begriffe (Sehergabe, Fortuna, Fehlschlag, Katastrophe), farbige Würfel */
+/* 0.8.2: */   /* 0.8.2: Soldat mit Schild V 1, P 3 */
+/* 0.8.1: */   /* 0.8.1: Held zieht 1 Feld, goldener bzw. roter Helm und Schild statt Ring */
+/* 0.8.0: */   /* 0.8.0: Beförderung, Soldat wird nach einem Sieg über einen Offizier zum Helden */
+/* 0.7.13: */   /* 0.7.13: Vollbild-Leiste in einer Zeile */
+/* 0.7.12: */   /* 0.7.12: Vollbild-Layout, Würfelknopf bleibt sichtbar */
+/* 0.7.11: */   /* 0.7.11: Kalle oben rechts eingeblendet, mehr Sprüche, Kampfkamera weiter weg und 45 Grad seitlich */
+/* 0.7.10: */   /* 0.7.10: Namen im sichtbaren Text (Gerhard Schröder, Claude Code), Hausregel-Schild ins Regelfenster */
+/* 0.7.9: */   /* 0.7.9: Vollbild mit Leiste für LP, Special und Edge */
+/* 0.7.8: */   /* 0.7.8: Leiste oben mit Neue Partie, Edge, Figuren; Seite dunkel; Auslosung unter der Arena; Vollbild */
+/* 0.7.7: */   /* 0.7.7: Fenster Regeln, Protokoll, Credits oben, Credits als Tabelle, Regeln um ganze Partie ergänzt */
+/* 0.7.6: */   /* 0.7.6: durchsichtig im Kampffeld nur noch beim Berg */
+/* 0.7.5: */   /* 0.7.5: Feuerdämon (Duke Jera) */
+/* 0.7.4: */   /* 0.7.4: Schattenstreifen auf Bergen weg (Schatten nur Vorderseite, genauere Tiefe) */
+/* 0.7.3: */   /* 0.7.3: Vitos reparierte Berge, Schatten ohne Flimmern */
+/* 0.7.2: */   /* 0.7.2: Berge am Rand ohne Flackern und Löcher (Platten zurückgesetzt, Berge beidseitig) */
+/* 0.7.1: */   /* 0.7.1: Einhorn statt Silberlöwe, neuer Obsidianwächter (Feuerdämon, Name offen) von Vito */
+/* 0.7.0: */   /* 0.7.0: Vitos Gelände (arena.glb) mit Machtrunen und Kristallen, Machtfelder färben sich nach Besitz und pulsen beim Heilen */
+/* 0.6.1: */   /* 0.6.1: Figuren ohne Drehung (blicken nach +Z), neue schwebende Zauberer von Vito */
+/* 0.6.0: */   /* 0.6.0: Vitos zehn Figuren mit Animationen (modelle.js), Knopf „Credits“ (CC BY 4.0), Höllenhund statt Nachtwolf */
+/* 0.5.2: */   /* 0.5.2: Edge pro Partie, neue Partie setzt den Verbrauch zurück */
+/* 0.5.1: */   /* 0.5.1: Brett dreht sich zur Seite am Zug (3D-Kamera schwenkt, 2D dreht) */
+/* 0.5.0: */   /* 0.5.0: ganze Partie (Ausbaustufe 2): 14 Figuren je Seite, Züge, Kampf beim Betreten, Schaden bleibt, Machtfeld heilt, Sieg über den Zauberer */
+/* 0.4.3: */   /* 0.4.3: Berg-Bonus Panzerung +1 */
+/* 0.4.2: */   /* 0.4.2: im Kampf näher heran, beide Figuren mit 30 % Feldbreite Abstand */
+/* 0.4.1: */   /* 0.4.1: Fernkämpfer wuchsen bei jedem Angriff (3D) */
+/* 0.4.0: */   /* 0.4.0: Kampfmodell M3, Verteidiger würfelt, Grundschaden 3 */
+/* 0.3.1: */   /* 0.3.1: Startfelder, Zug ins Kampffeld, toter Drache ohne Flügelschlag */   /* 0.3.0: Arena in 3D (arena3d.js, Platzhalter-Figuren, Zoom ins Kampffeld, Feld antippen), Umschalter 2D/3D */
+/* 0.2.2: */   /* 0.2.2: Weiter nach Kampfnummer, alte Partie verwerfen, Fehleranzeige */   /* 0.2.1: beide Figuren im selben Kampffeld */
+/* v0.2.0 (2026-12-13, Duke Jera „0.2 go“): Kampffeld auslosen oder auf dem Brett antippen, Geländeboni (nur Boni, figuren.js),
+   Kommentar Kalle Hauer von Kettwig.TV statt DeMeKo (kalle-texte.js, Tafel wie im Jetball). */
+/* v0.1.0 (2026-12-06): erste Demo, Nebenprojekt. Liest Roster-JSON oder den Hauptbogen (nur lesen), schreibt nie hinein.
+   Rechnung in magierschach-regeln.js, Werte in figuren.js, Texte in kalle-texte.js. Anzeige über MS_ARENA.ereignis (2D-Platzhalter,
+   später 3D von Vito, siehe arena-schnittstelle.md). */
+window.addEventListener('error', function (e) { var f = document.getElementById('fehler'); if (f) f.innerHTML = '<div class="warnbox">Fehler in der Seite: ' + String(e.message).replace(/</g, '&lt;') + ' (Zeile ' + e.lineno + '). Bitte Duke an Godric melden.</div>'; });
+var MAIN_KEY = 'blackrock-sr2036-v3', MS_KEY = 'blackrock-magierschach-v1';
+var R = MS_REGELN, MF = MS_FIGUREN, FIG = MF.FIGUREN, TXT = MS_TEXTE;
+var $ = function (id) { return document.getElementById(id); };
+var SEITEN = ['licht', 'finsternis'], SK = { licht: 'a', finsternis: 'b' }, KS = { a: 'licht', b: 'finsternis' };
+var SYMBOL = { licht: { held: '⚔️', soldat: '🛡️', erdelementar: '🗿', drache: '🐉', bestie: '🦄', zauberer: '🧙' }, finsternis: { held: '⚔️', soldat: '🗡️', erdelementar: '🗿', drache: '🐲', bestie: '🐺', zauberer: '🧙' } };
+function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function zieh(a) { return a[Math.floor(Math.random() * a.length)]; }
+function fuell(t, o) { return t.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+function zeitLokal(s) { var d = new Date(s); return isNaN(d) ? String(s) : d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }); }
+function kopie(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ---------- Speicher ---------- */
+function leer() {
+  return { v: 1, roster: null, wunden: true, edgeVerbraucht: {},
+    wahl: { licht: { quelle: '', spez: null, fert: '', nsc: nscStandard('NSC Licht') }, finsternis: { quelle: '', spez: null, fert: '', nsc: nscStandard('NSC Finsternis') } },
+    partie: neuePartie(), protokoll: [], ticker: '' };
+}
+function nscStandard(n) { return { name: n, pool: 7, limit: 6, rea: 4, int: 4, ges: 4, edge: 2 }; }
+function neuePartie() { return { phase: 'aufstellung', los: null, kaempfe: [], idx: -1, sieger: null, lauf: null }; }
+var S, UNDO = [];
+function laden() { try { var o = JSON.parse(localStorage.getItem(MS_KEY) || 'null'); if (o && o.v === 1) return o; } catch (e) {} return leer(); }
+function speichern() { try { localStorage.setItem(MS_KEY, JSON.stringify(S)); } catch (e) {} }
+function merken() { UNDO.push(JSON.stringify({ spiel: S.spiel || null, partie: S.partie, edgeVerbraucht: S.edgeVerbraucht, protokoll: S.protokoll, ticker: S.ticker })); if (UNDO.length > 40) UNDO.shift(); }
+
+/* ---------- Roster ---------- */
+function schlank(o) {
+  return (o.chars || []).filter(Boolean).map(function (c) {
+    return { name: c.name, attr: c.attr, edge: c.edge, aktedge: c.aktedge, dmgP: c.dmgP, dmgS: c.dmgS,
+      mods: (c.mods || []).filter(function (m) { return m && (/^attr-/.test(m.target) || m.target === 'limS'); }),
+      skills: (c.skills || []).filter(function (s) { return s && (/^AR-Spiele/.test(s.name) || /Hobby/i.test(s.name)); }) };
+  });
+}
+function rosterSetzen(o, quelle) {
+  if (!o || !Array.isArray(o.chars)) { $('rosterStand').textContent = 'Das ist keine Roster-Datei (chars fehlt).'; return; }
+  S.roster = { quelle: quelle, stand: o.exportedAt || '', schema: o.schemaVersion, chars: schlank(o) };
+  speichern(); alles();
+}
+function hauptbogenVersuchen() {
+  try { var o = JSON.parse(localStorage.getItem(MAIN_KEY) || 'null'); if (o && Array.isArray(o.chars) && !S.roster) rosterSetzen(o, 'Hauptbogen im Browser'); } catch (e) {}
+}
+function charVon(name) { return S.roster ? S.roster.chars.filter(function (c) { return c.name === name; })[0] : null; }
+
+/* ---------- Spieler einer Seite ---------- */
+function spielerVon(seite) {
+  var w = S.wahl[seite];
+  if (w.quelle === 'nsc' || !w.quelle) {
+    var n = w.nsc;
+    return { name: n.name || 'NSC', nsc: true, pool: +n.pool || 0, limit: +n.limit || 0, rea: +n.rea || 0, int: +n.int || 0, ges: +n.ges || 0,
+      edgeWert: +n.edge || 0, edgeAkt: +n.edge || 0, notiz: 'NSC, Werte von der SL', hobby: [], spez: false };
+  }
+  var c = charVon(w.quelle.slice(2));
+  if (!c) return null;
+  return R.spielerAusRoster(c, { spez: w.spez, fertigkeit: w.fert, wunden: S.wunden });
+}
+function edgeRest(sp) { return Math.max(0, (sp.edgeAkt || 0) - (S.edgeVerbraucht[sp.name] || 0)); }
+
+/* ---------- Partie ---------- */
+function aktKampf() { var p = S.partie; return p.idx >= 0 ? p.kaempfe[p.idx] : null; }
+function kampfAnlegen(nr, figL, figF) {
+  var a = spielerVon('licht'), b = spielerVon('finsternis');
+  var K = { nr: nr, k: R.neuerKampf(R.kaempfer('licht', figL, a), R.kaempfer('finsternis', figF, b)), ans: { a: { special: false, edge: false }, b: { special: false, edge: false } }, sieger: null };
+  S.partie.kaempfe.push(K); S.partie.idx = S.partie.kaempfe.length - 1; S.partie.phase = 'kampf';
+  var t = fuell(zieh(nr === 3 ? TXT.finale : TXT.einzug), { a: K.k.a.name, z: K.k.b.name });
+  prot('Kampf ' + nr + ': ' + K.k.a.name + ' (' + a.name + ') gegen ' + K.k.b.name + ' (' + b.name + ')'); tick(t);
+}
+/* Kampffeld: ausgelost oder von der SL angetippt, änderbar bis zur ersten Runde */
+function feldSetzen(r, c) {
+  var K = aktKampf(); if (!K || K.k.runde > 0 || S.partie.lauf || SPIEL.laeuft || S.partie.phase !== 'kampf') return;
+  var f = MF.BRETT.filter(function (x) { return x.r === r && x.c === c; })[0]; if (!f) return;
+  merken();
+  K.k.feld = { r: f.r, c: f.c, typ: f.typ };
+  var g = MF.GELAENDE[f.typ].name, bt = [];
+  ['a', 'b'].forEach(function (s) { var t = MF.bonusText(f.typ, K.k[s].fig); if (t) bt.push(K.k[s].name + ' kriegt ' + t + '.'); });
+  prot('  Kampffeld: ' + g + ' (Zeile ' + (f.r + 1) + ', Spalte ' + (f.c + 1) + ')' + (bt.length ? ', Bonus: ' + bt.join(' ') : ', kein Bonus'));
+  tick(fuell(zieh(bt.length ? TXT.feld : TXT.feldOhneBonus), { feld: g, bonus: bt.join(' ') }));
+  speichern(); alles();
+}
+function feldAuslosen() { var f = MF.BRETT[Math.floor(Math.random() * MF.BRETT.length)]; feldSetzen(f.r, f.c); }
+function spielerNeuInKampf() {   /* Spielerwechsel vor der ersten Runde */
+  var K = aktKampf(); if (!K || K.k.runde > 0 || S.partie.lauf) return;
+  var a = spielerVon('licht'), b = spielerVon('finsternis'); if (a) K.k.a.spieler = a; if (b) K.k.b.spieler = b;
+}
+function auslosen() {
+  if (!spielerVon('licht') || !spielerVon('finsternis')) { alert('Erst beide Seiten aufstellen.'); return; }
+  merken();
+  S.partie.los = R.auslosen(Math.random);
+  prot('Auslosung: Licht ' + S.partie.los.licht.map(nameL('licht')).join(', ') + ' · Finsternis ' + S.partie.los.finsternis.map(nameL('finsternis')).join(', '));
+  kampfAnlegen(1, S.partie.los.licht[0], S.partie.los.finsternis[0]);
+  speichern(); alles();
+}
+function nameL(seite) { return function (f) { return MF.NAMEN[seite][f]; }; }
+function prot(s) { S.protokoll.push(s); }
+function tick(s, ton) { S.ticker = s; S.tickerTon = ton || ''; }
+/* Kalle als Einblendung oben rechts in der Arena (Duke Jera 13.12.): nach jeder Aktion ein paar Sekunden, dann blendet sie aus */
+var KALLE = { zuletzt: null, timer: null };
+function tickerZeigen() {
+  var text = S.ticker || zieh(TXT.begruessung);
+  if (text === KALLE.zuletzt) return;
+  KALLE.zuletzt = text;
+  var t = $('ticker'); t.className = 'kalle-ein zeigen' + (S.tickerTon ? ' ' + S.tickerTon : ''); $('tickerText').textContent = text;
+  clearTimeout(KALLE.timer); KALLE.timer = setTimeout(function () { t.classList.remove('zeigen'); }, Math.min(7000, 2600 + text.length * 45));
+}
+
+/* Eine Runde rechnen. Die Logik ist sofort fertig, nur Manaschild hält an. Die Anzeige spielt danach die Ereignisse ab. */
+function rundeStarten() {
+  var K = aktKampf(); if (!K || K.k.sieger || S.partie.lauf || SPIEL.laeuft || !K.k.feld) return;
+  merken();
+  var k = K.k, ans = kopie(K.ans), ev = [];
+  SPIEL.lp = { a: k.a.lp, b: k.b.lp }; SPIEL.laeuft = true;
+  ['a', 'b'].forEach(function (s) {
+    if (ans[s].edge) { if (edgeRest(k[s].spieler) > 0) S.edgeVerbraucht[k[s].spieler.name] = (S.edgeVerbraucht[k[s].spieler.name] || 0) + 1; else ans[s].edge = false; }
+  });
+  R.rundeStart(k, ans);
+  var nr = k.runde + 1, r = R.reihenfolge(k, ans, Math.random);
+  prot('  Runde ' + nr + (k.stech ? ' (Stechrunde)' : '') + ': ' + k[r.erster].name + ' zuerst (' + r.grund + ')');
+  ['a', 'b'].forEach(function (s) {
+    if (ans[s].special) { ev.push({ art: 'special', s: s, special: FIG[k[s].fig].special.key }); prot('  ' + k[s].name + ': ' + FIG[k[s].fig].special.name); }
+    if (ans[s].edge) { ev.push({ art: 'edge', s: s }); prot('  ' + k[s].spieler.name + ' ruft Fortuna an'); }
+  });
+  S.partie.lauf = { ans: ans, folge: [r.erster, R.anderer(r.erster)], i: 0, offen: null, ev: ev };
+  weiter();
+}
+function weiter() {
+  var K = aktKampf(), k = K.k, L = S.partie.lauf;
+  while (L.i < 2 && !k.sieger) {
+    if (!L.offen) L.offen = R.angriff(k, L.folge[L.i], L.ans, Math.random);
+    var e = L.offen;
+    if (e.manaschildMoeglich && e.schild == null) { speichern(); alles(); abspielen(L.ev.splice(0)); return; }   /* Entscheid abwarten */
+    R.anwenden(k, e, !!e.schild);
+    ereignisseAus(k, e, L.ev);
+    L.offen = null; L.i++;
+  }
+  R.rundeEnde(k);
+  K.ans = { a: { special: false, edge: false }, b: { special: false, edge: false } };
+  var ev = L.ev; S.partie.lauf = null;
+  if (k.sieger) kampfEnde(K, ev);
+  else if (k.stech) { ev.push({ art: 'stechrunde' }); prot('  Gleichstand nach Prozent, Stechrunde.'); }
+  speichern(); alles(); abspielen(ev);
+}
+function schildEntscheid(ja) {
+  var L = S.partie.lauf; if (!L || !L.offen) return;
+  L.offen.schild = !!ja; SPIEL.laeuft = true; weiter();
+}
+function ereignisseAus(k, e, ev) {
+  var at = k[e.von], zi = k[e.ziel], w = e.wurf;
+  var basis = { s: e.von, z: e.ziel, wurf: w, vwurf: e.verteidigungWurf || null, lp: { a: k.a.lp, b: k.b.lp } };
+  var vw = e.verteidigungWurf, vText = vw ? ' gegen ' + vw.treffer + ' Verteidigungstreffer von ' + zi.spieler.name + (vw.gekappt ? ' (Limit ' + vw.limit + ')' : '') + ' + V ' + e.vFigur : ' gegen V ' + e.vFigur;
+  var txt = 'Angriff ' + at.name + ' (' + at.spieler.name + ', Pool ' + at.spieler.pool + (w.edgeGenutzt ? ' + Fortuna ' + w.edge.length : '') + '): '
+    + w.roh + ' Treffer' + (w.gekappt ? ' (Limit ' + w.limit + ', ' + w.gekappt + ' gekappt)' : '') + ', ' + w.einsen + ' Einsen von ' + w.anzahl + '. ';
+  var x = Object.assign({ art: e.ergebnis }, basis);
+  if (e.ergebnis === 'kritpatzer') txt += 'KATASTROPHE, Angriff verloren, ' + at.name + ' verliert 2 LP.';
+  else if (e.ergebnis === 'patzer') txt += 'Fehlschlag, Angriff verloren.';
+  else if (e.ergebnis === 'daneben') txt += 'Netto 0' + vText + ', daneben.';
+  else {
+    txt += 'Netto ' + e.netto + vText + ', Schaden ' + e.grundschaden + ' + ' + e.netto + (e.specialSchaden ? ' + ' + e.specialSchaden + ' ' + FIG[at.fig].special.name : '') + ' − P ' + e.panzerung
+      + (e.steinschild ? ' (Steinschild)' : '') + (e.feueratem ? ' (halbiert)' : '') + ' = ' + (e.manaschild ? e.schadenNegiert : e.schaden) + '.';
+    if (e.manaschild) { txt += ' Manaschild negiert den Angriff.'; ev.push(Object.assign({ art: 'special', s: e.ziel, special: 'manaschild' }, { lp: basis.lp })); }
+    x.schaden = e.schaden; x.art = e.manaschild ? 'daneben' : 'treffer';
+  }
+  txt += ' LP ' + k.a.name + ' ' + k.a.lp + '/' + k.a.lpMax + ', ' + k.b.name + ' ' + k.b.lp + '/' + k.b.lpMax + '.';
+  prot('  ' + txt);
+  if (e.manaschild) ev.splice(ev.length - 1, 0, Object.assign({ art: 'angriff' }, basis)); else ev.push(Object.assign({ art: 'angriff' }, basis));
+  ev.push(x);
+}
+function kampfEnde(K, ev) {
+  var k = K.k, sw = k.sieger, sv = R.anderer(sw);
+  K.sieger = KS[sw];
+  if (K.ganz) { ganzKampfEnde(K, ev, sw, sv); return; }
+  ev.push({ art: 'aus', s: sw, z: sv, ende: k.ende, lp: { a: k.a.lp, b: k.b.lp } });
+  ev.push({ art: 'sieg', s: sw, lp: { a: k.a.lp, b: k.b.lp } });
+  prot('Sieger Kampf ' + K.nr + ': ' + k[sw].name + ' (' + MF.SEITEN[KS[sw]] + ')' + (k.ende === 'prozent' ? ' nach Prozent der LP' : ' durch K.o.'));
+  var p = S.partie;
+  if (K.nr === 3) { p.sieger = K.sieger; p.phase = 'ende'; prot('PARTIE: ' + MF.SEITEN[p.sieger] + ' gewinnt.'); ev.push({ art: 'partie', sieger: p.sieger }); }
+  else p.phase = 'zwischen';
+}
+function naechsterKampf() {
+  var p = S.partie; if (p.phase !== 'zwischen' || SPIEL.laeuft) return;
+  if (S.modus === 'ganz') { zurueckZumBrett(); return; }
+  if (!spielerVon('licht') || !spielerVon('finsternis')) { alert('Erst beide Seiten aufstellen.'); return; }
+  merken();
+  var K = aktKampf(), k1 = p.kaempfe.filter(function (x) { return x.nr === 1; }).pop(), k2 = p.kaempfe.filter(function (x) { return x.nr === 2; }).pop();
+  if (K.nr === 1) kampfAnlegen(2, p.los.licht[1], p.los.finsternis[1]);
+  else { var f = R.finale(p.los, k1.sieger, k2.sieger); prot(f.grund + '.'); kampfAnlegen(3, f.licht, f.finsternis); }
+  speichern(); alles();
+}
+function zurueck() {
+  if (SPIEL.laeuft || !UNDO.length) return;
+  var o = JSON.parse(UNDO.pop()); S.partie = o.partie; if (o.spiel) S.spiel = o.spiel; S.edgeVerbraucht = o.edgeVerbraucht; S.protokoll = o.protokoll; S.ticker = o.ticker; S.tickerTon = '';
+  speichern(); alles();
+}
+
+/* ---------- Arena: Schnittstelle. 2D-Platzhalter, ein 3D-Spieler (Vito) kann MS_ARENA ersetzen ---------- */
+var DEKO = { berg: '⛰️', wald: '🌲', baum: '🌳', busch: '🌿' };
+var ARENA2D = {
+  aufbauen: function () {
+    $('brett').innerHTML = MF.BRETT.map(function (f) {
+      var cls = f.typ === 'berg' || f.typ === 'wald' ? f.typ : ((f.r + f.c) % 2 ? 'dunkel' : 'hell') + (f.typ === 'macht' ? ' macht' : '');
+      var b = Object.keys(MF.BONI[f.typ] || {}).map(function (fig) { return MF.NAMEN.licht[fig] + '/' + MF.NAMEN.finsternis[fig] + ' ' + MF.bonusText(f.typ, fig); }).join('; ');
+      return '<div class="feld ' + cls + '" data-r="' + f.r + '" data-c="' + f.c + '" title="' + escH(MF.GELAENDE[f.typ].name + (b ? ': ' + b : ', kein Bonus')) + '">' + ((f.deko ? DEKO[f.deko] : DEKO[f.typ]) || '') + '</div>';
+    }).join('');
+  },
+  markieren: function (K) {   /* Kampffeld hervorheben, Felder wählbar, solange die erste Runde nicht gewürfelt ist */
+    var waehl = waehlbarJetzt(K) || brettWaehlbar(), f = K && K.k.feld;
+    document.querySelectorAll('#brett .feld').forEach(function (el) {
+      el.classList.toggle('waehlbar', waehl);
+      el.classList.toggle('kampffeld', !!(f && +el.dataset.r === f.r && +el.dataset.c === f.c));
+    });
+  },
+  figuren: function (K) {
+    document.querySelectorAll('#brett .feld.ziel, #brett .feld.angriffziel, #brett .feld.auswahl').forEach(function (el) { el.classList.remove('ziel', 'angriffziel', 'auswahl'); });
+    $('brettbox').classList.remove('blick-licht', 'blick-finsternis');
+    var box = $('brettbox'), key = K ? K.nr + '|' + K.k.a.fig + '|' + K.k.b.fig : '';
+    if (!K || box.dataset.key !== key) { box.querySelectorAll('.token').forEach(function (t) { t.remove(); }); box.dataset.key = key; }
+    if (!K) return;
+    ['a', 'b'].forEach(function (s) {
+      var x = K.k[s], d = $('tok-' + s), neu = !d;
+      if (neu) { d = document.createElement('div'); d.id = 'tok-' + s; }
+      d.className = 'token ' + x.seite + ' imfeld' + (x.lp <= 0 ? ' aus' : '');
+      /* 0.2.1 (Duke Jera): Der Kampf findet in EINEM Feld statt. Beide Figuren klein nebeneinander im Kampffeld.
+         Hineinzoomen wie im alten Spiel kommt mit der 3D-Arena. Ohne Kampffeld warten sie groß links und rechts. */
+      /* 0.3.1 (Duke Jera): vor dem Auslosen auf dem eigenen Startfeld, danach Zug über das Brett ins Kampffeld */
+      /* 0.4.2: im Kampffeld 30 % Feldbreite Abstand zwischen beiden, jede Figur 0,35 Feld groß */
+      var z = 100 / 7, f = K.k.feld, st = MF.START[x.seite][x.fig], g = f ? 0.35 * z : 7.6;
+      var cx = f ? (f.c + 0.5) * z + (s === 'a' ? -0.325 : 0.325) * z : (st[1] + 0.5) * z, cy = f ? (f.r + 0.5) * z : (st[0] + 0.5) * z;
+      d.style.width = g + '%'; d.style.height = g + '%'; d.style.fontSize = f ? 'clamp(9px, 2.2vw, 16px)' : '';
+      d.style.left = Math.max(0, Math.min(100 - g, cx - g / 2)) + '%'; d.style.top = (cy - g / 2) + '%';
+      if (neu) { d.innerHTML = '<span>' + SYMBOL[x.seite][x.fig] + '</span><span class="tname">' + escH(x.name) + '</span>'; box.appendChild(d); }
+    });
+  },
+  /* ganze Partie: alle Figuren auf ihren Feldern, Kämpfer nebeneinander im Kampffeld, Ziele markiert */
+  brett: function (sp, K, ziele) {
+    var box = $('brettbox'), z = 100 / 7;
+    box.classList.toggle('blick-licht', sp.amZug === 'licht'); box.classList.toggle('blick-finsternis', sp.amZug === 'finsternis');
+    if (box.dataset.key !== 'ganz') { box.querySelectorAll('.token').forEach(function (t) { t.remove(); }); box.dataset.key = 'ganz'; }
+    var da = {};
+    sp.figuren.forEach(function (f) {
+      var kampfSeite = K && K.ids ? (K.ids.a === f.id ? 'a' : K.ids.b === f.id ? 'b' : null) : null;
+      if (f.aus && !kampfSeite) return;
+      da[f.id] = 1;
+      var d = $('tok-' + f.id), neu = !d;
+      if (neu) { d = document.createElement('div'); d.id = 'tok-' + f.id; box.appendChild(d); }
+      if (d.dataset.fig !== f.fig) { d.dataset.fig = f.fig; d.innerHTML = '<span>' + SYMBOL[f.seite][f.fig] + '</span><span class="tname">' + escH(figName(f)) + '</span>'; }
+      var tot = kampfSeite ? K.k[kampfSeite].lp <= 0 : false;
+      d.className = 'token ' + f.seite + ' imfeld' + (tot ? ' aus' : '');
+      var g, cx, cy;
+      if (kampfSeite) { g = 0.35 * z; cx = (K.k.feld.c + 0.5) * z + (kampfSeite === 'a' ? -0.325 : 0.325) * z; cy = (K.k.feld.r + 0.5) * z; }
+      else { g = 0.62 * z; cx = (f.c + 0.5) * z; cy = (f.r + 0.5) * z; }
+      d.style.width = g + '%'; d.style.height = g + '%'; d.style.fontSize = kampfSeite ? 'clamp(9px, 2.2vw, 16px)' : 'clamp(11px, 2.8vw, 20px)';
+      d.style.left = Math.max(0, Math.min(100 - g, cx - g / 2)) + '%'; d.style.top = (cy - g / 2) + '%';
+    });
+    box.querySelectorAll('.token').forEach(function (t) { if (!da[t.id.slice(4)]) t.remove(); });
+    var zk = {}; (ziele || []).forEach(function (q) { zk[q.r + ',' + q.c] = q.angriff ? 'angriffziel' : 'ziel'; });
+    var aus = sp.auswahl && MS_PARTIE.figur(sp, sp.auswahl);
+    document.querySelectorAll('#brett .feld').forEach(function (el) {
+      var k = el.dataset.r + ',' + el.dataset.c;
+      el.classList.toggle('ziel', zk[k] === 'ziel'); el.classList.toggle('angriffziel', zk[k] === 'angriffziel');
+      el.classList.toggle('auswahl', !!(aus && aus.r === +el.dataset.r && aus.c === +el.dataset.c));
+    });
+  },
+  ereignis: function (ev) {
+    var t = ev.s ? tokVon(ev.s) : null, z = ev.z ? tokVon(ev.z) : null;
+    function anim(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, 1100); }
+    if (ev.art === 'angriff') anim(t, ev.s === 'a' ? 'a-angriff-r' : 'a-angriff-l');
+    else if (ev.art === 'treffer') { anim(z, 'a-treffer'); if (z) { var n = document.createElement('span'); n.className = 'zahl' + (ev.schaden ? '' : ' null'); n.textContent = ev.schaden ? '−' + ev.schaden : '0'; z.appendChild(n); setTimeout(function () { n.remove(); }, 1200); } }
+    else if (ev.art === 'daneben') anim(z, 'a-daneben');
+    else if (ev.art === 'special' || ev.art === 'edge') anim(t, 'a-special');
+    else if (ev.art === 'patzer' || ev.art === 'kritpatzer') anim(t, 'a-patzer');
+    else if (ev.art === 'aus') { if (z) z.classList.add('aus'); }
+    else if (ev.art === 'sieg') anim(t, 'a-sieg');
+  }
+};
+
+function waehlbarJetzt(K) { return S.modus !== 'ganz' && !!(K && K.k.runde === 0 && !S.partie.lauf && S.partie.phase === 'kampf' && !SPIEL.laeuft); }
+/* Arena-Schnittstelle: 2D und 3D bekommen beide den Stand, Ereignisse gehen an die gerade sichtbare. Ohne WebGL bleibt es bei 2D. */
+var DREI = false;
+function ansicht3d() { return DREI && S.ansicht !== '2d'; }
+window.MS_ARENA = {
+  aufbauen: function () {
+    ARENA2D.aufbauen();
+    if (window.MS_ARENA3D) { try { MS_ARENA3D.starten($('brett3d'), { MF: MF, feldKlick: brettKlick, neuZeichnen: function () { if (!SPIEL.laeuft) alles(); } }); DREI = true; } catch (e) { DREI = false; } }
+  },
+  markieren: function (K) { ARENA2D.markieren(K); if (DREI) MS_ARENA3D.markieren(K, waehlbarJetzt(K) || brettWaehlbar()); },
+  brett: function (sp, K, ziele) {
+    ARENA2D.brett(sp, K, ziele); if (DREI) MS_ARENA3D.brett(sp, K, ziele);
+    /* Machtfelder nach Besitz (Duke Jera 13.12.): wer darauf steht, färbt Rune und Kristalle */
+    var besitz = {}; sp.figuren.forEach(function (f) { if (!f.aus && MS_PARTIE.typAn(f.r, f.c) === 'macht') besitz[f.r + ',' + f.c] = f.seite; });
+    if (DREI) MS_ARENA3D.besitz(besitz);
+    document.querySelectorAll('#brett .feld').forEach(function (el) { var b = besitz[el.dataset.r + ',' + el.dataset.c]; el.classList.toggle('besitz-licht', b === 'licht'); el.classList.toggle('besitz-finsternis', b === 'finsternis'); });
+  },
+  figuren: function (K) {
+    ARENA2D.figuren(K); if (DREI) { MS_ARENA3D.figuren(K); MS_ARENA3D.besitz({}); }
+    document.querySelectorAll('#brett .feld.besitz-licht, #brett .feld.besitz-finsternis').forEach(function (el) { el.classList.remove('besitz-licht', 'besitz-finsternis'); });
+  },
+  ereignis: function (ev) { if (ansicht3d()) MS_ARENA3D.ereignis(ev); else ARENA2D.ereignis(ev); }
+};
+function ansichtZeigen() {
+  document.querySelector('.arena').classList.toggle('drei', ansicht3d());
+  $('ansicht').innerHTML = DREI ? '<button class="mini-btn' + (ansicht3d() ? ' an' : '') + '" data-ansicht="3d">3D</button><button class="mini-btn' + (!ansicht3d() ? ' an' : '') + '" data-ansicht="2d">2D</button>'
+    + (ansicht3d() ? '<button class="mini-btn" data-kamera="weit" title="Ganzes Brett">Übersicht</button><button class="mini-btn" data-kamera="feld" title="Ins Kampffeld zoomen">Ins Feld</button>' : '') : '';
+  $('ansicht').innerHTML += '<button class="mini-btn' + (istVollbild() ? ' an' : '') + '" id="vollbild" title="Arena als Vollbild">' + (istVollbild() ? 'Vollbild aus' : 'Vollbild') + '</button>';
+}
+
+/* Abspielen: Ereignisse nacheinander an die Arena, Würfel, LP und Kalles Kommentar mitziehen */
+var SPIEL = { laeuft: false, aktiv: false, warte: [], lp: null };
+function abspielen(liste) {
+  SPIEL.warte = SPIEL.warte.concat(liste || []);
+  if (SPIEL.aktiv) return;
+  SPIEL.aktiv = true; SPIEL.laeuft = true; knoepfe();
+  (function schritt() {
+    var ev = SPIEL.warte.shift();
+    if (!ev) { SPIEL.laeuft = false; SPIEL.aktiv = false; SPIEL.lp = null; alles(); return; }
+    var K = aktKampf();
+    if (ev.wurf) wuerfelZeigen(ev.s, ev.wurf, 'Angriff');
+    if (ev.vwurf) wuerfelZeigen(ev.z, ev.vwurf, 'Verteidigung'); else if (ev.wurf && ev.art === 'angriff' && ev.z) $('wuerfel-' + KS[ev.z]).innerHTML = '';
+    if (ev.lp && K) { SPIEL.lp = ev.lp; lpZeigen(ev.lp, K); }
+    MS_ARENA.ereignis(ev);
+    var t = kommentar(ev, K); if (t) { tick(t, TXT.ton[ev.art === 'treffer' && !ev.schaden ? 'x' : ev.art]); tickerZeigen(); speichern(); }
+    setTimeout(schritt, ev.art === 'angriff' ? 650 : 950);
+  })();
+}
+function kommentar(ev, K) {
+  if (!K) return '';
+  var k = K.k, a = ev.s ? k[ev.s] : null, z = ev.z ? k[ev.z] : null;
+  var o = { a: a && a.name, z: z && z.name, sp: a && a.spieler.name, s: ev.schaden, sieger: ev.sieger && MF.SEITEN[ev.sieger] };
+  switch (ev.art) {
+    case 'treffer': return fuell(zieh(ev.schaden ? TXT.treffer : TXT.kratzer), o);
+    case 'daneben': return fuell(zieh(TXT.daneben), o);
+    case 'patzer': return fuell(zieh(TXT.patzer), o);
+    case 'kritpatzer': return fuell(zieh(TXT.kritpatzer), o);
+    case 'special': return fuell(zieh(TXT.special[ev.special] || ['{a}!']), o);
+    case 'edge': return fuell(zieh(TXT.edge), o);
+    case 'aus': return fuell(zieh(ev.ende === 'prozent' ? TXT.prozent : TXT.aus), o);
+    case 'stechrunde': return zieh(TXT.stechrunde);
+    case 'partie': return fuell(zieh(TXT.partie), o);
+    case 'befoerderung': return fuell(zieh(TXT.befoerderung), { a: ev.held, z: z && z.name });
+  }
+  return '';
+}
+
+/* ---------- Anzeige ---------- */
+/* W6-Farben (Duke Jera über Godric, 14.12.): 1 Schwarz, 2 bis 4 Grau, 5 bis 6 Weiß. Augen in Kontrastfarbe, auf Schwarz hell. */
+var WUERFEL_FARBEN = {
+  schwarz: { grund: '#000000', auge: '#ffffff', rand: '#9a9a9a' },
+  grau:    { grund: '#8c8c8c', auge: '#000000', rand: '#8c8c8c' },
+  weiss:   { grund: '#ffffff', auge: '#000000', rand: '#ffffff' }
+};
+function wuerfelFarbe(x) { return x === 1 ? WUERFEL_FARBEN.schwarz : x >= 5 ? WUERFEL_FARBEN.weiss : WUERFEL_FARBEN.grau; }
+function wuerfelZeigen(s, w, titel) {
+  var seite = KS[s], kapp = w.gekappt, html = '';
+  var alle = w.basis.map(function (x) { return { x: x, e: false }; }).concat(w.edge.concat(w.extra).map(function (x) { return { x: x, e: true }; }));
+  var bisKapp = w.roh - kapp;   /* Treffer über dem Limit durchstreichen */
+  alle.forEach(function (d) { var hit = d.x >= 5, cls = 'wf' + (hit ? ' hit' : '') + (d.x === 1 ? ' one' : '') + (d.e ? ' edge' : '');
+    if (hit) { if (bisKapp > 0) bisKapp--; else cls += ' kapp'; } var fb = wuerfelFarbe(d.x); html += '<div class="' + cls + '" style="background:' + fb.grund + ';color:' + fb.auge + ';border-color:' + fb.rand + '">' + d.x + '</div>'; });
+  var info = w.roh + ' Treffer' + (w.gekappt ? ', Limit ' + w.limit + ' kappt ' + w.gekappt : '') + (w.patzer ? (w.kritisch ? ', KATASTROPHE' : ', FEHLSCHLAG') : '');
+  $('wuerfel-' + seite).innerHTML = (titel ? '<div style="color:#9aa4b2">' + titel + '</div>' : '') + '<div class="wuerfel">' + html + '</div><div>' + info + '</div>';
+}
+function lpZeigen(lp, K) {
+  ['a', 'b'].forEach(function (s) {
+    var el = $('lp-' + s); if (!el) return;
+    var max = K.k[s].lpMax, w = Math.max(0, lp[s]) / max * 100;
+    el.querySelector('div').style.width = w + '%'; el.classList.toggle('knapp', w <= 34);
+    var t = $('lpt-' + s); if (t) t.textContent = 'LP ' + lp[s] + '/' + max;
+  });
+}
+function seiteZeigen(seite) {
+  var w = S.wahl[seite], K = aktKampf(), s = SK[seite], gesperrt = !!(K && (K.k.runde > 0 || S.partie.lauf) && S.partie.phase === 'kampf');
+  var opts = '<option value="nsc"' + (w.quelle === 'nsc' || !w.quelle ? ' selected' : '') + '>NSC (Werte eingeben)</option>';
+  (S.roster ? S.roster.chars : []).forEach(function (c) {
+    var hat = (c.skills || []).some(function (x) { return /^AR-Spiele/.test(x.name) && +x.rating > 0; });
+    opts += '<option value="r:' + escH(c.name) + '"' + (w.quelle === 'r:' + c.name ? ' selected' : '') + '>' + escH(c.name) + (hat ? ' · AR-Spiele' : '') + '</option>';
+  });
+  var sp = spielerVon(seite), h = '<h2><span>' + MF.SEITEN[seite] + '</span>' + (gesperrt ? '<span class="lbl">im Kampf</span>' : '') + '</h2>';
+  h += '<select data-seite="' + seite + '" class="wahlQuelle"' + (gesperrt ? ' disabled' : '') + '>' + opts + '</select>';
+  if (w.quelle === 'nsc' || !w.quelle) {
+    var n = w.nsc;
+    h += '<div class="nsc"><label style="grid-column:1/3">Name <input type="text" data-nsc="name" data-seite="' + seite + '" value="' + escH(n.name) + '"' + (gesperrt ? ' disabled' : '') + '></label>';
+    [['pool', 'Pool'], ['limit', 'Limit'], ['rea', R.ATTR_NAMEN.rea.kurz], ['int', R.ATTR_NAMEN.int.kurz], ['ges', R.ATTR_NAMEN.ges.kurz], ['edge', R.ATTR_NAMEN.edg.name]].forEach(function (f) {
+      h += '<label>' + f[1] + ' <input type="number" min="0" max="30" data-nsc="' + f[0] + '" data-seite="' + seite + '" value="' + (+n[f[0]] || 0) + '"' + (gesperrt ? ' disabled' : '') + '></label>';
+    });
+    h += '</div>';
+  } else if (sp) {
+    var fopts = '<option value="">automatisch</option><option value="#ersatz"' + (w.fert === '#ersatz' ? ' selected' : '') + '>Ersatz: ' + R.ATTR_NAMEN.int.kurz + ' − 1 (Hausregel)</option>';
+    sp.hobby.forEach(function (x) { fopts += '<option value="' + escH(x.name) + '"' + (w.fert === x.name ? ' selected' : '') + '>' + escH(x.name) + ' ' + x.rating + '</option>'; });
+    h += '<label class="lbl">Fertigkeit <select data-seite="' + seite + '" class="wahlFert"' + (gesperrt ? ' disabled' : '') + '>' + fopts + '</select></label>';
+    h += '<label class="lbl" style="display:block;margin:4px 0"><input type="checkbox" class="wahlSpez" data-seite="' + seite + '"' + (sp.spez ? ' checked' : '') + (gesperrt ? ' disabled' : '') + '> Spezialisierung Magierschach +2' + (sp.spezRoster ? ' (im Roster)' : ' (nicht im Roster, SL-Entscheid)') + '</label>';
+  }
+  if (sp) {
+    /* AR-Spiele sichtbar (Frage Duke Jera 13.12.): Fertigkeit des Spielers, ergibt mit Intuition den Pool für Angriff und Verteidigung */
+    var fz = sp.nsc ? 'NSC, Pool direkt' : sp.fertigkeit ? (/^AR-Spiele/.test(sp.fertigkeit) ? sp.fertStufe : sp.fertigkeit + ' ' + sp.fertStufe) + (sp.spez ? ' (+2 Magierschach)' : '') : 'keine, ' + R.ATTR_NAMEN.int.kurz + ' − 1';
+    h += '<div class="zeile"><span>AR-Spiele</span><b>' + escH(fz) + '</b></div>';
+    h += '<div class="zeile"><span>Pool (AR-Spiele + ' + R.ATTR_NAMEN.int.kurz + ')</span><b>' + sp.pool + '</b></div><div class="zeile"><span>Limit</span><b>' + sp.limit + '</b></div>';
+    h += '<div class="zeile"><span>' + ['rea', 'int', 'ges'].map(function (k) { return R.ATTR_NAMEN[k].kurz; }).join(' / ') + '</span><span>' + sp.rea + ' / ' + sp.int + ' / ' + sp.ges + '</span></div>';
+    h += '<div class="zeile"><span>' + R.ATTR_NAMEN.edg.name + '</span><span>' + edgeRest(sp) + ' von ' + sp.edgeAkt + ' (Wert ' + sp.edgeWert + ')</span></div>';
+    h += '<div class="notiz' + (sp.hausregel ? ' hr-text' : '') + '">' + escH(sp.notiz) + '</div>';
+  } else h += '<div class="warnbox">Figur nicht im Roster.</div>';
+  if (K) {
+    var x = K.k[s], f = FIG[x.fig], sper = SPIEL.laeuft || !!S.partie.lauf || !!K.k.sieger;
+    var lpz = SPIEL.laeuft && SPIEL.lp ? SPIEL.lp[s] : x.lp;
+    h += '<div class="figkarte"><div class="fname">' + SYMBOL[seite][x.fig] + ' ' + escH(x.name) + '</div>';
+    h += '<div class="werte">' + (f.art === 'fern' ? 'Fernkampf' : 'Nahkampf') + ' · V ' + R.wert(K.k, x, 'v') + ' · P ' + R.wert(K.k, x, 'p') + ' · Schaden ' + R.wert(K.k, x, 'schaden') + ' · Ini ' + R.wert(K.k, x, 'ini') + '</div>';
+    if (K.k.feld) { var bt = MF.bonusText(K.k.feld.typ, x.fig); h += '<div class="gelaende">' + escH(MF.GELAENDE[K.k.feld.typ].name) + ': ' + (bt ? '<b>Bonus ' + escH(bt) + '</b>' : 'kein Bonus') + '</div>'; }
+    h += '<div class="lpbalken" id="lp-' + s + '"><div style="width:' + (lpz / x.lpMax * 100) + '%"></div></div><div class="lbl" id="lpt-' + s + '">LP ' + lpz + '/' + x.lpMax + '</div>';
+    h += '<div class="knopfreihe" style="margin-top:6px">';
+    if (f.special.wann === 'vorher') h += '<button class="mini-btn' + (K.ans[s].special ? ' an' : '') + '" data-special="' + s + '"' + (x.specialGenutzt || sper ? ' disabled' : '') + ' title="' + escH(f.special.text) + '">' + escH(f.special.name) + (x.specialGenutzt ? ' (verbraucht)' : K.ans[s].special ? ' angesagt' : ' ansagen') + '</button>';
+    else h += '<div class="lbl">' + escH(f.special.name) + ': ' + (x.specialGenutzt ? 'verbraucht' : 'bereit, kommt nach einem Treffer') + '</div>';
+    h += '<button class="mini-btn' + (K.ans[s].edge ? ' an' : '') + '" data-edge="' + s + '"' + (edgeRest(x.spieler) <= 0 || sper ? ' disabled' : '') + ' title="Fortuna-Würfel dazu, 6er explodieren, kein Limit">Fortuna anrufen' + (K.ans[s].edge ? ' angesagt' : '') + '</button>';
+    h += '</div><div class="notiz">Im Kampf: ' + escH(x.spieler.name) + ', Pool ' + x.spieler.pool + ', Limit ' + x.spieler.limit + '</div></div>';
+  }
+  $('seite-' + seite).innerHTML = h;
+}
+function knoepfe() {
+  var p = S.partie, K = aktKampf(), h = '';
+  if (p.phase === 'aufstellung') h = '<button class="wurf-btn" id="kLos">Offiziere auslosen</button>';
+  else if (p.phase === 'kampf' && K && !K.k.feld) h = '<button class="wurf-btn" id="kFeld">Kampffeld auslosen</button> <span class="lbl" style="color:#9aa4b2">oder Feld auf dem Brett antippen</span>';
+  else if (p.phase === 'kampf' && K) h = (K.k.runde === 0 ? '<button class="mini-btn" id="kFeld">Feld neu auslosen</button> ' : '') + '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
+  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
+  else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">' + (K && K.nr === 1 ? 'Weiter zu Kampf 2' : 'Weiter zum Finale') + '</button>';
+  else if (p.phase === 'ende') h = '<span style="font-size:15px">🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie</span>';
+  h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
+  $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
+  var L = p.lauf;
+  if (L && L.offen && L.offen.manaschildMoeglich && L.offen.schild == null && K) {
+    var zi = K.k[L.offen.ziel];
+    $('entscheid').innerHTML = '<div class="entscheid">' + escH(K.k[L.offen.von].name) + ' trifft ' + escH(zi.name) + ' für ' + L.offen.schaden + ' Schaden. ' + escH(zi.spieler.name) + ': Manaschild auslösen?'
+      + '<div class="bar"><button class="wurf-btn" id="schildJa"' + (SPIEL.laeuft ? ' disabled' : '') + '>Manaschild auslösen</button><button class="mini-btn" id="schildNein"' + (SPIEL.laeuft ? ' disabled' : '') + '>Nicht auslösen</button></div></div>';
+  } else $('entscheid').innerHTML = '';
+}
+function ablaufZeigen() {
+  var p = S.partie, schritte = ['Aufstellung', 'Auslosung', 'Kampf 1', 'Kampf 2', 'Finale', 'Ergebnis'], jetzt;
+  if (p.phase === 'aufstellung') jetzt = 0; else if (p.phase === 'ende') jetzt = 5; else jetzt = 1 + (aktKampf() ? aktKampf().nr : 0);
+  $('ablauf').innerHTML = schritte.map(function (t, i) { return '<span class="' + (i < jetzt ? 'fertig' : i === jetzt ? 'jetzt' : '') + '">' + t + '</span>'; }).join('');
+  var K = aktKampf();
+  $('kampfTitel').textContent = K ? ('Kampf ' + K.nr + (K.nr === 3 ? ' (Finale)' : '') + ': ' + K.k.a.name + ' gegen ' + K.k.b.name) : 'Aufstellung';
+  $('rundeTitel').textContent = K && !K.k.feld && !K.k.sieger ? 'Kampffeld wählen' : K ? ((K.k.feld ? MF.GELAENDE[K.k.feld.typ].name + ' · ' : '') + (K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
+  var h = '';
+  if (p.los) {
+    h += '<div>Auslosung Licht: ' + p.los.licht.map(function (f, i) { return (i === 2 ? '<i>' : '') + MF.NAMEN.licht[f] + (i === 2 ? ' (dritter)</i>' : ''); }).join(', ') + '</div>';
+    h += '<div>Auslosung Finsternis: ' + p.los.finsternis.map(function (f, i) { return (i === 2 ? '<i>' : '') + MF.NAMEN.finsternis[f] + (i === 2 ? ' (dritter)</i>' : ''); }).join(', ') + '</div>';
+    p.kaempfe.forEach(function (K) { h += '<div>Kampf ' + K.nr + ': ' + escH(K.k.a.name) + ' gegen ' + escH(K.k.b.name) + (K.sieger ? ' → <b>' + MF.SEITEN[K.sieger] + '</b>' : ' läuft') + '</div>'; });
+  } else h = '<span class="lbl">Noch nicht ausgelost. Erst beide Seiten aufstellen, dann „Offiziere auslosen“.</span>';
+  $('losliste').innerHTML = h;
+}
+function alles() {
+  $('losTitel').textContent = S.modus === 'ganz' ? 'Stand der Partie' : 'Auslosung und Kämpfe';
+  $('ver').textContent = MS_VERSION;
+  $('wunden').checked = S.wunden !== false;
+  $('rosterStand').textContent = S.roster ? ('Roster: ' + S.roster.quelle + (S.roster.stand ? ', Export ' + zeitLokal(S.roster.stand) : '') + ', ' + S.roster.chars.length + ' Figuren. Wird nur gelesen.') : 'Kein Roster geladen. Ohne Roster nur NSC-Werte.';
+  SEITEN.forEach(seiteZeigen);
+  if (S.modus === 'ganz') { ganzAblauf(); ganzKnoepfe(); } else { ablaufZeigen(); knoepfe(); }
+  $('modusDemo').classList.toggle('an', S.modus !== 'ganz'); $('modusGanz').classList.toggle('an', S.modus === 'ganz');
+  if (S.modus === 'ganz') { if (!SPIEL.laeuft) MS_ARENA.brett(S.spiel, aktKampf(), ganzZiele()); }
+  else if (!SPIEL.laeuft) MS_ARENA.figuren(aktKampf());
+  if (!SPIEL.laeuft && (!aktKampf() || aktKampf().k.runde === 0)) { $('wuerfel-licht').innerHTML = ''; $('wuerfel-finsternis').innerHTML = ''; }
+  MS_ARENA.markieren(aktKampf()); ansichtZeigen();
+  $('protokoll').value = S.protokoll.join('\n'); $('protokoll').scrollTop = 1e9;
+  if (!SPIEL.laeuft) tickerZeigen();
+}
+function figTabelle() {
+  var h = '<tr><th style="text-align:left;padding:2px 6px">Figur</th><th>Art</th><th>LP</th><th>V</th><th>P</th><th>Schaden</th><th>Ini</th><th style="text-align:left;padding:2px 6px">Special</th></tr>';
+  Object.keys(FIG).forEach(function (k) { var f = FIG[k]; h += '<tr><td style="padding:2px 6px">' + MF.NAMEN.licht[k] + ' / ' + MF.NAMEN.finsternis[k] + '</td><td>' + f.art + '</td><td>' + f.lp + '</td><td>' + f.v + '</td><td>' + f.p + '</td><td>' + f.schaden + '</td><td>' + f.ini + '</td><td style="padding:2px 6px">' + f.special.name + ': ' + f.special.text + '</td></tr>'; });
+  $('figtabelle').innerHTML = h;
+}
+
+
+/* ---------- Ganze Partie (0.5.0, Duke Jera 2026-12-13) ----------
+   Brett-Phase: Seite am Zug tippt eine eigene Figur an, dann ein Zielfeld. Zieht sie auf ein gegnerisches Feld, läuft dort ein Kampf
+   wie in der Demo (gleiche Würfel, Specials, Edge, Manaschild). Danach geht das Ergebnis aufs Brett (MS_PARTIE.kampfErgebnis). */
+function brettPartie() { return { phase: 'brett', los: null, kaempfe: [], idx: -1, sieger: null, lauf: null }; }
+function brettWaehlbar() { return S.modus === 'ganz' && S.partie.phase === 'brett' && !SPIEL.laeuft; }
+function ganzZiele() { var sp = S.spiel; return sp && sp.auswahl && S.partie.phase === 'brett' ? MS_PARTIE.zielFelder(sp, sp.auswahl) : []; }
+function figName(f) { return MF.NAMEN[f.seite][f.fig]; }
+function tokVon(s) { var K = aktKampf(); return S.modus === 'ganz' && K && K.ids ? $('tok-' + K.ids[s]) : $('tok-' + s); }
+function brettKlick(r, c) { if (S.modus === 'ganz') ganzKlick(r, c); else feldSetzen(r, c); }
+function ganzKlick(r, c) {
+  if (!brettWaehlbar()) return;
+  var sp = S.spiel, da = MS_PARTIE.figurAn(sp, r, c);
+  if (sp.auswahl) {
+    var ziel = ganzZiele().filter(function (z) { return z.r === r && z.c === c; })[0];
+    if (ziel) { ganzZiehen(sp.auswahl, r, c); return; }
+  }
+  sp.auswahl = da && da.seite === sp.amZug ? (sp.auswahl === da.id ? null : da.id) : null;
+  speichern(); alles();
+}
+function ganzZiehen(id, r, c) {
+  var sp = S.spiel, f = MS_PARTIE.figur(sp, id);
+  merken();
+  var e = MS_PARTIE.ziehen(sp, id, r, c);
+  if (e.art === 'ungueltig') { UNDO.pop(); return; }
+  var ort = MF.GELAENDE[MS_PARTIE.typAn(r, c)].name;
+  if (e.art === 'zug') {
+    prot('Zug ' + (sp.amZug === 'licht' ? sp.zug - 1 : sp.zug) + ', ' + MF.SEITEN[f.seite] + ': ' + figName(f) + ' ' + feldText(e.von) + ' → ' + feldText({ r: r, c: c }) + ' (' + ort + ')' + (e.sprung ? ', Machtsprung' : ''));
+    var t = fuell(zieh(e.sprung ? TXT.sprung : TXT.zug), { a: figName(f) });
+    heilungMelden(e.geheilt);
+    tick(t + ' ' + fuell(zieh(TXT.amZug), { seite: MF.SEITEN[sp.amZug] }));
+    speichern(); alles(); return;
+  }
+  var v = MS_PARTIE.figur(sp, e.verteidiger);
+  prot('Zug ' + sp.zug + ', ' + MF.SEITEN[f.seite] + ': ' + figName(f) + ' ' + feldText(e.von) + ' greift ' + figName(v) + ' auf ' + feldText({ r: r, c: c }) + ' an (' + ort + ')');
+  ganzKampfAnlegen(f, v, r, c);
+  speichern(); alles();
+}
+function feldText(p) { return 'ABCDEFG'.charAt(p.c) + (p.r + 1); }
+function heilungMelden(geheilt) {
+  (geheilt || []).forEach(function (g) { var x = MS_PARTIE.figur(S.spiel, g.id); if (DREI) MS_ARENA3D.puls(x.r, x.c); prot('  ' + figName(x) + ' heilt auf dem Machtfeld ' + g.um + ' LP (jetzt ' + x.lp + '/' + x.lpMax + ')'); });
+}
+function ganzKampfAnlegen(angreifer, verteidiger, r, c) {
+  var fl = angreifer.seite === 'licht' ? angreifer : verteidiger, ff = fl === angreifer ? verteidiger : angreifer;
+  var a = spielerVon('licht'), b = spielerVon('finsternis');
+  var K = { nr: S.spiel.zug, ganz: true, ids: { a: fl.id, b: ff.id }, angreifer: angreifer.id,
+    k: R.neuerKampf(R.kaempfer('licht', fl.fig, a, fl.lp), R.kaempfer('finsternis', ff.fig, b, ff.lp), { r: r, c: c, typ: MS_PARTIE.typAn(r, c) }),
+    ans: { a: { special: false, edge: false }, b: { special: false, edge: false } }, sieger: null };
+  S.partie = { phase: 'kampf', los: null, kaempfe: [K], idx: 0, sieger: null, lauf: null };
+  var bt = []; ['a', 'b'].forEach(function (s) { var t = MF.bonusText(K.k.feld.typ, K.k[s].fig); if (t) bt.push(K.k[s].name + ' kriegt ' + t + '.'); });
+  if (bt.length) prot('  Geländebonus: ' + bt.join(' '));
+  prot('  LP vorher: ' + K.k.a.name + ' ' + K.k.a.lp + '/' + K.k.a.lpMax + ', ' + K.k.b.name + ' ' + K.k.b.lp + '/' + K.k.b.lpMax);
+  tick(fuell(zieh(TXT.angriff), { a: figName(angreifer), z: figName(verteidiger) }) + (bt.length ? ' ' + bt.join(' ') : ''));
+}
+function ganzKampfEnde(K, ev, sw, sv) {
+  var k = K.k, lp = {}; lp[K.ids.a] = k.a.lp; lp[K.ids.b] = k.b.lp;
+  ev.push({ art: 'aus', s: sw, z: sv, ende: k.ende, lp: { a: k.a.lp, b: k.b.lp } });
+  ev.push({ art: 'sieg', s: sw, lp: { a: k.a.lp, b: k.b.lp } });
+  var e = MS_PARTIE.kampfErgebnis(S.spiel, K.ids[sw], lp);
+  prot('  Sieger: ' + k[sw].name + ' (' + MF.SEITEN[KS[sw]] + ', LP ' + k[sw].lp + '/' + k[sw].lpMax + ')' + (k.ende === 'prozent' ? ' nach Prozent der LP' : ' durch K.o.') + ', ' + k[sv].name + ' verlässt das Brett.');
+  if (e.ende) { S.partie.phase = 'ende'; S.partie.sieger = e.sieger; prot('PARTIE: ' + MF.SEITEN[e.sieger] + ' besiegt den gegnerischen Zauberer und gewinnt.'); ev.push({ art: 'partie', sieger: e.sieger }); return; }
+  if (e.befoerdert) {
+    var hf = MS_PARTIE.figur(S.spiel, e.sieger);
+    prot('  Beförderung: ' + k[sw].name + ' besiegt einen Offizier und wird zum ' + figName(hf) + ' (LP ' + hf.lp + '/' + hf.lpMax + ', V ' + FIG.held.v + ', P ' + FIG.held.p + ', Schaden ' + FIG.held.schaden + ', Ini ' + FIG.held.ini + ', Zug ' + MF.ZUG.held.text + ').');
+    ev.push({ art: 'befoerderung', s: sw, z: sv, held: figName(hf), lp: { a: k.a.lp, b: k.b.lp } });
+  }
+  heilungMelden(e.geheilt);
+  S.partie.phase = 'zwischen';
+}
+function zurueckZumBrett() {
+  merken();
+  S.partie = brettPartie();
+  tick(fuell(zieh(TXT.amZug), { seite: MF.SEITEN[S.spiel.amZug] }));
+  if (DREI) MS_ARENA3D.uebersicht();
+  speichern(); alles();
+}
+function ganzKnoepfe() {
+  var p = S.partie, sp = S.spiel, K = aktKampf(), h = '';
+  if (p.phase === 'brett') {
+    var f = sp.auswahl && MS_PARTIE.figur(sp, sp.auswahl);
+    h = '<span style="font-size:14px">' + MF.SEITEN[sp.amZug] + ' am Zug: ' + (f ? escH(figName(f)) + ' gewählt, Zielfeld antippen' : 'eigene Figur antippen') + '</span>';
+    if (f) h += ' <button class="mini-btn" id="kAbwahl">Abwählen</button>';
+    if (!MS_PARTIE.kannZiehen(sp)) h = '<span style="font-size:14px">' + MF.SEITEN[sp.amZug] + ' kann nicht ziehen.</span> <button class="wurf-btn" id="kPassen">Passen</button>';
+  } else if (p.phase === 'kampf' && K) h = '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
+  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
+  else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">Zurück zum Brett</button>';
+  else if (p.phase === 'ende') h = '<span style="font-size:15px">🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie</span>';
+  h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
+  $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
+  var L = p.lauf;
+  if (L && L.offen && L.offen.manaschildMoeglich && L.offen.schild == null && K) {
+    var zi = K.k[L.offen.ziel];
+    $('entscheid').innerHTML = '<div class="entscheid">' + escH(K.k[L.offen.von].name) + ' trifft ' + escH(zi.name) + ' für ' + L.offen.schaden + ' Schaden. ' + escH(zi.spieler.name) + ': Manaschild auslösen?'
+      + '<div class="bar"><button class="wurf-btn" id="schildJa"' + (SPIEL.laeuft ? ' disabled' : '') + '>Manaschild auslösen</button><button class="mini-btn" id="schildNein"' + (SPIEL.laeuft ? ' disabled' : '') + '>Nicht auslösen</button></div></div>';
+  } else $('entscheid').innerHTML = '';
+}
+function ganzAblauf() {
+  var sp = S.spiel, K = aktKampf(), p = S.partie;
+  $('ablauf').innerHTML = '<span class="jetzt">Ganze Partie</span><span>Zug ' + sp.zug + '</span><span class="' + (p.phase === 'ende' ? 'fertig' : '') + '">' + (p.phase === 'ende' ? MF.SEITEN[p.sieger] + ' gewinnt' : MF.SEITEN[sp.amZug] + ' am Zug') + '</span>'
+    + '<span>Licht ' + MS_PARTIE.zahl(sp, 'licht') + ' Figuren</span><span>Finsternis ' + MS_PARTIE.zahl(sp, 'finsternis') + ' Figuren</span>';
+  $('kampfTitel').textContent = K ? ('Kampf in Zug ' + K.nr + ': ' + K.k.a.name + ' gegen ' + K.k.b.name) : 'Brett';
+  $('rundeTitel').textContent = K ? (MF.GELAENDE[K.k.feld.typ].name + ' · ' + (K.k.sieger ? 'entschieden' : K.k.stech ? 'Stechrunde' : 'Runde ' + Math.min(K.k.runde + 1, 3) + ' von 3')) : '';
+  var h = '';
+  ['licht', 'finsternis'].forEach(function (seite) {
+    var z = sp.figuren.filter(function (f) { return f.seite === seite && f.fig === 'zauberer'; })[0];
+    var weg = sp.figuren.filter(function (f) { return f.seite === seite && f.aus; }).map(figName);
+    var wund = sp.figuren.filter(function (f) { return f.seite === seite && !f.aus && f.lp < f.lpMax; }).map(function (f) { return figName(f) + ' ' + f.lp + '/' + f.lpMax; });
+    h += '<div><b>' + MF.SEITEN[seite] + '</b>: Zauberer LP ' + z.lp + '/' + z.lpMax + (wund.length ? ' · verletzt: ' + escH(wund.join(', ')) : '') + (weg.length ? ' · geschlagen: ' + escH(weg.join(', ')) : '') + '</div>';
+  });
+  var f = sp.auswahl && MS_PARTIE.figur(sp, sp.auswahl);
+  if (f) h += '<div style="margin-top:4px">Gewählt: <b>' + escH(figName(f)) + '</b> auf ' + feldText(f) + ', LP ' + f.lp + '/' + f.lpMax + ', Zug: ' + escH(MF.ZUG[f.fig].text) + '</div>';
+  $('losliste').innerHTML = h;
+}
+
+/* ---------- Ereignisse der Bedienung ---------- */
+document.addEventListener('change', function (ev) {
+  var t = ev.target, seite = t.getAttribute('data-seite');
+  if (t.classList.contains('wahlQuelle')) { S.wahl[seite].quelle = t.value; S.wahl[seite].spez = null; S.wahl[seite].fert = ''; }
+  else if (t.classList.contains('wahlFert')) S.wahl[seite].fert = t.value;
+  else if (t.classList.contains('wahlSpez')) S.wahl[seite].spez = t.checked;
+  else if (t.hasAttribute('data-nsc')) { var f = t.getAttribute('data-nsc'); S.wahl[seite].nsc[f] = f === 'name' ? t.value : (+t.value || 0); }
+  else if (t.id === 'wunden') S.wunden = t.checked;
+  else return;
+  spielerNeuInKampf(); speichern(); alles();
+});
+document.addEventListener('click', function (ev) {
+  var fe = ev.target.closest('#brett .feld'); if (fe && fe.classList.contains('waehlbar')) { brettKlick(+fe.dataset.r, +fe.dataset.c); return; }
+  var t = ev.target.closest('button'); if (!t) return;
+  var K = aktKampf();
+  if (t.id === 'kLos') auslosen();
+  else if (t.id === 'kFeld') feldAuslosen();
+  else if (t.id === 'vollbild') vollbildUmschalten();
+  else if (t.hasAttribute('data-ansicht')) { S.ansicht = t.getAttribute('data-ansicht'); speichern(); alles(); }
+  else if (t.getAttribute('data-kamera') === 'weit') MS_ARENA3D.uebersicht();
+  else if (t.getAttribute('data-kamera') === 'feld') MS_ARENA3D.zoomFeld(aktKampf());
+  else if (t.id === 'kRunde') rundeStarten();
+  else if (t.id === 'kPassen') { merken(); var gp = MS_PARTIE.passen(S.spiel); prot('Zug: ' + MF.SEITEN[MS_PARTIE.anderer(S.spiel.amZug)] + ' kann nicht ziehen und passt.'); heilungMelden(gp); tick(fuell(zieh(TXT.amZug), { seite: MF.SEITEN[S.spiel.amZug] })); speichern(); alles(); }
+  else if (t.id === 'kAbwahl') { if (S.spiel) { S.spiel.auswahl = null; speichern(); alles(); } }
+  else if (t.id === 'kWeiter') naechsterKampf();
+  else if (t.id === 'kZurueck') zurueck();
+  else if (t.id === 'schildJa') schildEntscheid(true);
+  else if (t.id === 'schildNein') schildEntscheid(false);
+  else if (t.hasAttribute('data-special') && K) { var s = t.getAttribute('data-special'); K.ans[s].special = !K.ans[s].special; speichern(); alles(); }
+  else if (t.hasAttribute('data-edge') && K) { var s2 = t.getAttribute('data-edge'); K.ans[s2].edge = !K.ans[s2].edge; speichern(); alles(); }
+});
+$('rosterKnopf').onclick = function () { $('rosterDatei').click(); };
+function dateiLesen(d) { var r = new FileReader(); r.onload = function () { var o = null; try { o = JSON.parse(r.result); } catch (e) {} if (!o) { $('rosterStand').textContent = 'Keine gültige JSON-Datei.'; return; } rosterSetzen(o, d.name); }; r.readAsText(d); }
+$('rosterDatei').onchange = function () { if (this.files && this.files[0]) dateiLesen(this.files[0]); this.value = ''; };
+var drop = $('drop');
+['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('ueber'); }); });
+['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('ueber'); }); });
+drop.addEventListener('drop', function (e) { var d = e.dataTransfer.files && e.dataTransfer.files[0]; if (d) dateiLesen(d); });
+$('edgeReset').onclick = function () { if (confirm('Fortuna-Verbrauch aller Spieler auf 0 setzen?')) { S.edgeVerbraucht = {}; speichern(); alles(); } };
+$('neuePartie').onclick = function () { if (confirm('Neue Partie? Die laufende wird verworfen (Aufstellung bleibt).')) { neuStart(S.modus); } };
+function neuStart(modus) {
+  S.modus = modus; S.protokoll = []; S.ticker = ''; UNDO = [];
+  S.edgeVerbraucht = {};   /* Edge zählt pro Partie (Duke Jera 13.12.): jede neue Partie mit vollen Punkten */
+  if (modus === 'ganz') { S.spiel = MS_PARTIE.neuesSpiel(); S.partie = brettPartie(); prot('Ganze Partie: je Seite 7 Soldaten, 6 Offiziere, 1 Zauberer. Licht beginnt.'); tick(fuell(zieh(TXT.amZug), { seite: 'Licht' })); }
+  else { S.spiel = null; S.partie = neuePartie(); }
+  speichern(); alles();
+}
+$('modusDemo').onclick = function () { if (S.modus !== 'ganz' || confirm('Zur Demo wechseln? Die ganze Partie wird verworfen.')) neuStart('demo'); };
+$('modusGanz').onclick = function () { if (S.modus === 'ganz') return; if (!spielerVon('licht') || !spielerVon('finsternis')) { alert('Erst beide Seiten aufstellen.'); return; } if (S.partie.phase === 'aufstellung' || confirm('Zur ganzen Partie wechseln? Die Demo-Partie wird verworfen.')) neuStart('ganz'); };
+/* Vollbild der Arena (Duke Jera 13.12.): echtes Vollbild, wo der Browser es kann, sonst füllt die Arena das Fenster */
+/* Im Vollbild fehlen die Seitenspalten: kompakte Leiste je Seite mit LP, Special und Edge */
+function vollKampfLeiste(K, mitte) {
+  if (!istVollbild() || !K || S.partie.phase !== 'kampf') return mitte;
+  var sper = SPIEL.laeuft || !!S.partie.lauf || !!K.k.sieger;
+  var seiten = ['a', 'b'].map(function (s) {
+    var x = K.k[s], f = FIG[x.fig], h = '<span class="vl-name ' + x.seite + '">' + escH(x.name) + ' ' + x.lp + '/' + x.lpMax + '</span>';
+    if (f.special.wann === 'vorher') h += '<button class="mini-btn' + (K.ans[s].special ? ' an' : '') + '" data-special="' + s + '"' + (x.specialGenutzt || sper ? ' disabled' : '') + '>' + escH(f.special.name) + '</button>';
+    h += '<button class="mini-btn' + (K.ans[s].edge ? ' an' : '') + '" data-edge="' + s + '"' + (edgeRest(x.spieler) <= 0 || sper ? ' disabled' : '') + '>Fortuna ' + edgeRest(x.spieler) + '</button>';
+    return '<span class="vl-seite vl-' + s + '">' + h + '</span>';
+  });
+  /* eine Zeile (Duke Jera 13.12.): links Licht, Mitte Würfeln und Zurück, rechts Finsternis */
+  return '<div class="vollzeile">' + seiten[0] + '<span class="vl-mitte">' + mitte + '</span>' + seiten[1] + '</div>';
+}
+function istVollbild() { var a = document.querySelector('.arena'), v = !!(document.fullscreenElement === a || document.webkitFullscreenElement === a || (a && a.classList.contains('fenstervoll'))); if (a) a.classList.toggle('vollbild', v); return v; }
+function vollbildUmschalten() {
+  var a = document.querySelector('.arena');
+  if (istVollbild()) {
+    if (a.classList.contains('fenstervoll')) a.classList.remove('fenstervoll');
+    else if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } else if (a.requestFullscreen) a.requestFullscreen().catch(function () { a.classList.add('fenstervoll'); alles(); });
+  else if (a.webkitRequestFullscreen) a.webkitRequestFullscreen();
+  else a.classList.add('fenstervoll');
+  setTimeout(alles, 300);
+}
+document.addEventListener('fullscreenchange', function () { alles(); });
+document.addEventListener('webkitfullscreenchange', function () { alles(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var a = document.querySelector('.arena'); if (a.classList.contains('fenstervoll')) { a.classList.remove('fenstervoll'); alles(); } } });
+/* Fenster oben: Regeln, Figuren, Protokoll, Credits (Duke Jera 13.12.) */
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-fenster],[data-zu]'); if (!b) return;
+  var name = b.getAttribute('data-fenster') || b.getAttribute('data-zu'), f = $('fenster-' + name);
+  f.hidden = b.hasAttribute('data-zu') ? true : !f.hidden;
+  document.querySelectorAll('[data-fenster]').forEach(function (k) { k.classList.toggle('an', !$('fenster-' + k.getAttribute('data-fenster')).hidden); });
+  if (!f.hidden) { f.scrollIntoView({ block: 'nearest' }); if (name === 'protokoll') { $('protokoll').scrollTop = 1e9; } }
+});
+$('kopieren').onclick = function () { var t = $('protokoll'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); } };
+window.addEventListener('storage', function (e) { if (e.key === MAIN_KEY && S.roster && S.roster.quelle === 'Hauptbogen im Browser') { S.roster = null; hauptbogenVersuchen(); } });
+
+S = laden();
+if (S.ver !== MS_VERSION) {   /* Partie aus einer älteren Version passt nicht mehr (z. B. 0.1 ohne Kampffeld): neu beginnen, Roster und Aufstellung bleiben */
+  if ((!S.ver || /^0\.1\./.test(S.ver)) && S.partie && S.partie.phase !== 'aufstellung') {   /* nur Stände aus 0.1 passen nicht */ S.partie = neuePartie(); S.protokoll = ['Partie aus Version ' + (S.ver || '0.1') + ' verworfen, bitte neu auslosen.']; S.ticker = ''; }
+  S.ver = MS_VERSION; speichern();
+}
+if (S.modus === 'ganz' && !S.spiel) { S.modus = 'demo'; S.partie = neuePartie(); }
+if (S.partie.lauf && !(S.partie.lauf.offen && S.partie.lauf.offen.schild == null)) S.partie.lauf = null;
+MS_ARENA.aufbauen(); figTabelle(); hauptbogenVersuchen(); alles();
+
+/* 0.11.0: Hamburger-Menü. Auf schmalen Bildschirmen liegt der Block mit Roster, Wunden und Modus im Menü, auf großen an seinem alten Platz. */
+(function () {
+  var kopf = document.querySelector('.kopf'), knopf = $('menueKnopf'), schmal = window.matchMedia('(max-width: 760px)');
+  function zu() { kopf.classList.remove('offen'); knopf.setAttribute('aria-expanded', 'false'); }
+  function setupLegen() {
+    if (schmal.matches) { $('menueModus').appendChild($('modusZeile')); $('menueSetup').appendChild($('setup')); }
+    else { $('setupPlatz').after($('setup')); $('modusPlatz').after($('modusZeile')); zu(); }
+  }
+  knopf.addEventListener('click', function (e) { e.stopPropagation(); var auf = kopf.classList.toggle('offen'); knopf.setAttribute('aria-expanded', auf ? 'true' : 'false'); });
+  /* Nach einer Wahl im Menü zuklappen, nicht beim Roster wählen (Dateiauswahl) und nicht beim Wunden-Häkchen */
+  $('menue').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && b.id !== 'rosterKnopf') setTimeout(zu, 0); });
+  document.addEventListener('click', function (e) { if (kopf.classList.contains('offen') && !kopf.contains(e.target)) zu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') zu(); });
+  (schmal.addEventListener ? schmal.addEventListener('change', setupLegen) : schmal.addListener(setupLegen));
+  setupLegen();
+})();
+
+/* 0.10.0: Offline-Speicher der Web-App. Geht nur über https oder localhost, sonst still weglassen. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+  navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('Offline-Speicher nicht aktiv:', e); });
+}
+</script>
+</body>
+</html>

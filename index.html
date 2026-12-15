@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerds Minigames</title>
+<meta name="theme-color" content="#0a0d12">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a0d12; color: #e3e6ea; font-family: system-ui, sans-serif; max-width: 860px; margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 48px max(18px, env(safe-area-inset-left)); }
+  h1 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+  .unter { color: #9aa4b2; font-size: 14px; margin-bottom: 24px; }
+  .spiele { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .spiel { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1px solid #262c36; border-radius: 14px; background: #11151c; color: inherit; text-decoration: none; }
+  a.spiel:hover { border-color: #4a5468; background: #151a23; }
+  .spiel img, .spiel .platz { width: 64px; height: 64px; border-radius: 14px; flex: none; }
+  .spiel .platz { background: #1a1f28; display: flex; align-items: center; justify-content: center; color: #4a5468; font-size: 26px; }
+  .spiel b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .spiel span { font-size: 13px; color: #9aa4b2; }
+  .spiel.bald { opacity: .55; }
+  footer { margin-top: 32px; font-size: 12px; color: #6b7482; }
+  footer a { color: #9aa4b2; }
+</style>
+</head>
+<body>
+<h1>Gerds Minigames</h1>
+<p class="unter">Kleine Spiele aus der Welt von Blackrock 2036. Läuft im Browser, auf dem iPhone über „Teilen“ > „Zum Home-Bildschirm“ als App.</p>
+<div class="spiele">
+  <a class="spiel" href="magierschach/Magierschach.html"><img src="magierschach/icons/icon-180.png" alt=""><div><b>Magierschach</b><span>Licht gegen Finsternis auf dem 7×7-Brett, kommentiert von Kalle Hauer (Kettwig.TV).</span></div></a>
+  <div class="spiel bald"><div class="platz">?</div><div><b>Jetball</b><span>kommt bald</span></div></div>
+  <div class="spiel bald"><div class="platz">?</div><div><b>Matrix-Biker</b><span>kommt bald</span></div></div>
+</div>
+<footer>Fan-Projekt von Gerhard Schröder. Code unter MIT-Lizenz, 3D-Figuren unter CC BY 4.0 (siehe <a href="magierschach/CREDITS.md">Credits</a>). <a href="https://github.com/KopfKinoK3/gerds-minigames">Quelltext auf GitHub</a></footer>
+</body>
+</html>
