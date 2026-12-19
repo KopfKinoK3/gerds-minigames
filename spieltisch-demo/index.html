@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Spieltisch-Demo (Ini würfeln)</title>
+<!-- Einzige Bibliothek: PeerJS (Vermittlung über den öffentlichen PeerJS-Dienst, Daten direkt per WebRTC) -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root { --bg:#14161b; --karte:#1e2128; --rand:#2e333d; --text:#e6e8ec; --leise:#9aa1ad;
+          --gut:#3fb27f; --warn:#e0a23a; --schlecht:#e05a4f; --akzent:#5aa9e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:720px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:0 0 10px; }
+  .unter { color:var(--leise); margin:0 0 18px; font-size:.92rem; }
+  .karte { background:var(--karte); border:1px solid var(--rand); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .status { display:flex; align-items:center; gap:10px; font-weight:600; }
+  .punkt { width:12px; height:12px; border-radius:50%; background:var(--leise); flex:none; }
+  .status[data-s="ok"] .punkt { background:var(--gut); }
+  .status[data-s="warte"] .punkt { background:var(--warn); }
+  .status[data-s="fehler"] .punkt { background:var(--schlecht); }
+  .hinweis { color:var(--leise); font-size:.88rem; margin-top:6px; }
+  .hinweis.fehler { color:#f2b3ad; }
+  .link { display:flex; gap:8px; margin-top:8px; }
+  .link input { flex:1; min-width:0; background:#0f1115; color:var(--text); border:1px solid var(--rand); border-radius:6px; padding:8px; font:inherit; font-size:.9rem; }
+  button { font:inherit; border:0; border-radius:8px; padding:9px 14px; background:var(--akzent); color:#08121c; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  button.gross { font-size:1.2rem; padding:14px 22px; width:100%; }
+  button.zweit { background:#39404c; color:var(--text); }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--rand); }
+  th { color:var(--leise); font-weight:500; font-size:.85rem; }
+  td.zahl, th.zahl { text-align:right; font-variant-numeric:tabular-nums; }
+  .ini { font-size:1.15rem; font-weight:700; }
+  .wahl { display:grid; gap:8px; }
+  .wahl button { text-align:left; }
+  .wuerfel { font-variant-numeric:tabular-nums; letter-spacing:.05em; }
+  .ergebnis { font-size:2.4rem; font-weight:800; text-align:center; margin:12px 0 2px; }
+  .klein { font-size:.82rem; color:var(--leise); }
+  .versteckt { display:none !important; }
+  .on { color:var(--gut); } .off { color:var(--schlecht); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spieltisch-Demo</h1>
+  <p class="unter" id="rolle">Lädt …</p>
+
+  <div class="karte">
+    <div class="status" id="status" data-s="warte"><span class="punkt"></span><span id="statusText">Starte …</span></div>
+    <div class="hinweis" id="statusHinweis"></div>
+    <div class="klein" id="weg"></div>
+  </div>
+
+  <!-- ===== Spielleiter ===== -->
+  <section id="sl" class="versteckt">
+    <div class="karte">
+      <h2>Link für die Spieler</h2>
+      <div class="link"><input id="raumLink" readonly><button id="kopieren">Kopieren</button></div>
+      <div class="hinweis">Diesen Tab offen lassen. Lädst du ihn neu, ist der Raum weg und alle müssen den neuen Link bekommen.</div>
+    </div>
+    <div class="karte">
+      <h2>Ini-Reihenfolge</h2>
+      <table>
+        <thead><tr><th>Figur</th><th>Verbindung</th><th>Würfel</th><th class="zahl">Ini</th></tr></thead>
+        <tbody id="iniTabelle"></tbody>
+      </table>
+      <div style="margin-top:10px"><button class="zweit" id="neueRunde">Neue Runde (Würfe leeren)</button></div>
+    </div>
+  </section>
+
+  <!-- ===== Spieler ===== -->
+  <section id="sp" class="versteckt">
+    <div class="karte" id="wahlKarte">
+      <h2>Wer bist du?</h2>
+      <div class="wahl" id="wahl"><span class="klein">Warte auf den Spielleiter …</span></div>
+    </div>
+    <div class="karte versteckt" id="figurKarte">
+      <h2 id="figName"></h2>
+      <div id="figWerte" class="klein"></div>
+      <div class="ergebnis" id="meinIni">–</div>
+      <div class="klein" style="text-align:center" id="meinWurf">&nbsp;</div>
+      <div style="margin-top:12px"><button class="gross" id="wuerfeln" disabled>Ini würfeln</button></div>
+    </div>
+    <div class="karte versteckt" id="neuKarte">
+      <button class="zweit" id="neuVerbinden">Neu verbinden</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* Platzhalterfiguren, keine echten Spielerdaten. Ini = REA + INT + Ini-Würfel × W6 */
+const ROSTER = [
+  { id:"f1", name:"Kobra",   rea:5, int:4, iw:1 },
+  { id:"f2", name:"Funke",   rea:4, int:5, iw:1 },
+  { id:"f3", name:"Nebel",   rea:6, int:3, iw:2 },
+  { id:"f4", name:"Rost",    rea:3, int:3, iw:1 },
+  { id:"f5", name:"Schatten",rea:5, int:5, iw:3 },
+];
+const PREFIX = "sr-spieltisch-";
+const $ = (id) => document.getElementById(id);
+
+function setStatus(art, text, hinweis, istFehler) {
+  $("status").dataset.s = art;
+  $("statusText").textContent = text;
+  $("statusHinweis").textContent = hinweis || "";
+  $("statusHinweis").classList.toggle("fehler", !!istFehler);
+}
+
+const TURN_HINWEIS = "Klappt es nur in manchen Netzen nicht (Mobilfunk, Firmen- oder Hotel-WLAN, strenger Router), "
+  + "fehlt meist ein TURN-Relais. Probier ein anderes Netz (z. B. Handy-Hotspot) und sag dem Spielleiter Bescheid.";
+
+/* Zeigt, ob die Verbindung direkt oder über ein TURN-Relais läuft */
+async function wegAnzeigen(conn, ziel) {
+  try {
+    const pc = conn.peerConnection; if (!pc) return;
+    const stats = await pc.getStats();
+    let paar = null;
+    stats.forEach(s => { if (s.type === "candidate-pair" && s.state === "succeeded" && (s.nominated || s.selected)) paar = s; });
+    if (!paar) stats.forEach(s => { if (s.type === "transport" && s.selectedCandidatePairId) paar = stats.get(s.selectedCandidatePairId); });
+    if (!paar) return;
+    const lokal = stats.get(paar.localCandidateId), fern = stats.get(paar.remoteCandidateId);
+    const typ = (lokal && lokal.candidateType === "relay") || (fern && fern.candidateType === "relay") ? "über TURN-Relais"
+              : (lokal && lokal.candidateType === "host" && fern && fern.candidateType === "host") ? "direkt im selben Netz"
+              : "direkt von Gerät zu Gerät";
+    const rtt = paar.currentRoundTripTime != null ? ", Laufzeit " + Math.round(paar.currentRoundTripTime * 1000) + " ms" : "";
+    ziel(typ + rtt);
+  } catch (e) { /* nur Anzeige */ }
+}
+
+function w6(n) { const a = []; const r = new Uint32Array(n); crypto.getRandomValues(r); for (const x of r) a.push(1 + (x % 6)); return a; }
+
+/* ================= SPIELLEITER ================= */
+function spielleiter() {
+  $("rolle").textContent = "Du bist Spielleiter. Schick den Link an deine Spieler.";
+  $("sl").classList.remove("versteckt");
+  const raum = PREFIX + Math.random().toString(36).slice(2, 8);
+  const tisch = {}; // figurId -> { conn, wurf:{w:[..], ini}, online }
+  const verbindungen = new Set();
+  let wegText = {};
+
+  const peer = new Peer(raum, { debug: 1 });
+  setStatus("warte", "Raum wird geöffnet …", "Verbindung zum Vermittlungsdienst.");
+
+  peer.on("open", (id) => {
+    const link = location.href.split("#")[0] + "#" + id;
+    $("raumLink").value = link;
+    setStatus("ok", "Raum offen: " + id, "Wartet auf Spieler.");
+    zeichne();
+  });
+  peer.on("disconnected", () => {
+    setStatus("warte", "Vermittlungsdienst getrennt, verbinde neu …", "Bestehende Spieler bleiben verbunden, neue können gerade nicht beitreten.");
+    setTimeout(() => { if (!peer.destroyed) peer.reconnect(); }, 1500);
+  });
+  peer.on("error", (e) => {
+    if (e.type === "unavailable-id") setStatus("fehler", "Raum-ID schon vergeben", "Seite neu laden, dann gibt es eine neue ID.", true);
+    else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error" || e.type === "socket-closed")
+      setStatus("fehler", "Vermittlungsdienst nicht erreichbar", "Internet prüfen. Der öffentliche PeerJS-Dienst ist evtl. gerade gestört (" + e.type + ").", true);
+    else if (e.type === "browser-incompatible") setStatus("fehler", "Browser kann kein WebRTC", "Aktuellen Safari, Chrome oder Firefox nehmen.", true);
+    else console.warn("Peer-Fehler", e.type, e);
+  });
+
+  peer.on("connection", (conn) => {
+    verbindungen.add(conn);
+    conn.on("open", () => {
+      sende(conn, { typ: "roster", figuren: ROSTER.map(f => ({ id: f.id, name: f.name, belegt: !!(tisch[f.id] && tisch[f.id].online) })) });
+      conn.peerConnection && conn.peerConnection.addEventListener("iceconnectionstatechange", () => {
+        if (conn.peerConnection.iceConnectionState === "failed") { meldeAus(conn); }
+      });
+    });
+    conn.on("data", (d) => nachricht(conn, d));
+    conn.on("close", () => meldeAus(conn));
+    conn.on("error", () => meldeAus(conn));
+  });
+
+  function sende(conn, d) { try { if (conn.open) conn.send(d); } catch (e) {} }
+  const zuletzt = new Map(); // conn -> Zeit der letzten Nachricht
+  setInterval(() => { // Herzschlag: 6 s nichts gehört = getrennt
+    const jetzt = Date.now(); let geaendert = false;
+    for (const id in tisch) {
+      const e = tisch[id]; const t = zuletzt.get(e.conn) || 0;
+      const lebt = e.conn.open && jetzt - t < 6000;
+      if (e.online !== lebt) { e.online = lebt; geaendert = true; }
+    }
+    if (geaendert) { rosterAnAlle(); zeichne(); }
+  }, 1000);
+
+  function meldeAus(conn) {
+    verbindungen.delete(conn);
+    for (const id in tisch) if (tisch[id].conn === conn) { tisch[id].online = false; }
+    rosterAnAlle(); zeichne();
+  }
+
+  function rosterAnAlle() {
+    const liste = ROSTER.map(f => ({ id: f.id, name: f.name, belegt: !!(tisch[f.id] && tisch[f.id].online) }));
+    verbindungen.forEach(c => { if (!figurVon(c)) sende(c, { typ: "roster", figuren: liste }); });
+  }
+  function figurVon(conn) { for (const id in tisch) if (tisch[id].conn === conn && tisch[id].online) return id; return null; }
+
+  function nachricht(conn, d) {
+    if (!d || typeof d !== "object") return;
+    zuletzt.set(conn, Date.now());
+    if (d.typ === "waehle") {
+      const f = ROSTER.find(x => x.id === d.id);
+      if (!f) return;
+      if (tisch[f.id] && tisch[f.id].online && tisch[f.id].conn !== conn) { sende(conn, { typ: "abgelehnt", grund: f.name + " ist schon vergeben." }); return; }
+      const alt = tisch[f.id];
+      tisch[f.id] = { conn, online: true, wurf: alt ? alt.wurf : null };
+      // Nur die eigene Figur geht an diesen Spieler
+      sende(conn, { typ: "figur", figur: f, wurf: tisch[f.id].wurf });
+      setTimeout(() => wegAnzeigen(conn, t => { wegText[f.id] = t; zeichne(); }), 1500);
+      rosterAnAlle(); zeichne();
+    } else if (d.typ === "wurf") {
+      const id = figurVon(conn); if (!id) return;
+      const f = ROSTER.find(x => x.id === id);
+      const w = w6(f.iw);
+      const ini = f.rea + f.int + w.reduce((a, b) => a + b, 0);
+      tisch[id].wurf = { w, ini, zeit: Date.now() };
+      sende(conn, { typ: "ergebnis", wurf: tisch[id].wurf, t: d.t });
+      zeichne();
+    } else if (d.typ === "ping") {
+      sende(conn, { typ: "pong", t: d.t });
+    }
+  }
+
+  function zeichne() {
+    const zeilen = ROSTER.filter(f => tisch[f.id]).map(f => ({ f, e: tisch[f.id] }));
+    zeilen.sort((a, b) => (b.e.wurf ? b.e.wurf.ini : -1) - (a.e.wurf ? a.e.wurf.ini : -1) || (b.f.rea - a.f.rea));
+    const tb = $("iniTabelle"); tb.textContent = "";
+    if (!zeilen.length) {
+      const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = "klein"; td.textContent = "Noch niemand am Tisch.";
+    }
+    for (const { f, e } of zeilen) {
+      const tr = tb.insertRow();
+      const c1 = tr.insertCell(); c1.textContent = f.name;
+      const c2 = tr.insertCell();
+      c2.innerHTML = e.online ? '<span class="on">verbunden</span>' : '<span class="off">getrennt</span>';
+      if (wegText[f.id]) { const s = document.createElement("div"); s.className = "klein"; s.textContent = wegText[f.id]; c2.appendChild(s); }
+      const c3 = tr.insertCell(); c3.className = "wuerfel";
+      c3.textContent = e.wurf ? (f.rea + f.int) + " + " + e.wurf.w.join(" ") : "noch nicht";
+      const c4 = tr.insertCell(); c4.className = "zahl ini"; c4.textContent = e.wurf ? e.wurf.ini : "–";
+    }
+    const n = Object.values(tisch).filter(e => e.online).length;
+    $("weg").textContent = n ? n + " Spieler verbunden" : "";
+  }
+
+  $("kopieren").onclick = async () => {
+    try { await navigator.clipboard.writeText($("raumLink").value); $("kopieren").textContent = "Kopiert"; }
+    catch (e) { $("raumLink").select(); document.execCommand("copy"); $("kopieren").textContent = "Kopiert"; }
+    setTimeout(() => $("kopieren").textContent = "Kopieren", 1500);
+  };
+  $("neueRunde").onclick = () => {
+    for (const id in tisch) { tisch[id].wurf = null; if (tisch[id].online) sende(tisch[id].conn, { typ: "ergebnis", wurf: null }); }
+    zeichne();
+  };
+  window.addEventListener("beforeunload", (e) => { if (verbindungen.size) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("pagehide", () => { verbindungen.forEach(c => sende(c, { typ: "tschuess" })); peer.destroy(); });
+}
+
+/* ================= SPIELER ================= */
+function spieler(raum) {
+  $("rolle").textContent = "Du bist Spieler am Tisch " + raum.replace(PREFIX, "") + ".";
+  $("sp").classList.remove("versteckt");
+  let peer = null, conn = null, meineFigur = null, offenTimer = null, zuletzt = 0, wackelt = false;
+  setInterval(() => {
+    if (!conn || !conn.open) return;
+    try { conn.send({ typ: "ping", t: performance.now() }); } catch (e) {}
+    const still = Date.now() - zuletzt;
+    if (still > 6000 && !wackelt) { wackelt = true; setStatus("fehler", "Getrennt", "Seit " + Math.round(still / 1000) + " s keine Antwort vom Spielleiter. Ist sein Tab noch offen?", true); $("wuerfeln").disabled = true; $("neuKarte").classList.remove("versteckt"); }
+  }, 2000);
+  window.addEventListener("pagehide", () => { if (peer) peer.destroy(); });
+
+  function verbinden() {
+    $("neuKarte").classList.add("versteckt");
+    $("wuerfeln").disabled = true;
+    conn = null;
+    if (peer && !peer.destroyed) peer.destroy();
+    setStatus("warte", "Verbinde …", "Suche den Tisch des Spielleiters.");
+    peer = new Peer({ debug: 1 });
+
+    peer.on("open", () => {
+      setStatus("warte", "Verbinde mit dem Spielleiter …", "Vermittlung steht, baue direkte Verbindung auf.");
+      const c = peer.connect(raum, { reliable: true });
+      conn = c;
+      const aktuell = () => c === conn; // Ereignisse alter Verbindungen ignorieren
+      clearTimeout(offenTimer);
+      offenTimer = setTimeout(() => {
+        if (!conn || !conn.open) scheitern("Verbindung gescheitert", "Kein Durchkommen nach 20 Sekunden. " + TURN_HINWEIS);
+      }, 20000);
+      c.on("open", () => {
+        if (!aktuell()) return;
+        zuletzt = Date.now(); wackelt = false;
+        clearTimeout(offenTimer);
+        setStatus("ok", "Verbunden", "");
+        conn.peerConnection && conn.peerConnection.addEventListener("iceconnectionstatechange", () => {
+          if (!aktuell()) return;
+          const s = conn.peerConnection.iceConnectionState;
+          if (s === "failed") scheitern("Verbindung gescheitert", TURN_HINWEIS);
+          else if (s === "disconnected") setStatus("warte", "Verbindung wackelt …", "Wartet ein paar Sekunden, ob sie zurückkommt.");
+          else if (s === "connected" || s === "completed") setStatus("ok", "Verbunden", "");
+        });
+        setTimeout(() => wegAnzeigen(conn, t => $("weg").textContent = "Weg: " + t), 1500);
+      });
+      c.on("data", (d) => { if (aktuell()) nachricht(d); });
+      c.on("close", () => aktuell() && scheitern("Getrennt", "Der Spielleiter ist weg oder hat neu geladen. Ohne neuen Link geht es nicht weiter, sonst „Neu verbinden“.", false));
+      c.on("error", () => aktuell() && scheitern("Verbindung gescheitert", TURN_HINWEIS));
+    });
+    peer.on("error", (e) => {
+      if (e.type === "peer-unavailable") scheitern("Tisch nicht gefunden", "Diesen Raum gibt es nicht (mehr). Hat der Spielleiter neu geladen? Neuen Link holen.");
+      else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error" || e.type === "socket-closed")
+        scheitern("Vermittlungsdienst nicht erreichbar", "Internet prüfen (" + e.type + ").");
+      else if (e.type === "browser-incompatible") scheitern("Browser kann kein WebRTC", "Aktuellen Safari, Chrome oder Firefox nehmen.");
+      else scheitern("Verbindung gescheitert", "Fehler: " + e.type + ". " + TURN_HINWEIS);
+    });
+  }
+
+  function scheitern(titel, text, rot = true) {
+    clearTimeout(offenTimer);
+    setStatus("fehler", titel, text, rot);
+    $("wuerfeln").disabled = true;
+    $("neuKarte").classList.remove("versteckt");
+  }
+
+  function nachricht(d) {
+    if (!d || typeof d !== "object") return;
+    zuletzt = Date.now();
+    if (wackelt) { wackelt = false; setStatus("ok", "Verbunden", ""); $("neuKarte").classList.add("versteckt"); if (meineFigur) $("wuerfeln").disabled = false; }
+    if (d.typ === "tschuess") { scheitern("Getrennt", "Der Spielleiter hat den Tisch geschlossen oder neu geladen. Neuen Link holen.", false); return; }
+    if (d.typ === "roster" && !meineFigur) zeigeWahl(d.figuren);
+    else if (d.typ === "abgelehnt") { alert(d.grund); }
+    else if (d.typ === "figur") {
+      meineFigur = d.figur;
+      $("wahlKarte").classList.add("versteckt");
+      $("figurKarte").classList.remove("versteckt");
+      $("figName").textContent = meineFigur.name;
+      $("figWerte").textContent = "REA " + meineFigur.rea + " + INT " + meineFigur.int + " = " + (meineFigur.rea + meineFigur.int)
+        + ", Ini-Würfel " + meineFigur.iw + "W6";
+      zeigeWurf(d.wurf);
+      $("wuerfeln").disabled = false;
+    } else if (d.typ === "ergebnis") {
+      zeigeWurf(d.wurf, d.t);
+      $("wuerfeln").disabled = false;
+    }
+  }
+
+  function zeigeWahl(figuren) {
+    const box = $("wahl"); box.textContent = "";
+    for (const f of figuren) {
+      const b = document.createElement("button");
+      b.textContent = f.belegt ? f.name + " (schon am Tisch)" : f.name;
+      b.disabled = f.belegt;
+      b.onclick = () => { conn.send({ typ: "waehle", id: f.id }); };
+      box.appendChild(b);
+    }
+  }
+
+  function zeigeWurf(wurf, t) {
+    if (!wurf) { $("meinIni").textContent = "–"; $("meinWurf").innerHTML = "&nbsp;"; return; }
+    $("meinIni").textContent = wurf.ini;
+    let txt = "Würfel: " + wurf.w.join(" ");
+    if (t) txt += " · Hin und zurück " + Math.round(performance.now() - t) + " ms";
+    $("meinWurf").textContent = txt;
+  }
+
+  $("wuerfeln").onclick = () => {
+    if (!conn || !conn.open) return;
+    $("wuerfeln").disabled = true;
+    conn.send({ typ: "wurf", t: performance.now() });
+  };
+  $("neuVerbinden").onclick = () => {
+    if (meineFigur) { // nach Neuverbindung dieselbe Figur wieder anmelden
+      const id = meineFigur.id; meineFigur = null;
+      $("wahlKarte").classList.remove("versteckt"); $("figurKarte").classList.add("versteckt");
+      verbinden();
+      const warte = setInterval(() => { if (conn && conn.open) { clearInterval(warte); conn.send({ typ: "waehle", id }); } }, 300);
+      setTimeout(() => clearInterval(warte), 25000);
+    } else verbinden();
+  };
+
+  verbinden();
+}
+
+/* ================= Start ================= */
+if (typeof Peer === "undefined") {
+  setStatus("fehler", "PeerJS nicht geladen", "Die Bibliothek von unpkg.com kam nicht an. Internet oder Inhaltsblocker prüfen.", true);
+} else {
+  const raum = decodeURIComponent(location.hash.slice(1));
+  if (raum.startsWith(PREFIX)) spieler(raum); else spielleiter();
+}
+</script>
+</body>
+</html>
