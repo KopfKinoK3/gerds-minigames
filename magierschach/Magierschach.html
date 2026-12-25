@@ -189,6 +189,7 @@
   @media (display-mode: standalone) { body { margin-top: max(12px, env(safe-area-inset-top)); } }
   /* Hamburger-Menü (0.11.0, Duke Jera 14.12.): auf schmalen Bildschirmen klappt die Kopfleiste zu, Roster und Modus wandern hinein */
   .menue-knopf { display: none; }
+  @media (max-width: 760px) { .menue .rechtlich.im-menue { display: flex; margin-top: 0; } }
   /* 0.12.0 Startschirm (Duke Jera 15.12.: ganze Partie als Standard, großer Knopf wie im Jetball) */
   .arena { position: relative; }
   .startschirm { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px;
@@ -202,6 +203,13 @@
   .startknopf:active { transform: scale(.97); }
   .start-demo { background: none; border: 0; color: #9aa4b2; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
   .menue-ansicht { display: none; }
+  /* 0.14.2 Impressum und Datenschutz */
+  .rechtlich { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } .rechtlich.im-menue { display: none; }
+  .rechtlich button { background: none; border: 0; color: #8b95a1; font-size: 12px; text-decoration: underline; padding: 8px 10px; min-height: 34px; cursor: pointer; }
+  .recht { position: fixed; inset: 0; z-index: 100; overflow-y: auto; background: #0a0d12; color: #d5dae0; font-size: 16px; line-height: 1.65; } .recht[hidden] { display: none; }
+  .recht-text { max-width: 560px; margin: 0 auto; padding: max(40px, calc(env(safe-area-inset-top) + 20px)) max(24px, env(safe-area-inset-right)) calc(max(env(safe-area-inset-bottom), 20px) + 84px) max(24px, env(safe-area-inset-left)); }
+  .recht h1 { font-size: 24px; margin-bottom: 18px; color: #ffc23d; } .recht p { margin-bottom: 18px; } .recht a { color: #ffc23d; }
+  .recht-text > button { width: 100%; min-height: 48px; margin-top: 10px; background: #ffc23d; border: 0; border-radius: 10px; color: #1a1205; font-size: 16px; font-weight: 700; cursor: pointer; }
   /* 0.14.0 Hacker-Kumpel anrufen: Knopfzeile unter der Kampfleiste, Fenster über der Arena */
   .anruf-zeile { flex-basis: 100%; text-align: center; font-size: 12px; color: #80deea; }
   .anruf-btn { background: #10262d; border: 1px solid #2f7f92; color: #b9f0fb; border-radius: 8px; padding: 7px 14px; min-height: 36px; font-size: 13px; cursor: pointer; touch-action: manipulation; }
@@ -285,7 +293,7 @@
 <div class="kopf">
   <h1>Magierschach</h1>
   <button class="menue-knopf" id="menueKnopf" aria-label="Menü" aria-expanded="false" aria-controls="menue"><span></span><span></span><span></span></button>
-  <span class="menue" id="menue"><span class="menue-ansicht"><button class="mini-btn" data-kamera="weit">Übersicht</button><button class="mini-btn" data-kamera="feld">Ins Feld</button><button class="mini-btn" data-ansicht="3d">3D</button><button class="mini-btn" data-ansicht="2d">2D</button></span><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><button class="mini-btn" id="kalleSchalter">Kalle: an</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
+  <span class="menue" id="menue"><span class="menue-ansicht"><button class="mini-btn" data-kamera="weit">Übersicht</button><button class="mini-btn" data-kamera="feld">Ins Feld</button><button class="mini-btn" data-ansicht="3d">3D</button><button class="mini-btn" data-ansicht="2d">2D</button></span><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><button class="mini-btn" id="kalleSchalter">Kalle: an</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span><span class="rechtlich im-menue"><button data-recht="impressum">Impressum</button><button data-recht="datenschutz">Datenschutz</button></span></span>
 </div>
 <div class="subtitle" id="untertitel">Kettwig.TV live · <span id="modusText">Ganze Partie</span> · Version <span id="ver"></span></div>
 
@@ -384,6 +392,7 @@
         <div class="start-unter">Licht gegen Finsternis · Kettwig.TV live</div>
         <button class="startknopf" id="partieStarten">Partie starten</button>
         <button class="start-demo" id="demoStarten">oder Demo: 3 Kämpfe</button>
+        <div class="rechtlich"><button data-recht="impressum">Impressum</button><button data-recht="datenschutz">Datenschutz</button></div>
       </div>
       <div class="anruf" id="anruf" hidden></div>
       <div class="arena-kopf"><span id="kampfTitel">Aufstellung</span><span class="ansicht" id="ansicht"></span><span id="rundeTitel"></span></div>
@@ -403,19 +412,39 @@
   </div>
   <div class="seite finsternis" id="seite-finsternis"></div>
 </div>
+<div class="rechtlich"><button data-recht="impressum">Impressum</button><button data-recht="datenschutz">Datenschutz</button></div>
+
+<!-- Impressum und Datenschutz (Duke Jera 25.12.2026), Texte wie in Matrix Noir, notes/HANDOVER_2026-12-25_Impressum-Datenschutz_Spiele.md -->
+<div class="recht" id="recht-impressum" role="dialog" aria-modal="true" aria-label="Impressum" hidden><div class="recht-text">
+  <h1>Impressum</h1>
+  <p>Gerhard Schröder<br>Königsberger Straße 10<br>42549 Velbert</p>
+  <p><a href="tel:+491608060361">0160 8060361</a><br><a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p>
+  <p><a href="https://www.patreon.com/cw/tinytactictales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf Patreon</a><br><a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a></p>
+  <button data-recht="zu">Zurück</button>
+</div></div>
+<div class="recht" id="recht-datenschutz" role="dialog" aria-modal="true" aria-label="Datenschutz" hidden><div class="recht-text">
+  <h1>Datenschutz</h1>
+  <p>Dieses Spiel ist eine reine, statische HTML-Seite. Es erfasst keine Daten und setzt keine Cookies.</p>
+  <p>Dein Spielstand bleibt auf Deinem Gerät.</p>
+  <p>Ein geladenes Roster wird nur auf Deinem Gerät gelesen und nirgends hochgeladen.</p>
+  <p>Die Seite liegt derzeit auf einem Server in den USA (GitHub), der beim Aufruf technisch bedingt Deine IP-Adresse verarbeitet.</p>
+  <p>Verantwortlich: Gerhard Schröder, Königsberger Straße 10, 42549 Velbert, <a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p>
+  <button data-recht="zu">Zurück</button>
+</div></div>
 
 
 
 
-<script src="modelle.js?v=0.14.1"></script>
-<script src="arena3d.js?v=0.14.1"></script>
-<script src="figuren.js?v=0.14.1"></script>
-<script src="magierschach-regeln.js?v=0.14.1"></script>
-<script src="magierschach-partie.js?v=0.14.1"></script>
-<script src="kalle-texte.js?v=0.14.1"></script>
-<script src="hacker.js?v=0.14.1"></script>
+<script src="modelle.js?v=0.14.2"></script>
+<script src="arena3d.js?v=0.14.2"></script>
+<script src="figuren.js?v=0.14.2"></script>
+<script src="magierschach-regeln.js?v=0.14.2"></script>
+<script src="magierschach-partie.js?v=0.14.2"></script>
+<script src="kalle-texte.js?v=0.14.2"></script>
+<script src="hacker.js?v=0.14.2"></script>
 <script>
-var MS_VERSION = '0.14.1';   /* 0.14.1: Hacker-Code im Menü, legt auch die Spielwerte von Licht fest (Alternative zum Roster) */
+var MS_VERSION = '0.14.2';   /* 0.14.2: Impressum und Datenschutz */
+/* 0.14.1: */   /* 0.14.1: Hacker-Code im Menü, legt auch die Spielwerte von Licht fest (Alternative zum Roster) */
 /* 0.14.0: */   /* 0.14.0: Hacker-Kumpel anrufen (hacker.js), Kalle abschaltbar */
 /* 0.13.0: */   /* 0.13.0: Zauberer gegen Zauberer höchstens 3 Stechrunden, sonst unentschieden */
 /* 0.12.0: */   /* 0.12.0: Startschirm „Partie starten“, ganze Partie als Standard, Handy startet im Vollbild mit Menü oben rechts */
@@ -1277,7 +1306,13 @@ function vollbildUmschalten() {
 }
 document.addEventListener('fullscreenchange', function () { alles(); });
 document.addEventListener('webkitfullscreenchange', function () { alles(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var a = document.querySelector('.arena'); if (a.classList.contains('fenstervoll')) { a.classList.remove('fenstervoll'); alles(); } } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('.recht:not([hidden])')) { rechtZeigen('zu'); return; } if (e.key === 'Escape') { var a = document.querySelector('.arena'); if (a.classList.contains('fenstervoll')) { a.classList.remove('fenstervoll'); alles(); } } });
+/* Impressum und Datenschutz (0.14.2): eigene Seiten über allem, der Spielstand bleibt unberührt */
+function rechtZeigen(was) {
+  ['impressum', 'datenschutz'].forEach(function (n) { var e = $('recht-' + n); e.hidden = n !== was; if (n === was) e.scrollTop = 0; });
+  if (was !== 'zu') { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); $('recht-' + was).querySelector('button').focus({ preventScroll: true }); }
+}
+document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-recht]'); if (b) rechtZeigen(b.getAttribute('data-recht')); });
 /* Fenster oben: Regeln, Figuren, Protokoll, Credits (Duke Jera 13.12.) */
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('[data-fenster],[data-zu]'); if (!b) return;
