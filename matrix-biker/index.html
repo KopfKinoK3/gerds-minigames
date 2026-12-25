@@ -61,6 +61,14 @@
   .intro .enter { padding: 10px 36px; border: 1px solid #fff; border-radius: 7px; background: rgba(0,0,0,.5); color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .3em; padding-left: calc(36px + .3em); }
   .intro .enter:hover { background: #fff; color: #000; }
   .intro .fuss { position: absolute; bottom: 14px; font-size: 11px; color: var(--leise); letter-spacing: .1em; }
+  /* Impressum und Datenschutz (Duke Jera 25.12.2026): zwei kleine graue Links auf der Startseite, Tafel über dem Spiel, Spielstand bleibt */
+  .intro .rechtlich { position: absolute; bottom: 32px; display: flex; gap: 8px; }
+  .intro .rechtlich a { padding: 8px 10px; font-size: 12px; color: #6b757c; text-decoration: underline; }
+  #imp { position: absolute; inset: 0; z-index: 30; background: #000; color: #c9d2d7; padding: 40px 28px 28px; display: flex; flex-direction: column; overflow: auto; font-size: 16px; line-height: 1.7; text-align: left; }
+  #imp h1 { color: var(--gruen); margin: 0 0 20px; font-size: 26px; }
+  #imp p { margin: 0 0 22px; }
+  #imp a { color: var(--gruen); }
+  #imp button { margin-top: auto; flex-shrink: 0; background: var(--gruen); border: 0; border-radius: 8px; color: #04140c; font-size: 15px; font-weight: 700; padding: 13px; }
 
   /* Unterer Bereich */
   .unten { flex: 0 1 auto; min-height: 0; max-height: calc(100% - 168px); overflow-y: auto; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -151,7 +159,8 @@
       <h1>MATRIX-BIKER</h1>
       <div class="jahr">2036</div>
       <button class="enter" id="btnEnter">ENTER</button>
-      <div class="fuss">Blackrock 2036 · Solo-Fassung 0.13.5 · 15.12.2026</div>
+      <div class="rechtlich"><a href="#" id="impLink">Impressum</a><a href="#" id="dsLink">Datenschutz</a></div>
+      <div class="fuss">Blackrock 2036 · Solo-Fassung 0.13.6 · 25.12.2026</div>
     </div>
   </div>
 
@@ -1065,6 +1074,16 @@ var SZENE = (function () {
     else garage();
   }
   $('btnEnter').addEventListener('click', weiterNachIntro);
+  /* Impressum und Datenschutz als Tafel über dem Spiel; „Zurück“ entfernt nur die Tafel */
+  var IMPRESSUM = '<h1>Impressum</h1><p>Gerhard Schröder<br>Königsberger Straße 10<br>42549 Velbert</p><p><a href="tel:+491608060361">0160 8060361</a><br><a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p><p><a href="https://www.patreon.com/cw/tinytactictales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf Patreon</a><br><a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a></p>';
+  var DATENSCHUTZ = '<h1>Datenschutz</h1><p>Dieses Spiel ist eine reine, statische HTML-Seite. Es erfasst keine Daten und setzt keine Cookies.</p><p>Dein Spielstand bleibt auf Deinem Gerät.</p><p>Die Seite liegt derzeit auf einem Server in den USA (GitHub), der beim Aufruf technisch bedingt Deine IP-Adresse verarbeitet.</p><p>Verantwortlich: Gerhard Schröder, Königsberger Straße 10, 42549 Velbert, <a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p>';
+  function rechtlich(html) {
+    var o = document.createElement('div'); o.id = 'imp'; o.innerHTML = html;
+    var b = document.createElement('button'); b.textContent = 'Zurück'; b.addEventListener('click', function () { o.remove(); });
+    o.appendChild(b); $('app').appendChild(o);
+  }
+  $('impLink').addEventListener('click', function (e) { e.preventDefault(); rechtlich(IMPRESSUM); });
+  $('dsLink').addEventListener('click', function (e) { e.preventDefault(); rechtlich(DATENSCHUTZ); });
   zeige('intro');
   SZENE.setze({ dist: 5, iceAus: false, cpu: false, treffer: false }); SZENE.ansicht('intro');
 
