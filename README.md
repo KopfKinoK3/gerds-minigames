@@ -6,9 +6,14 @@ Kleine Browser-Spiele aus der Welt von Blackrock 2036. Alle laufen ohne Installa
 
 | Spiel | Ordner | Stand |
 |---|---|---|
+| Matrix Noir | [`matrix-noir/`](matrix-noir/) | Erstfassung |
 | Magierschach | [`magierschach/`](magierschach/) | Version 0.14.1 |
 | Jetball | [`jetball/`](jetball/) | Version 0.7.1 |
 | Matrix-Biker | [`matrix-biker/`](matrix-biker/) | Solo-Fassung 0.13.5 |
+
+## Matrix Noir
+
+Textadventure fürs Handy, hochkant: Du bist Hacker, hast fünfeinhalb Stunden in Echtzeit, recherchierst, hackst und würfelst. Am Ende gibt es einen Hacker-Code, mit dem Du in Magierschach und Jetball einen Kumpel anrufen kannst. Eine einzige HTML-Datei.
 
 ## Magierschach
 
@@ -27,6 +32,7 @@ Mit dem Lichtbike durch die Matrix, ein rotes Ice sitzt Dir im Nacken. Zehn Rund
 ## Lizenzen
 
 - **Code:** MIT, siehe [`LICENSE`](LICENSE).
+- **Matrix Noir, Texte und Bilder:** © Gerhard Schröder. Die MIT-Lizenz gilt nicht dafür.
 - **3D-Figuren in Magierschach:** CC BY 4.0, auf Grundlage von Modellen von Sketchfab, angepasst. Namensnennung und Änderungen in [`magierschach/CREDITS.md`](magierschach/CREDITS.md) und im Spiel unter „Credits“. Die MIT-Lizenz gilt nicht für diese Figuren.
 - **Jetball, Grafik-Engine:** Kai Heddergott.
 - **Jetball, Hafenkarte:** auf Grundlage von OpenStreetMap-Daten, © OpenStreetMap-Mitwirkende, Lizenz ODbL (https://www.openstreetmap.org/copyright). Die MIT-Lizenz gilt nicht für diese Kartendaten.
