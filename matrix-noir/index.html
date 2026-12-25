@@ -354,7 +354,8 @@ function seite(k,halb=true){pic('cafe','Nische drei',halb);text(k)}
 function weiter(v,t='Weiter'){btn(t,()=>go(v),'dark')}
 function zurueck(){btn('Zurück zur Recherche',()=>go('netz'),'dark zur')}
 function zumKomm(){btn('Zurück zum Handy',()=>go('komm'),'dark zur')}
-function ort(t,fn){btn(IC.ort+t,fn)}
+// Jeder Ort nur einmal, auch wenn zwei Suchen auf denselben Server führen (Duke 25.12.)
+function ort(t,fn){if($('body').querySelector('[data-ort="'+t+'"]'))return;btn(IC.ort+t,fn).dataset.ort=t}
 function antworten(liste,key,ziel){liste.forEach((a,i)=>btn(a[0]+'<small>'+a[1]+'</small>',()=>{st[key]=a[1];st[key+'i']=i;go(ziel)},'wahl'))}
 const SUCHE=[
  ['name','„Llewellyn Schmidt“','<b>Firmenprofil, Krupp.</b> Llewellyn Schmidt, 41, geboren in Essen-Werden.<br><br>Studium der Kommunikation in Münster, danach sechs Jahre in einer Werbeagentur in Düsseldorf, wo er nach eigener Auskunft gelernt hat, auch einen Parkplatz als Erlebnis zu verkaufen.<br><br>Seit 2029 bei Krupp, erst Pressestelle, seit 2034 Marketing-Manager. Sein Projekt: der Ausbau des Geländes am Baldeneysee zu den Olympischen Spielen 2036, also das Marketing für die neuen Krupp-Bauten am See.<br><br>Was das Profil eine Ausweitung des Konzerngeländes nennt, heißt im Lokalteil schlicht Abriss: Zwischen der Villa Hügel und dem Seeufer sollen demnächst die letzten privaten Häuser fallen.<br><br>Auf dem Foto lächelt er vor einem Bauschild, in seiner Freizeit spielt er Magierschach, in einem Club in Oberhausen. Ein Nachruf fehlt.','Krupp-Portal','krupp'],
