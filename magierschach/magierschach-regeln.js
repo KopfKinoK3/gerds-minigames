@@ -82,7 +82,8 @@
   function angriff(k, von, ans, rng) {
     var at = k[von], zi = k[anderer(von)], fa = FIG[at.fig], fz = FIG[zi.fig];
     var aAns = ans[von], zAns = ans[anderer(von)];
-    var w = wurf(at.spieler.pool, at.spieler.limit, aAns.edge ? at.spieler.edgeWert : 0, rng);
+    var w = wurf(at.spieler.pool + (aAns.bonus || 0), at.spieler.limit,   /* bonus: Flüstern des Hacker-Kumpels (0.14.0) */
+      aAns.edge ? at.spieler.edgeWert : 0, rng);
     var e = { von: von, ziel: anderer(von), wurf: w, netto: 0, schaden: 0, selbst: 0, ergebnis: '', feueratem: false, steinschild: false, manaschildMoeglich: false, manaschild: false };
     if (w.patzer) {
       e.ergebnis = w.kritisch ? 'kritpatzer' : 'patzer';

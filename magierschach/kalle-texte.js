@@ -126,6 +126,18 @@
       'Hömma, dat is Ruhrpott-Geist: klein anfangen, groß rauskommen. {a} is gezz ein Held!'
     ],
     heilung: ['Dat Machtfeld heilt {a}. Frisch wie’n Pfund Mett!', '{a} tankt auf dem Machtfeld auf.', 'Kurz durchschnaufen: {a} heilt auf dem Machtfeld.'],
+    hack: [
+      'Moment ma, wer tuschelt da am Telefon? {sp} grinst so verdächtig.',
+      'Hömma, bei {a} stimmt wat nich. Aber beweisen kann ich et nich!'
+    ],
+    hammer: [
+      'Wat war dat denn? {z} verliert {s} Punkte, und keiner hat zugeschlagen!',
+      '{z} sackt zusammen, einfach so. Leute, dat Brett spinnt!'
+    ],
+    disq: [
+      'Betrug! Dat gibbet doch nich! Rote Karte, und {sieger} gewinnt die Partie!',
+      'Erwischt, Leute! Mit dem Hacker anne Strippe. {sieger} holt den Sieg am grünen Tisch.'
+    ],
     remis: [
       'Unentschieden! Zwei Magier, keiner gibt nach. Dat gibbet nur bei Kettwig.TV!',
       'Remis, Leute! Die Magier schütteln sich die Hände. Oder wollen se sich doch noch verhexen?',

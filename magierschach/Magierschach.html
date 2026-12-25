@@ -202,6 +202,23 @@
   .startknopf:active { transform: scale(.97); }
   .start-demo { background: none; border: 0; color: #9aa4b2; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
   .menue-ansicht { display: none; }
+  /* 0.14.0 Hacker-Kumpel anrufen: Knopfzeile unter der Kampfleiste, Fenster über der Arena */
+  .anruf-zeile { flex-basis: 100%; text-align: center; font-size: 12px; color: #80deea; }
+  .anruf-btn { background: #10262d; border: 1px solid #2f7f92; color: #b9f0fb; border-radius: 8px; padding: 7px 14px; min-height: 36px; font-size: 13px; cursor: pointer; touch-action: manipulation; }
+  .anruf { position: absolute; inset: 0; z-index: 25; display: flex; overflow-y: auto; padding: 14px; background: rgba(6,9,13,.9); border-radius: inherit; }
+  .anruf[hidden] { display: none; }
+  .anruf-karte { margin: auto; width: 100%; max-width: 440px; background: #11151c; border: 1px solid #2f7f92; border-radius: 14px; padding: 18px; font-size: 14px; line-height: 1.45; color: #e3e6ea; }
+  .anruf-karte h3 { font-size: 18px; margin-bottom: 8px; color: #b9f0fb; } .anruf-karte p { margin-bottom: 10px; }
+  .anruf-karte .leise { color: #9aa4b2; font-size: 12.5px; }
+  .anruf-karte input { width: 100%; font-size: 16px; padding: 10px; border-radius: 8px; border: 1px solid #3a414d; background: #0a0d12; color: #fff; margin-bottom: 10px; }
+  .anruf-karte button { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 9px 12px; border-radius: 10px; border: 1px solid #3a414d; background: #1a1f28; color: #e3e6ea; font-size: 14px; text-align: left; cursor: pointer; }
+  .anruf-karte button.stark { background: #ffc23d; border-color: #ffc23d; color: #1a1205; font-weight: 700; text-align: center; } .anruf-karte button.mitte { text-align: center; }
+  .anruf-karte button:disabled { opacity: .45; cursor: not-allowed; } .anruf-karte button small { display: block; font-weight: 400; color: #9aa4b2; }
+  .anruf-karte .chance { font-size: 26px; font-weight: 800; color: #fff; }
+  .anruf-karte .fehlt { color: #ffb4a8; }
+  .anruf-karte .stark small { color: inherit; }
+  .anruf-karte.erwischt { border-color: #e53935; text-align: center; } .anruf-karte.erwischt p { font-size: 20px; font-weight: 700; color: #ff8a80; margin: 10px 0 14px; }
+  .entscheid .wuerfel { justify-content: center; }
   .voll-aus { display: none; }
   /* Handy im Vollbild: nur das Spiel, Menü oben rechts, Vollbild-Knopf unten */
   body.handy-voll .kopf { position: fixed; top: calc(var(--sicht-oben, 0px) + max(6px, env(safe-area-inset-top))); right: max(8px, env(safe-area-inset-right)); left: auto; z-index: 70; margin: 0; }
@@ -232,7 +249,7 @@
     .menue-modus .modus-zeile { display: flex; flex-direction: column; gap: 6px; }
     .menue-modus .lbl { margin-left: 0 !important; }
     .menue-setup { display: block; padding-top: 8px; margin-top: 4px; border-top: 1px solid #3a414d; }
-    .menue-setup::before { content: "Roster (eher am Rechner)"; display: block; font-size: 11px; color: #9aa4b2; margin-bottom: 6px; }
+    .menue-setup::before { content: "Spielwerte: Roster (eher am Rechner) oder Hacker-Code"; display: block; font-size: 11px; color: #9aa4b2; margin-bottom: 6px; }
     .menue-setup .block { border: 0; padding: 0; margin: 0; }
     .menue-setup .bar { flex-direction: column; align-items: stretch; }
     .menue-setup .drop { border: 0; padding: 0; }
@@ -268,7 +285,7 @@
 <div class="kopf">
   <h1>Magierschach</h1>
   <button class="menue-knopf" id="menueKnopf" aria-label="Menü" aria-expanded="false" aria-controls="menue"><span></span><span></span><span></span></button>
-  <span class="menue" id="menue"><span class="menue-ansicht"><button class="mini-btn" data-kamera="weit">Übersicht</button><button class="mini-btn" data-kamera="feld">Ins Feld</button><button class="mini-btn" data-ansicht="3d">3D</button><button class="mini-btn" data-ansicht="2d">2D</button></span><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
+  <span class="menue" id="menue"><span class="menue-ansicht"><button class="mini-btn" data-kamera="weit">Übersicht</button><button class="mini-btn" data-kamera="feld">Ins Feld</button><button class="mini-btn" data-ansicht="3d">3D</button><button class="mini-btn" data-ansicht="2d">2D</button></span><span class="menue-modus" id="menueModus"></span><button class="mini-btn" id="neuePartie">Neue Partie</button><button class="mini-btn" id="edgeReset">Fortuna zurücksetzen</button><button class="mini-btn" id="kalleSchalter">Kalle: an</button><span class="trenner"></span><button class="mini-btn" data-fenster="regeln">Regeln</button><button class="mini-btn" data-fenster="figuren">Figuren</button><button class="mini-btn" data-fenster="protokoll">Protokoll</button><button class="mini-btn" data-fenster="credits">Credits</button><span class="menue-setup" id="menueSetup"></span></span>
 </div>
 <div class="subtitle" id="untertitel">Kettwig.TV live · <span id="modusText">Ganze Partie</span> · Version <span id="ver"></span></div>
 
@@ -302,6 +319,8 @@
         <li>Züge gerade oder schräg: Soldat 1 Feld; Erdelementar bis 2 am Boden, Berg hält ihn nicht auf; Bestie bis 3 am Boden, Wald hält sie nicht auf; Drache fliegt bis 3, mit Wald auf dem Weg nur 2; Zauberer schwebt bis 2, vom Machtfeld auf jedes andere Machtfeld. Bodenfiguren nicht durch Figuren, Wald und Berg beenden ihren Zug.</li>
         <li>Wer auf ein gegnerisches Feld zieht, löst dort einen Kampf aus. Der Verlierer verlässt das Brett, der Sieger behält seinen Schaden.</li>
         <li>Machtfeld heilt 2 LP zu Beginn des eigenen Zugs. Fortuna zählt pro Partie. Gewonnen hat, wer den gegnerischen Zauberer besiegt.</li>
+        <li>Hacker-Code (Gerhard Schröder 2026-12-25): Im Menü eingegeben, legt er fest, wie Licht spielt, statt Roster oder Handeingabe: Pool = AR-Spiele + Sehergabe, Limit wie immer, Fortuna = Glück. Geistesgegenwart und Fingerfertigkeit stehen nicht im Code und zählen als 4. Ein neuer Code gilt ab der nächsten Partie.</li>
+        <li>Hacker-Kumpel (Gerhard Schröder 2026-12-25): Mit Hacker-Code hat Licht einen Anruf je Partie, im eigenen Zug, im Kampf vor dem Würfeln. Hacken + Gelehrsamkeit aus dem Hacker-Code (+2, wenn gelernt, +2 je Stufe Tarnkappe) gegen 8 Würfel des Spiels, er braucht mehr Treffer. Gelingt es, wirkt ein Trick: Ausnutzen (einen eigenen Angriff neu würfeln, mit Stufe 2 zweimal in diesem Kampf), Hammer (gegnerische Figur verliert 3 LP, mindestens 1 bleibt) oder ohne beides Flüstern (2 Würfel mehr auf den nächsten Angriff). Misslingt es, ist die Seite disqualifiziert und verliert die Partie.</li>
         <li>Beförderung: Besiegt ein Soldat einen Offizier (Erdelementar, Drache, Bestie), wird er zum Helden: LP 9, V 1, P 3, Schaden 3, Ini 4, zieht weiter 1 Feld, trägt Helm und Schild in Gold (Licht) bzw. Rot (Finsternis), Special Heldenmut (Schaden +2 für eine Runde). Die zusätzlichen LP kommen auf seine aktuellen LP drauf.</li>
       </ul>
     </div>
@@ -343,7 +362,8 @@
   <div class="bar">
     <div class="drop" id="drop"><span class="nur-gross">Roster-JSON hierher ziehen oder </span><button class="mini-btn" id="rosterKnopf">Roster wählen</button>
       <input type="file" id="rosterDatei" accept=".json,application/json" hidden></div>
-    <span class="lbl" id="rosterStand">Kein Roster geladen.</span>
+    <button class="mini-btn" id="codeKnopf">Hacker-Code eingeben</button>
+    <span class="lbl" id="rosterStand">Kein Roster geladen.</span><span class="lbl" id="codeStand"></span>
   </div>
   <div class="bar" style="margin-top:8px">
     <label class="lbl"><input type="checkbox" id="wunden"> Wunden der Spielerfigur zählen (−1 je 3 Kästchen)</label>
@@ -365,6 +385,7 @@
         <button class="startknopf" id="partieStarten">Partie starten</button>
         <button class="start-demo" id="demoStarten">oder Demo: 3 Kämpfe</button>
       </div>
+      <div class="anruf" id="anruf" hidden></div>
       <div class="arena-kopf"><span id="kampfTitel">Aufstellung</span><span class="ansicht" id="ansicht"></span><span id="rundeTitel"></span></div>
       <div class="buehne">
         <div class="brettbox" id="brettbox"><div class="brett" id="brett"></div></div>
@@ -386,14 +407,17 @@
 
 
 
-<script src="modelle.js?v=0.13.0"></script>
-<script src="arena3d.js?v=0.13.0"></script>
-<script src="figuren.js?v=0.13.0"></script>
-<script src="magierschach-regeln.js?v=0.13.0"></script>
-<script src="magierschach-partie.js?v=0.13.0"></script>
-<script src="kalle-texte.js?v=0.13.0"></script>
+<script src="modelle.js?v=0.14.1"></script>
+<script src="arena3d.js?v=0.14.1"></script>
+<script src="figuren.js?v=0.14.1"></script>
+<script src="magierschach-regeln.js?v=0.14.1"></script>
+<script src="magierschach-partie.js?v=0.14.1"></script>
+<script src="kalle-texte.js?v=0.14.1"></script>
+<script src="hacker.js?v=0.14.1"></script>
 <script>
-var MS_VERSION = '0.13.0';   /* 0.13.0: Zauberer gegen Zauberer höchstens 3 Stechrunden, sonst unentschieden */
+var MS_VERSION = '0.14.1';   /* 0.14.1: Hacker-Code im Menü, legt auch die Spielwerte von Licht fest (Alternative zum Roster) */
+/* 0.14.0: */   /* 0.14.0: Hacker-Kumpel anrufen (hacker.js), Kalle abschaltbar */
+/* 0.13.0: */   /* 0.13.0: Zauberer gegen Zauberer höchstens 3 Stechrunden, sonst unentschieden */
 /* 0.12.0: */   /* 0.12.0: Startschirm „Partie starten“, ganze Partie als Standard, Handy startet im Vollbild mit Menü oben rechts */
 /* 0.11.2: */   /* 0.11.2: Vollbild auf dem iPhone in Safari: Knöpfe nicht mehr unter der Adressleiste */
 /* 0.11.1: */   /* 0.11.1: Vollbild im Hochformat mit zweizeiliger Leiste, neues Icon mit Vitos Magiern */
@@ -478,7 +502,9 @@ function hauptbogenVersuchen() {
 function charVon(name) { return S.roster ? S.roster.chars.filter(function (c) { return c.name === name; })[0] : null; }
 
 /* ---------- Spieler einer Seite ---------- */
+function codeAktiv() { return S.codeAktiv ? MS_HACKER.lesen(S.codeAktiv) : null; }   /* steht mit dem Start der Partie fest */
 function spielerVon(seite) {
+  var hc = seite === 'licht' && codeAktiv(); if (hc) return MS_HACKER.spieler(hc, R);   /* Hacker-Code geht vor Roster, immer Licht (Duke Jera 25.12.) */
   var w = S.wahl[seite];
   if (w.quelle === 'nsc' || !w.quelle) {
     var n = w.nsc;
@@ -531,6 +557,8 @@ function tick(s, ton) { S.ticker = s; S.tickerTon = ton || ''; }
 /* Kalle als Einblendung oben rechts in der Arena (Duke Jera 13.12.): nach jeder Aktion ein paar Sekunden, dann blendet sie aus */
 var KALLE = { zuletzt: null, timer: null };
 function tickerZeigen() {
+  $('kalleSchalter').textContent = 'Kalle: ' + (S.kalleAus ? 'aus' : 'an');
+  if (S.kalleAus) { clearTimeout(KALLE.timer); $('ticker').classList.remove('zeigen'); return; }   /* 0.14.0: abschaltbar (Duke Jera 25.12.) */
   var text = S.ticker || zieh(TXT.begruessung);
   if (text === KALLE.zuletzt) return;
   KALLE.zuletzt = text;
@@ -560,8 +588,15 @@ function rundeStarten() {
 function weiter() {
   var K = aktKampf(), k = K.k, L = S.partie.lauf;
   while (L.i < 2 && !R.vorbei(k)) {
-    if (!L.offen) L.offen = R.angriff(k, L.folge[L.i], L.ans, Math.random);
+    var hs = K.hilfe && K.hilfe.rest > 0 && K.hilfe.s === L.folge[L.i] ? K.hilfe : null;   /* Trick des Hacker-Kumpels für diesen Angreifer */
+    if (!L.offen) {
+      if (hs && hs.art === 'fluestern') { L.ans[hs.s].bonus = MS_HACKER.FLUESTERN; hs.rest = 0; prot('  Der Hacker-Kumpel flüstert: ' + MS_HACKER.FLUESTERN + ' Würfel mehr.'); }
+      L.offen = R.angriff(k, L.folge[L.i], L.ans, Math.random);
+      L.ans[L.folge[L.i]].bonus = 0;
+    }
     var e = L.offen;
+    if (hs && hs.art === 'ausnutzen' && !e.behalten) { e.neuFrage = true; speichern(); alles(); abspielen(L.ev.splice(0)); return; }   /* Neu würfeln? Entscheid abwarten */
+    e.neuFrage = false;
     if (e.manaschildMoeglich && e.schild == null) { speichern(); alles(); abspielen(L.ev.splice(0)); return; }   /* Entscheid abwarten */
     R.anwenden(k, e, !!e.schild);
     ereignisseAus(k, e, L.ev);
@@ -577,13 +612,26 @@ function weiter() {
 }
 function schildEntscheid(ja) {
   var L = S.partie.lauf; if (!L || !L.offen) return;
-  L.offen.schild = !!ja; SPIEL.laeuft = true; weiter();
+  if (L.offen.neuFrage) return;
+  L.offen.schild = !!ja; L.offen.behalten = true; SPIEL.laeuft = true; weiter();
+}
+/* Ausnutzen: eigenen Angriff behalten oder neu würfeln, der neue Wurf gilt */
+function angriffKurz(k, e) {
+  if (e.ergebnis === 'kritpatzer') return 'Katastrophe, ' + k[e.von].name + ' würde 2 LP verlieren';
+  if (e.ergebnis === 'patzer') return 'Fehlschlag'; if (e.ergebnis === 'daneben') return 'daneben';
+  return e.schaden + ' Schaden an ' + k[e.ziel].name;
+}
+function neuEntscheid(ja) {
+  var K = aktKampf(), L = S.partie.lauf; if (!L || !L.offen || !L.offen.neuFrage || SPIEL.laeuft) return;
+  if (ja) { K.hilfe.rest--; prot('  Ausnutzen: ' + K.k[L.offen.von].name + ' würfelt den Angriff neu (vorher ' + angriffKurz(K.k, L.offen) + ').'); L.offen = null; }
+  else L.offen.behalten = true;
+  SPIEL.laeuft = true; weiter();
 }
 function ereignisseAus(k, e, ev) {
   var at = k[e.von], zi = k[e.ziel], w = e.wurf;
   var basis = { s: e.von, z: e.ziel, wurf: w, vwurf: e.verteidigungWurf || null, lp: { a: k.a.lp, b: k.b.lp } };
   var vw = e.verteidigungWurf, vText = vw ? ' gegen ' + vw.treffer + ' Verteidigungstreffer von ' + zi.spieler.name + (vw.gekappt ? ' (Limit ' + vw.limit + ')' : '') + ' + V ' + e.vFigur : ' gegen V ' + e.vFigur;
-  var txt = 'Angriff ' + at.name + ' (' + at.spieler.name + ', Pool ' + at.spieler.pool + (w.edgeGenutzt ? ' + Fortuna ' + w.edge.length : '') + '): '
+  var txt = 'Angriff ' + at.name + ' (' + at.spieler.name + ', Pool ' + at.spieler.pool + (w.basis.length > at.spieler.pool ? ' + Hacker ' + (w.basis.length - at.spieler.pool) : '') + (w.edgeGenutzt ? ' + Fortuna ' + w.edge.length : '') + '): '
     + w.roh + ' Treffer' + (w.gekappt ? ' (Limit ' + w.limit + ', ' + w.gekappt + ' gekappt)' : '') + ', ' + w.einsen + ' Einsen von ' + w.anzahl + '. ';
   var x = Object.assign({ art: e.ergebnis }, basis);
   if (e.ergebnis === 'kritpatzer') txt += 'KATASTROPHE, Angriff verloren, ' + at.name + ' verliert 2 LP.';
@@ -619,7 +667,7 @@ function remisEnde(K, ev) {
   p.phase = 'ende'; p.sieger = null; p.remis = true;
   prot('PARTIE: Unentschieden.'); ev.push({ art: 'remis', lp: { a: k.a.lp, b: k.b.lp } });
 }
-function partieEndeText(p) { return p.remis ? '🤝 Unentschieden, keiner gewinnt die Partie' : '🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie'; }
+function partieEndeText(p) { return p.disq ? '🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt, ' + MF.SEITEN[p.disq] + ' ist disqualifiziert' : p.remis ? '🤝 Unentschieden, keiner gewinnt die Partie' : '🏆 ' + MF.SEITEN[p.sieger] + ' gewinnt die Partie'; }
 function naechsterKampf() {
   var p = S.partie; if (p.phase !== 'zwischen' || SPIEL.laeuft) return;
   if (S.modus === 'ganz') { zurueckZumBrett(); return; }
@@ -752,7 +800,7 @@ var SPIEL = { laeuft: false, aktiv: false, warte: [], lp: null };
 function abspielen(liste) {
   SPIEL.warte = SPIEL.warte.concat(liste || []);
   if (SPIEL.aktiv) return;
-  SPIEL.aktiv = true; SPIEL.laeuft = true; knoepfe();
+  SPIEL.aktiv = true; SPIEL.laeuft = true; if (S.modus === 'ganz') ganzKnoepfe(); else knoepfe();
   (function schritt() {
     var ev = SPIEL.warte.shift();
     if (!ev) { SPIEL.laeuft = false; SPIEL.aktiv = false; SPIEL.lp = null; alles(); return; }
@@ -769,6 +817,7 @@ function kommentar(ev, K) {
   if (!K) return '';
   var k = K.k, a = ev.s ? k[ev.s] : null, z = ev.z ? k[ev.z] : null;
   var o = { a: a && a.name, z: z && z.name, sp: a && a.spieler.name, s: ev.schaden, sieger: ev.sieger && MF.SEITEN[ev.sieger] };
+  if (ev.hack) return fuell(zieh(TXT[ev.hack]), o);
   switch (ev.art) {
     case 'treffer': return fuell(zieh(ev.schaden ? TXT.treffer : TXT.kratzer), o);
     case 'daneben': return fuell(zieh(TXT.daneben), o);
@@ -793,6 +842,7 @@ var WUERFEL_FARBEN = {
   weiss:   { grund: '#ffffff', auge: '#000000', rand: '#ffffff' }
 };
 function wuerfelFarbe(x) { return x === 1 ? WUERFEL_FARBEN.schwarz : x >= 5 ? WUERFEL_FARBEN.weiss : WUERFEL_FARBEN.grau; }
+function wuerfelReihe(liste) { return '<div class="wuerfel">' + liste.map(function (x) { var fb = wuerfelFarbe(x); return '<div class="wf" style="background:' + fb.grund + ';color:' + fb.auge + ';border-color:' + fb.rand + '">' + x + '</div>'; }).join('') + '</div>'; }
 function wuerfelZeigen(s, w, titel) {
   var seite = KS[s], kapp = w.gekappt, html = '';
   var alle = w.basis.map(function (x) { return { x: x, e: false }; }).concat(w.edge.concat(w.extra).map(function (x) { return { x: x, e: true }; }));
@@ -819,8 +869,10 @@ function seiteZeigen(seite) {
     opts += '<option value="r:' + escH(c.name) + '"' + (w.quelle === 'r:' + c.name ? ' selected' : '') + '>' + escH(c.name) + (hat ? ' · AR-Spiele' : '') + '</option>';
   });
   var sp = spielerVon(seite), h = '<h2><span>' + MF.SEITEN[seite] + '</span>' + (gesperrt ? '<span class="lbl">im Kampf</span>' : '') + '</h2>';
-  h += '<select data-seite="' + seite + '" class="wahlQuelle"' + (gesperrt ? ' disabled' : '') + '>' + opts + '</select>';
-  if (w.quelle === 'nsc' || !w.quelle) {
+  if (sp && sp.hacker) h += '<div class="zeile"><span>Hacker-Code</span><b>' + escH(sp.name) + '</b></div>';
+  else h += '<select data-seite="' + seite + '" class="wahlQuelle"' + (gesperrt ? ' disabled' : '') + '>' + opts + '</select>';
+  if (sp && sp.hacker) { /* Werte stehen fest, nichts zu wählen */ }
+  else if (w.quelle === 'nsc' || !w.quelle) {
     var n = w.nsc;
     h += '<div class="nsc"><label style="grid-column:1/3">Name <input type="text" data-nsc="name" data-seite="' + seite + '" value="' + escH(n.name) + '"' + (gesperrt ? ' disabled' : '') + '></label>';
     [['pool', 'Pool'], ['limit', 'Limit'], ['rea', R.ATTR_NAMEN.rea.kurz], ['int', R.ATTR_NAMEN.int.kurz], ['ges', R.ATTR_NAMEN.ges.kurz], ['edge', R.ATTR_NAMEN.edg.name]].forEach(function (f) {
@@ -857,22 +909,31 @@ function seiteZeigen(seite) {
   }
   $('seite-' + seite).innerHTML = h;
 }
+function entscheidZeigen(p, K) {
+  var L = p.lauf, e = L && L.offen, dis = SPIEL.laeuft ? ' disabled' : '';
+  if (!e || !K) { $('entscheid').innerHTML = ''; return; }
+  if (e.neuFrage) {
+    var alle = e.wurf.basis.concat(e.wurf.edge, e.wurf.extra);
+    $('entscheid').innerHTML = '<div class="entscheid">Angriff ' + escH(K.k[e.von].name) + ': <b>' + escH(angriffKurz(K.k, e)) + '</b>' + wuerfelReihe(alle)
+      + 'Dein Kumpel kann den Wurf neu starten (noch ' + K.hilfe.rest + '-mal). Der neue Wurf gilt.'
+      + '<div class="bar"><button class="wurf-btn" id="neuJa"' + dis + '>Neu würfeln</button><button class="mini-btn" id="neuNein"' + dis + '>Behalten</button></div></div>';
+  } else if (e.manaschildMoeglich && e.schild == null) {
+    var zi = K.k[e.ziel];
+    $('entscheid').innerHTML = '<div class="entscheid">' + escH(K.k[e.von].name) + ' trifft ' + escH(zi.name) + ' für ' + e.schaden + ' Schaden. ' + escH(zi.spieler.name) + ': Manaschild auslösen?'
+      + '<div class="bar"><button class="wurf-btn" id="schildJa"' + dis + '>Manaschild auslösen</button><button class="mini-btn" id="schildNein"' + dis + '>Nicht auslösen</button></div></div>';
+  } else $('entscheid').innerHTML = '';
+}
 function knoepfe() {
   var p = S.partie, K = aktKampf(), h = '';
   if (p.phase === 'aufstellung') h = '<button class="wurf-btn" id="kLos">Offiziere auslosen</button>';
   else if (p.phase === 'kampf' && K && !K.k.feld) h = '<button class="wurf-btn" id="kFeld">Kampffeld auslosen</button> <span class="lbl" style="color:#9aa4b2">oder Feld auf dem Brett antippen</span>';
   else if (p.phase === 'kampf' && K) h = (K.k.runde === 0 ? '<button class="mini-btn" id="kFeld">Feld neu auslosen</button> ' : '') + '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
-  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
+  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>' + (S.kalleAus ? 'Moment …' : 'Kalle kommentiert noch …') + '</button>';
   else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">' + (K && K.nr === 1 ? 'Weiter zu Kampf 2' : 'Weiter zum Finale') + '</button>';
   else if (p.phase === 'ende') h = '<span style="font-size:15px">' + partieEndeText(p) + '</span>';
   h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
   $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
-  var L = p.lauf;
-  if (L && L.offen && L.offen.manaschildMoeglich && L.offen.schild == null && K) {
-    var zi = K.k[L.offen.ziel];
-    $('entscheid').innerHTML = '<div class="entscheid">' + escH(K.k[L.offen.von].name) + ' trifft ' + escH(zi.name) + ' für ' + L.offen.schaden + ' Schaden. ' + escH(zi.spieler.name) + ': Manaschild auslösen?'
-      + '<div class="bar"><button class="wurf-btn" id="schildJa"' + (SPIEL.laeuft ? ' disabled' : '') + '>Manaschild auslösen</button><button class="mini-btn" id="schildNein"' + (SPIEL.laeuft ? ' disabled' : '') + '>Nicht auslösen</button></div></div>';
-  } else $('entscheid').innerHTML = '';
+  entscheidZeigen(p, K);
 }
 function ablaufZeigen() {
   var p = S.partie, schritte = ['Aufstellung', 'Auslosung', 'Kampf 1', 'Kampf 2', 'Finale', 'Ergebnis'], jetzt;
@@ -896,6 +957,9 @@ function alles() {
   $('modusText').textContent = S.modus === 'ganz' ? 'Ganze Partie' : 'Demo mit drei Hauptkämpfen';
   $('wunden').checked = S.wunden !== false;
   $('rosterStand').textContent = S.roster ? ('Roster: ' + S.roster.quelle + (S.roster.stand ? ', Export ' + zeitLokal(S.roster.stand) : '') + ', ' + S.roster.chars.length + ' Figuren. Wird nur gelesen.') : 'Kein Roster geladen. Ohne Roster nur NSC-Werte.';
+  var hn = S.hackerCode && MS_HACKER.lesen(S.hackerCode), ha = codeAktiv();
+  $('codeKnopf').textContent = hn ? 'Hacker-Code ändern' : 'Hacker-Code eingeben';
+  $('codeStand').textContent = (ha ? 'Licht spielt mit ' + ha.wort1 + ' aus dem Hacker-Code.' : '') + ((hn ? S.hackerCode : '') !== (S.codeAktiv || '') ? (hn ? ' Ab der nächsten Partie: ' + hn.wort1 + '.' : ' Ab der nächsten Partie ohne Hacker-Code.') : '');
   SEITEN.forEach(seiteZeigen);
   if (S.modus === 'ganz') { ganzAblauf(); ganzKnoepfe(); } else { ablaufZeigen(); knoepfe(); }
   $('modusDemo').classList.toggle('an', S.modus !== 'ganz'); $('modusGanz').classList.toggle('an', S.modus === 'ganz');
@@ -996,17 +1060,12 @@ function ganzKnoepfe() {
     if (f) h += ' <button class="mini-btn" id="kAbwahl">Abwählen</button>';
     if (!MS_PARTIE.kannZiehen(sp)) h = '<span style="font-size:14px">' + MF.SEITEN[sp.amZug] + ' kann nicht ziehen.</span> <button class="wurf-btn" id="kPassen">Passen</button>';
   } else if (p.phase === 'kampf' && K) h = '<button class="wurf-btn" id="kRunde"' + (SPIEL.laeuft || p.lauf ? ' disabled' : '') + '>' + (K.k.stech ? 'Stechrunde würfeln' : 'Runde ' + (K.k.runde + 1) + ' würfeln') + '</button>';
-  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>Kalle kommentiert noch …</button>';
+  else if (p.phase === 'zwischen' && SPIEL.laeuft) h = '<button class="wurf-btn" disabled>' + (S.kalleAus ? 'Moment …' : 'Kalle kommentiert noch …') + '</button>';
   else if (p.phase === 'zwischen') h = '<button class="wurf-btn" id="kWeiter">Zurück zum Brett</button>';
   else if (p.phase === 'ende') h = '<span style="font-size:15px">' + partieEndeText(p) + '</span>';
   h += ' <button class="mini-btn" id="kZurueck"' + (UNDO.length && !SPIEL.laeuft ? '' : ' disabled') + '>Zurück</button>';
-  $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h);
-  var L = p.lauf;
-  if (L && L.offen && L.offen.manaschildMoeglich && L.offen.schild == null && K) {
-    var zi = K.k[L.offen.ziel];
-    $('entscheid').innerHTML = '<div class="entscheid">' + escH(K.k[L.offen.von].name) + ' trifft ' + escH(zi.name) + ' für ' + L.offen.schaden + ' Schaden. ' + escH(zi.spieler.name) + ': Manaschild auslösen?'
-      + '<div class="bar"><button class="wurf-btn" id="schildJa"' + (SPIEL.laeuft ? ' disabled' : '') + '>Manaschild auslösen</button><button class="mini-btn" id="schildNein"' + (SPIEL.laeuft ? ' disabled' : '') + '>Nicht auslösen</button></div></div>';
-  } else $('entscheid').innerHTML = '';
+  $('arenaKnoepfe').innerHTML = vollKampfLeiste(K, h) + anrufZeile(K);
+  entscheidZeigen(p, K);
 }
 function ganzAblauf() {
   var sp = S.spiel, K = aktKampf(), p = S.partie;
@@ -1025,6 +1084,102 @@ function ganzAblauf() {
   if (f) h += '<div style="margin-top:4px">Gewählt: <b>' + escH(figName(f)) + '</b> auf ' + feldText(f) + ', LP ' + f.lp + '/' + f.lpMax + ', Zug: ' + escH(MF.ZUG[f.fig].text) + '</div>';
   $('losliste').innerHTML = h;
 }
+
+/* ---------- Hacker-Kumpel anrufen (0.14.0, Duke Jera 25.12.2026) ----------
+   Ein Anruf je Partie, nur ganze Partie, nur Licht in seinem Zug. Der Code kommt aus dem Menü und legt auch die Spielwerte von Licht fest. Rechnet in hacker.js. Das Ergebnis ist gespeichert, bevor man es sieht,
+   und „Zurück“ reicht nicht hinter den Anruf. */
+var ANRUF = { offen: false, kumpel: null, uhr: null };
+function anrufSeite() { return S.spiel.amZug; }
+function anrufGeht(K) { return S.modus === 'ganz' && S.spiel.amZug === 'licht' && S.partie.phase === 'kampf' && !!K && !S.anruf && !S.partie.lauf && !SPIEL.laeuft && !R.vorbei(K.k); }
+function anrufZeile(K) {
+  if (S.modus !== 'ganz' || S.partie.phase !== 'kampf' || !K) return '';
+  var hi = K.hilfe, h = '';
+  if (!S.anruf && S.spiel.amZug === 'licht') h = '<button class="anruf-btn" id="kAnruf"' + (anrufGeht(K) ? '' : ' disabled') + '>📞 Hacker-Kumpel anrufen</button>';
+  else if (hi && hi.rest > 0) h = 'Hacker-Kumpel für ' + escH(K.k[hi.s].name) + ': ' + (hi.art === 'ausnutzen' ? 'noch ' + hi.rest + '-mal neu würfeln' : MS_HACKER.FLUESTERN + ' Würfel mehr beim nächsten Angriff');
+  return h ? '<div class="anruf-zeile">' + h + '</div>' : '';
+}
+function anrufKarte(html, cls) { var a = $('anruf'); a.innerHTML = '<div class="anruf-karte' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true">' + html + '</div>'; a.hidden = false; a.scrollTop = 0; ANRUF.offen = true; }
+function anrufZu() { clearTimeout(ANRUF.uhr); ANRUF.offen = false; ANRUF.kumpel = null; $('anruf').hidden = true; $('anruf').innerHTML = ''; }
+function anrufOeffnen() {
+  if (!anrufGeht(aktKampf())) return;
+  ANRUF.kumpel = codeAktiv();
+  if (ANRUF.kumpel) { anrufWahl(); return; }
+  anrufKarte('<h3>📞 Keiner da</h3><p>Erst im Menü den Hacker-Code eingeben. Er gilt ab der nächsten Partie.</p>'
+    + '<button class="mitte" data-anruf="code">Hacker-Code eingeben</button><button class="stark" data-anruf="zu">Weiter spielen</button>');
+}
+/* Fenster aus dem Menü: Code eingeben, ändern oder entfernen. Gilt ab der nächsten Partie. */
+function codeOeffnen() {
+  if (ANRUF.ev) return;   /* ein Hack läuft gerade */
+  anrufKarte('<h3>Hacker-Code</h3><p>Der Code aus Matrix Noir legt fest, wie Licht spielt, statt Roster oder Handeingabe. Derselbe Hacker kommt auch ans Telefon.</p>'
+    + '<label for="hackerCode" class="leise">Hacker-Code</label><input id="hackerCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="04 Spürnase 3 Leisetreter 42 Hexer" value="' + escH(S.hackerCode || '') + '">'
+    + '<p class="fehlt" id="hackerFehlt" hidden>Diesen Code kennt keiner. Er hat sechs Teile, zum Beispiel: 04 Spürnase 3 Leisetreter 42 Hexer</p>'
+    + '<button class="stark" data-anruf="sichern">Übernehmen</button>' + (S.hackerCode ? '<button class="mitte" data-anruf="weg">Code entfernen</button>' : '') + '<button class="mitte" data-anruf="zu">Abbrechen</button>');
+  $('anruf').scrollIntoView({ block: 'nearest' });
+}
+function codeFertig(h) {
+  var frei = S.gestartet && S.partie.phase !== 'ende';
+  if (h) { var q = MS_HACKER.spieler(h, R); }
+  anrufKarte('<h3>' + (h ? escH(h.wort1) + ' spielt für Licht' : 'Code entfernt') + '</h3>'
+    + (h ? '<p>Pool ' + q.pool + ' (AR-Spiele ' + h.ar + ' + ' + R.ATTR_NAMEN.int.name + ' ' + h.intuition + '), Limit ' + q.limit + ', Fortuna ' + q.edgeWert + '. Am Telefon ' + prozent(MS_HACKER.chance(MS_HACKER.wuerfel(h))) + ' Erfolg.</p><p class="leise">Dein Hacker-Code, jetzt mit Magierschach:<br><b style="color:#e3e6ea;font-size:14px">' + escH(S.hackerCode) + '</b></p>' : '<p>Licht spielt wieder mit Roster oder Handeingabe.</p>')
+    + '<p>Gilt ab der nächsten Partie.</p>'
+    + (frei ? '<button class="stark" data-anruf="zu">Laufende Partie weiterspielen</button><button class="mitte" data-anruf="neu">Neue Partie, die laufende verwerfen</button>' : '<button class="stark" data-anruf="neu">Partie starten</button><button class="mitte" data-anruf="zu">Schließen</button>')
+    + (h ? '<button class="mitte" data-anruf="kopieren">Hacker-Code kopieren</button>' : ''));
+}
+function prozent(x) { return Math.round(x * 100) + ' %'; }
+function anrufWahl() {
+  var h = ANRUF.kumpel, K = aktKampf(), seite = anrufSeite(), z = K.k[R.anderer(SK[seite])], n = MS_HACKER.wuerfel(h);
+  var teile = ['Hacken ' + h.hacken, R.ATTR_NAMEN.log.name + ' ' + h.logik]; if (h.gelernt) teile.push('gelernt ' + h.gelernt); if (h.progs.tarnkappe) teile.push('Tarnkappe ' + 2 * h.progs.tarnkappe);
+  anrufKarte('<h3>„Na, verlierst Du gerade?“</h3><p class="leise">' + escH(h.wort1 + ', ' + h.wort2 + ', ' + h.wort3) + '</p>'
+    + '<p><span class="chance">' + prozent(MS_HACKER.chance(n)) + '</span> Erfolg<br><span class="leise">' + teile.join(' + ') + ' = ' + n + ' Würfel gegen ' + MS_HACKER.SPIELWUERFEL + '. Er braucht mehr Treffer als das Spiel.</span></p>'
+    + '<p>Geht es schief, bist Du disqualifiziert, und ' + MF.SEITEN[MS_PARTIE.anderer(seite)] + ' gewinnt die Partie.</p>'
+    + MS_HACKER.tricks(h).map(function (t) { var leer = t.key === 'hammer' && z.lp <= 1; return '<button data-anruf="hack" data-trick="' + t.key + '"' + (leer ? ' disabled' : '') + '><b>' + t.name + '</b><small>' + (leer ? escH(z.name) + ' hat nur noch 1 LP, das bringt nichts' : t.text) + '</small></button>'; }).join('')
+    + '<button class="mitte" data-anruf="zu">Auflegen, doch lieber ehrlich</button>');
+}
+function anrufHack(key) {
+  var K = aktKampf(), h = ANRUF.kumpel; if (!h || !anrufGeht(K)) { anrufZu(); return; }
+  var t = MS_HACKER.tricks(h).filter(function (x) { return x.key === key; })[0]; if (!t) return;
+  var seite = anrufSeite(), s = SK[seite], zs = R.anderer(s), z = K.k[zs], w = MS_HACKER.hack(h, Math.random), ev = null;
+  UNDO = [];
+  S.anruf = { seite: seite, trick: key, ok: w.ok };
+  prot('  ANRUF: ' + MF.SEITEN[seite] + ' ruft den Hacker-Kumpel an (' + h.wort1 + ', ' + h.wort2 + ', ' + h.wort3 + '), Trick ' + t.name + ': ' + w.treffer + ' Treffer gegen ' + w.gegen + ' des Spiels, ' + (w.ok ? 'gelungen.' : 'erwischt.'));
+  if (!w.ok) {
+    var sg = MS_PARTIE.disqualifiziert(S.spiel, seite).sieger;
+    K.k.sieger = zs; K.k.ende = 'disq'; K.sieger = sg;
+    S.partie.phase = 'ende'; S.partie.sieger = sg; S.partie.disq = seite;
+    prot('PARTIE: ' + MF.SEITEN[seite] + ' ist wegen Betrug disqualifiziert, ' + MF.SEITEN[sg] + ' gewinnt.');
+    ev = { art: 'partie', hack: 'disq', sieger: sg };
+  } else if (key === 'hammer') {
+    var vor = z.lp; z.lp = MS_HACKER.hammerLp(z.lp); prot('  Hammer: ' + z.name + ' verliert ' + (vor - z.lp) + ' LP, jetzt ' + z.lp + '/' + z.lpMax + '.');
+    ev = { art: 'treffer', hack: 'hammer', s: s, z: zs, schaden: vor - z.lp, lp: { a: K.k.a.lp, b: K.k.b.lp } };
+  } else {
+    K.hilfe = { s: s, art: key, rest: key === 'ausnutzen' ? t.mal : 1 };
+    ev = { art: 'edge', hack: 'hack', s: s };
+  }
+  speichern(); ANRUF.ev = ev;
+  anrufKarte('<h3>Er ist dran …</h3><p class="leise">Dein Kumpel</p>' + wuerfelReihe(w.ich) + '<p>' + w.treffer + ' Treffer</p><p class="leise">Das Spiel</p>' + wuerfelReihe(w.spiel) + '<p>' + w.gegen + ' Treffer</p>');
+  ANRUF.uhr = setTimeout(function () {
+    if (!w.ok) { anrufKarte('<p>Du bist erwischt worden und wirst disqualifiziert wegen Betrug.</p><button class="mitte" data-anruf="fertig">Schließen</button>', 'erwischt'); return; }
+    anrufKarte('<h3>„Drin. Hat keiner gemerkt.“</h3><p><b>' + t.name + ':</b> ' + (key === 'hammer' ? escH(z.name) + ' verliert ' + ev.schaden + ' LP' : t.text) + '.</p>'
+      + '<button class="stark" data-anruf="fertig">Weiter spielen</button>');
+  }, 2600);
+}
+function anrufKlick(was, knopf) {
+  if (was === 'zu') anrufZu();
+  else if (was === 'code') codeOeffnen();
+  else if (was === 'neu') { anrufZu(); starten('ganz'); }
+  else if (was === 'weg') { S.hackerCode = ''; speichern(); alles(); codeFertig(null); }
+  else if (was === 'sichern') {
+    var h = MS_HACKER.lesen($('hackerCode').value); if (!h) { $('hackerFehlt').hidden = false; return; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    S.hackerCode = MS_HACKER.code(h); speichern(); alles(); codeFertig(h);
+  } else if (was === 'hack') anrufHack(knopf.getAttribute('data-trick'));
+  else if (was === 'fertig') { var ev = ANRUF.ev; ANRUF.ev = null; anrufZu(); if (ev && ev.lp) SPIEL.lp = ev.lp; alles(); if (ev) abspielen([ev]); }
+  else if (was === 'kopieren') {
+    var gut = function () { knopf.textContent = 'Kopiert'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(S.hackerCode).then(gut, function () { knopf.textContent = 'Bitte von Hand kopieren'; }); else knopf.textContent = 'Bitte von Hand kopieren';
+  }
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'hackerCode') { e.preventDefault(); anrufKlick('sichern'); } });
 
 /* ---------- Ereignisse der Bedienung ---------- */
 document.addEventListener('change', function (ev) {
@@ -1055,9 +1210,13 @@ document.addEventListener('click', function (ev) {
   else if (t.id === 'kZurueck') zurueck();
   else if (t.id === 'schildJa') schildEntscheid(true);
   else if (t.id === 'schildNein') schildEntscheid(false);
+  else if (t.id === 'neuJa' || t.id === 'neuNein') neuEntscheid(t.id === 'neuJa');
+  else if (t.id === 'kAnruf') anrufOeffnen();
+  else if (t.hasAttribute('data-anruf')) anrufKlick(t.getAttribute('data-anruf'), t);
   else if (t.hasAttribute('data-special') && K) { var s = t.getAttribute('data-special'); K.ans[s].special = !K.ans[s].special; speichern(); alles(); }
   else if (t.hasAttribute('data-edge') && K) { var s2 = t.getAttribute('data-edge'); K.ans[s2].edge = !K.ans[s2].edge; speichern(); alles(); }
 });
+$('codeKnopf').onclick = codeOeffnen;
 $('rosterKnopf').onclick = function () { $('rosterDatei').click(); };
 function dateiLesen(d) { var r = new FileReader(); r.onload = function () { var o = null; try { o = JSON.parse(r.result); } catch (e) {} if (!o) { $('rosterStand').textContent = 'Keine gültige JSON-Datei.'; return; } rosterSetzen(o, d.name); }; r.readAsText(d); }
 $('rosterDatei').onchange = function () { if (this.files && this.files[0]) dateiLesen(this.files[0]); this.value = ''; };
@@ -1066,6 +1225,7 @@ var drop = $('drop');
 ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('ueber'); }); });
 drop.addEventListener('drop', function (e) { var d = e.dataTransfer.files && e.dataTransfer.files[0]; if (d) dateiLesen(d); });
 $('edgeReset').onclick = function () { if (confirm('Fortuna-Verbrauch aller Spieler auf 0 setzen?')) { S.edgeVerbraucht = {}; speichern(); alles(); } };
+$('kalleSchalter').onclick = function () { S.kalleAus = !S.kalleAus; KALLE.zuletzt = null; speichern(); tickerZeigen(); alles(); };
 $('neuePartie').onclick = function () { if (confirm('Neue Partie? Die laufende wird verworfen (Aufstellung bleibt).')) { neuStart(S.modus); } };
 /* 0.12.0: Startschirm. Ganze Partie ist Standard, auf dem Handy geht es gleich ins Vollbild. */
 function starten(modus) {
@@ -1075,6 +1235,8 @@ function starten(modus) {
 function neuStart(modus) {
   S.gestartet = true;
   S.modus = modus; S.protokoll = []; S.ticker = ''; UNDO = [];
+  S.anruf = null; anrufZu();   /* ein Anruf je Partie (Duke Jera 25.12.) */
+  S.codeAktiv = S.hackerCode && MS_HACKER.lesen(S.hackerCode) ? S.hackerCode : '';   /* ein neuer Code gilt erst ab hier */
   S.edgeVerbraucht = {};   /* Edge zählt pro Partie (Duke Jera 13.12.): jede neue Partie mit vollen Punkten */
   if (modus === 'ganz') { S.spiel = MS_PARTIE.neuesSpiel(); S.partie = brettPartie(); prot('Ganze Partie: je Seite 7 Soldaten, 6 Offiziere, 1 Zauberer. Licht beginnt.'); tick(fuell(zieh(TXT.amZug), { seite: 'Licht' })); }
   else { S.spiel = null; S.partie = neuePartie(); }
