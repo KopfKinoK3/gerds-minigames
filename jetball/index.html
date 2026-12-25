@@ -21,9 +21,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:var(-
 .bar{width:min(380px,70vw);height:6px;background:#1c2a33;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--opp));transition:width .2s}
 .panel{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;background:linear-gradient(180deg,rgba(4,8,12,.25),rgba(4,8,12,.6))}
 .card{background:rgba(8,14,20,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:520px;width:100%;max-height:100%;overflow:auto;padding:clamp(16px,3vw,28px)}
-.title{border-left:6px solid var(--acc);padding-left:14px;margin-bottom:6px}
+.title{margin-bottom:6px}
 .title h1{margin:0;font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:.03em}
-.sub{color:var(--mut);font-size:14px;margin:0 0 16px 20px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
 .row{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;margin:10px 0;font-size:15px}
 .row label{color:#cfd6e0}
 select{background:#16212b;color:var(--fg);border:1px solid #2e3f4d;border-radius:8px;padding:8px;font:inherit;font-size:15px;width:100%}
@@ -35,6 +35,19 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#04161a}
 .help{font-size:13px;color:var(--mut);line-height:1.6;margin-top:14px}
 .help b{color:#dfe5ee}
 .ver{font-size:11px;color:#5f6c78;margin-top:10px}
+/* Schrauber-Kumpel (25.12.2026) */
+input[type=text]{-webkit-user-select:text;user-select:text;touch-action:auto;font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:12px 14px;color:var(--fg);background:#0d161d;border:1px solid #33475a;border-radius:10px}
+button:disabled{opacity:.45;cursor:default}
+.telefon{align-items:flex-start;padding-top:max(16px,env(safe-area-inset-top))}
+#disq{align-items:center}#disq .card{text-align:center}#disq p{font-size:clamp(20px,5.6vw,27px);font-weight:800;line-height:1.3;color:#ff6a5a;margin:4px 0 18px}#disq .btns{justify-content:center}
+body:has(.telefon:not(.hidden)) :is(#hud,#touch,#topbtns,#kalle,#countdown,#bt){opacity:0!important;pointer-events:none!important}
+#b-anruf{width:100%;margin-top:12px}.erkl{font-size:15px;line-height:1.5;color:#cfd6e0;margin:8px 0 12px}.erkl b{color:#fff}.woher{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin:14px 0 0}
+.klein{font-size:13px;color:var(--mut);line-height:1.5;margin:8px 0}
+#an-fehler{color:#ff8a7a;font-size:15px;font-weight:700;min-height:1.4em;margin:8px 0}
+.prog{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;margin-top:10px;padding:12px 14px}
+.prog b{display:block;font-size:19px}.prog small{display:block;font-size:13px;font-weight:500;color:var(--mut)}.prog .pz{font-size:30px;font-weight:900;white-space:nowrap}
+.codezeile{display:block;font-weight:700;-webkit-user-select:text;user-select:text}.codezeile+button{padding:6px 12px;font-size:13px;margin-top:6px}
+body.ohnekalle .kallebox{display:none!important}
 .credits{font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}.credits b{color:#dfe5ee}
 #menu{background:linear-gradient(180deg,rgba(4,8,12,.55),rgba(4,8,12,0) 38%,rgba(4,8,12,0) 70%,rgba(4,8,12,.5));align-items:stretch}
 .startbild{display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;width:100%;height:100%;padding:2vh 0 3vh}
@@ -126,15 +139,29 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#04161a}
   <div class="title"><h1>Optionen</h1></div>
   <div class="row"><label for="s-laenge">Match</label><select id="s-laenge"><option value="lang">3 Chukker</option><option value="kurz">Kurz (1 Chukker)</option></select></div>
   <div class="row"><label for="s-gfx">Grafik</label><select id="s-gfx"><option value="hoch">Hoch (Effekte)</option><option value="handy">Schnell (für ältere Handys)</option></select></div>
-  <div class="chk"><label><input type="checkbox" id="c-sound">Ton</label><label><input type="checkbox" id="c-fps">Bildrate zeigen</label></div>
-  <div class="help"><b>Handy:</b> Pfeiltasten unten lenken, STOP bremst (auch beide Pfeile zusammen), SPURT ist das Special.<br><b>Tastatur:</b> <b>A</b>/<b>D</b> oder Pfeile lenken, <b>Leertaste</b> Spurt, <b>S</b> oder Pfeil runter bremsen, <b>R</b> zurücksetzen, <b>P</b> Pause.<br>Du fährst immer den Hafenhai mit dem Ball. Kommt ein Gegner auf 1 m heran oder bist Du 15 m vor dem Tor, läuft die Zeit langsam: Du hast 15 Sekunden für eine von 3 Optionen, dann wird gewürfelt.</div>
+  <div class="chk"><label><input type="checkbox" id="c-sound">Ton</label><label><input type="checkbox" id="c-fps">Bildrate zeigen</label><label><input type="checkbox" class="c-kalle">Kalle kommentiert</label></div>
+  <div class="help"><b>Handy:</b> Pfeiltasten unten lenken, STOP bremst (auch beide Pfeile zusammen), SPURT ist das Special.<br><b>Tastatur:</b> <b>A</b>/<b>D</b> oder Pfeile lenken, <b>Leertaste</b> Spurt, <b>S</b> oder Pfeil runter bremsen, <b>R</b> zurücksetzen, <b>P</b> Pause.<br>Du fährst immer den Hafenhai mit dem Ball. Kommt ein Gegner auf 1 m heran oder bist Du 15 m vor dem Tor, läuft die Zeit langsam: Du hast 15 Sekunden für eine von 3 Optionen, dann wird gewürfelt.<br><b>Schrauber-Kumpel:</b> Einmal je Partie kannst Du in der Pause Deinen Kumpel anrufen, der sich ins Spiel hackt. Dafür brauchst Du seinen Code. Geht es schief, wirst Du disqualifiziert.</div>
   <div class="credits"><b>Credits</b><br>Spiel: Gerhard Schröder · Grafik-Engine: Kai Heddergott · Bilder (Kalle Hauer, Nixphone 37): Gerhard Schröder<br>Hafenkarte auf Grundlage von OpenStreetMap-Daten, © OpenStreetMap-Mitwirkende, Lizenz ODbL (openstreetmap.org/copyright)</div>
   <div class="btns"><button class="pri" id="b-optzu">Fertig</button></div>
 </div></div>
 <div id="pause" class="panel hidden"><div class="card pausekarte">
   <div class="title"><h1>Pause</h1></div>
   <div class="btns"><button class="pri" id="b-resume">Weiter</button><button id="b-menu">Hauptmenü</button></div>
+  <button id="b-anruf">Schrauber-Kumpel anrufen</button>
+  <div class="chk" style="margin-bottom:0"><label><input type="checkbox" class="c-kalle">Kalle kommentiert</label></div>
 </div></div>
+<div id="anruf" class="panel telefon hidden"><div class="card">
+  <div class="title"><h1>Kumpel anrufen</h1></div>
+  <div id="an-eins"><p class="erkl"><b>Dein Kumpel ist Hacker.</b> Einmal pro Partie kann er sich ins Spiel hacken und Dir helfen: mit Extraschub oder indem ein Gegner kurz stehen bleibt. Wird er erwischt, wirst Du disqualifiziert.</p>
+    <input type="text" id="an-code" aria-label="Code von Deinem Kumpel" placeholder="Code von Deinem Kumpel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <div id="an-fehler" role="alert"></div>
+    <div class="btns" style="margin-top:0"><button class="pri" id="an-los">Anrufen</button><button class="an-zurueck">Zurück</button></div>
+    <p class="erkl woher"><b>Woher kommt der Code?</b> Jetball ist ein Joint Game aus Blackrock 2036. In Matrix Noir (kommt noch) spielst Du den Hacker, am Ende bekommst Du seinen Code. Darin steht, was er kann. Hier rufst Du ihn damit an. Der Code hat sechs Teile mit Leerzeichen dazwischen.</p></div>
+  <div id="an-zwei" class="hidden"><p class="klein" id="an-wer"></p><div id="an-progs"></div>
+    <p class="klein">Die Zahl ist die Chance, dass es klappt. Sonst fliegst Du raus.</p>
+    <div class="btns" style="margin-top:0"><button class="an-zurueck">Lieber nicht</button></div></div>
+</div></div>
+<div id="disq" class="panel telefon hidden"><div class="card"><p>Du bist erwischt worden und wirst disqualifiziert wegen Betrug.</p><div class="btns"><button class="pri" id="b-disq">Hauptmenü</button></div></div></div>
 <div id="bt" class="hidden"><div class="box"><h2 id="bt-titel"></h2><div class="bonus" id="bt-bonus"></div><div class="zeit"><i id="bt-zeit"></i></div><div id="bt-opts"></div>
 <div id="bt-wurf" class="hidden"><p class="ergtitel" id="bw-titel"></p><div id="bw-wuerfel"></div><p id="bw-zeilen"></p><button id="b-edge" class="hidden">Dusel einsetzen (1 × pro Chukker): Fehlwürfe neu würfeln</button></div></div></div>
 <div id="kalle" class="aus oben"><canvas width="208" height="208"></canvas><div><div class="name"></div><div class="text"></div></div></div>
@@ -724,7 +751,7 @@ const AUD = {
 // =====================================================================
 // JETBALL (ab hier neu, Sprint 2)
 // =====================================================================
-const VERSION = '0.6.2 (Credits, 15.12.2026)';
+const VERSION = '0.7.1 (Kumpel erklärt, 25.12.2026)';
 const WX = { cloud: 0.55, rain: 0, wet: 0 };
 LIGHT.ruhr = { sun: [-0.5, 0.62, 0.42], sunCol: [0.98, 0.94, 0.86], sky: [0.52, 0.57, 0.65], gnd: [0.3, 0.29, 0.27], fog: [0.72, 0.75, 0.79], zen: [0.32, 0.45, 0.64], tun: [0.6, 0.55, 0.5], fogD: 0.0011 };
 LT = LTBASE = LIGHT.ruhr;
@@ -1063,7 +1090,7 @@ function homePos(b) {
 function kickoff() {
   for (const b of G.bikes) {
     const p = homePos(b); b.x = p[0]; b.z = p[1]; b.yaw = b.side > 0 ? F.yawAtt : wrapAng(F.yawAtt + PI);
-    b.vx = b.vz = 0; b.steer = 0; b.spT = 0; b.cd = 0; b.down = 0; b.hookT = 0; b.hookOn = null; b.roll = 0; b.stuckT = 0;
+    b.vx = b.vz = 0; b.steer = 0; b.spT = 0; b.cd = 0; b.down = 0; b.hookT = 0; b.hookOn = null; b.roll = 0; b.stuckT = 0; b.aus = 0;
   }
   ballReset(); G.waves = []; G.msgs = []; G.cam.cpos = null; resetMotion();
 }
@@ -1131,6 +1158,7 @@ const M = { aktiv: false };
 const uhrText = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 // Kalle Hauer als große Tafel: oben im Spiel, groß in der Mitte nach Toren und im Zeitsprung
 function kalle(text, art, ton) {
+  if (!SET.kalle) { kalleAus(); return; }
   const el = $('kalle'); el.className = (art || 'oben') + (ton ? ' ' + ton : '');
   el.querySelector('.text').textContent = text; el.querySelector('.name').textContent = NAMEN.kommentator + ' · ' + NAMEN.sender;
   M.ticker = { text, t: art === 'mitte' ? 99 : 3.5 };
@@ -1152,9 +1180,9 @@ function startMatch(kurz) {
   for (const r of Object.keys(ROLLE)) G.bikes.push(makeBike(TEAM.heim, 1, r, false));
   for (const r of Object.keys(ROLLE)) G.bikes.push(makeBike(TEAM.gast, -1, r, false));
   setPlayer(G.bikes.find(b => b.side > 0 && b.rolle === 'stuermer'));
-  Object.assign(M, { aktiv: true, chukker: 1, chukkerMax: kurz ? 1 : 3, sturm: 0, uhr: 0, phase: 'sturm', sturmT: 0, cooldown: 0, edge: 1, wuerfe: [], hg: [0, 0], eigene: 0, endeT: 0, sprungT: 0, ticker: null, kranT: 0, letzteSzene: null, bt: null, edgeGenutzt: 0 });
+  Object.assign(M, { aktiv: true, chukker: 1, chukkerMax: kurz ? 1 : 3, sturm: 0, uhr: 0, phase: 'sturm', sturmT: 0, cooldown: 0, edge: 1, wuerfe: [], hg: [0, 0], eigene: 0, endeT: 0, sprungT: 0, ticker: null, kranT: 0, letzteSzene: null, bt: null, edgeGenutzt: 0, anruf: null, hackSchub: 0 });
   G.score = [0, 0]; G.state = 'play'; G.paused = false; G.msgs = []; G.t = 0;
-  for (const id of ['menu', 'optionen', 'pause', 'mpause', 'bericht', 'sprung']) $(id).classList.add('hidden');
+  for (const id of ['menu', 'optionen', 'pause', 'mpause', 'bericht', 'sprung', 'anruf', 'disq']) $(id).classList.add('hidden');
   $('topbtns').classList.remove('hidden');
   kalle(pick(SPRUCH.start));
   startSturm(true);
@@ -1187,13 +1215,13 @@ function zeitsprung() {
   M.phase = 'sprung'; G.timeScale = 1; M.kranT = 0; G.msgs = [];
   const von = M.uhr, ziel = MATCH.chukkerSek * M.sturm / MATCH.sturmMax;
   M.uhr = Math.max(M.uhr, ziel);
-  const zeilen = [];
+  const zeilen = [], s0 = G.score.slice();
   for (const side of [1, -1]) if (rnd() < MATCH.hgTor) {
     G.score[side > 0 ? 0 : 1]++; M.hg[side > 0 ? 0 : 1]++;
     zeilen.push(pick(side > 0 ? SPRUCH.hgHeim : SPRUCH.hgGast).replace('%s', G.score[0] + ':' + G.score[1]));
   }
   if (!zeilen.length) zeilen.push(pick(SPRUCH.sprungLeer));
-  $('sp-titel').textContent = 'Zeitsprung ' + uhrText(von) + ' → ' + uhrText(M.uhr) + ' · Chukker ' + M.chukker;
+  $('sp-titel').textContent = 'Zeitsprung ' + uhrText(von) + ' → ' + uhrText(M.uhr) + ' · Chukker ' + M.chukker + (!SET.kalle && (G.score[0] !== s0[0] || G.score[1] !== s0[1]) ? ' · Zwischendurch: Haie ' + (G.score[0] - s0[0]) + ', Docker ' + (G.score[1] - s0[1]) : '');
   kalle(zeilen.join(' '), 'mitte');
   $('sp-stand').textContent = 'Hafenhaie ' + G.score[0] + ' : ' + G.score[1] + ' Docker';
   $('sprung').classList.remove('hidden');
@@ -1227,11 +1255,15 @@ function bericht() {
   const st = statistik(), d = G.score[0] - G.score[1];
   $('rb-stand').textContent = 'Hafenhaie ' + G.score[0] + ' : ' + G.score[1] + ' Docker';
   kalleAus(); $('rb-kalle').textContent = pick(d > 0 ? SPRUCH.sieg : d < 0 ? SPRUCH.niederlage : SPRUCH.remis);
+  const kc = kumpelLesen(SET.code); if (kc && SET.code !== kc.neu) { SET.code = kc.neu; saveSet(); }
   $('rb-liste').innerHTML = [
     ['Deine Tore', M.eigene], ['Tore im Zeitraffer', 'Haie ' + M.hg[0] + ', Docker ' + M.hg[1]],
     ['Würfe', st.n + ' (' + st.e + ' Erfolge, ' + st.p + (st.p === 1 ? ' Fehlschlag' : ' Fehlschläge') + (st.k ? ', davon ' + st.k + (st.k === 1 ? ' Katastrophe' : ' Katastrophen') : '') + ')'], [DUSEL + ' genutzt', M.edgeGenutzt + ' von ' + M.chukkerMax],
     ['Bester Wurf', st.best ? st.best.erfolge + ' Erfolge, ' + st.best.option + ' (' + ROLLE[st.best.rolle].kurz + ', C' + st.best.chukker + ' ' + st.best.uhr + ')' : 'keiner'],
+    ...(M.anruf ? [['Kumpel angerufen', ({ ausnutzen: 'Ausnutzen', hammer: 'Hammer', ohne: 'ohne Programm' })[M.anruf.prog] + ', geklappt']] : []),
+    ...(kc ? [['Code Deines Kumpels', '<span class="codezeile">' + kc.neu + '</span><button id="b-kopie" data-code="' + kc.neu + '">Kopieren</button>']] : []),
   ].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+  if (kc) $('b-kopie').onclick = e => codeKopieren(e.currentTarget);
   $('bericht').classList.remove('hidden');
   try { localStorage.setItem('jetball-letzte-partie', JSON.stringify({ stand: G.score, wuerfe: M.wuerfe, datum: new Date().toISOString() })); } catch (e) { }
 }
@@ -1245,6 +1277,73 @@ function protokollHTML() {
     '<span>' + w.erfolge + ' Erfolg' + (w.erfolge === 1 ? '' : 'e') + (w.patzer ? (w.erfolge === 0 ? ', Katastrophe' : ', Fehlschlag') : '') + ' → ' + (w.erfolg ? 'geschafft' : 'misslungen') + '</span></div>').join('');
 }
 function zeigeProtokoll(ziel) { const el = $(ziel); el.innerHTML = protokollHTML(); el.classList.toggle('hidden'); }
+
+// ---------- Schrauber-Kumpel anrufen (Entscheide 25.12.2026) ----------
+// Code-Format wie in Matrix Noir: Pfad, Wort 1, AR-Spiele, Wort 2, Programmzahl, Wort 3. Neue Programme nur hinten anhängen.
+const SPIELNR = '02';   // Magierschach 01, Jetball 02, Matrix-Biker 03, Matrix Noir 04
+const KUMPEL = {
+  wort1: [['Dietrich', 5], ['Spürnase', 4], ['Dickschädel', 4]],                  // Logik
+  wort2: [['Leisetreter', 6], ['Raufbold', 5], ['Bücherwurm', 4]],                // Hacken
+  wort3: ['Grünschnabel', 'Tastenfuchs', 'Glückskind', 'Hexer', 'Sonntagskind', 'Legende'],   // jeder zweite: +2 Würfel
+  progs: [['schmoeker', 2], ['toolbox', 3], ['tarnkappe', 3], ['ausnutzen', 3], ['krypta', 2], ['hammer', 2]],
+};
+const HACK = { basis: 50, normal: 10, jeWuerfel: 5, tarnkappe: [0, 15, 25], schub: [3, 6, 10], hammer: 5 };
+const glatt = x => x.normalize('NFC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+function kumpelLesen(text) {
+  const t = glatt(String(text || '')).split(/[^a-z0-9]+/).filter(Boolean); if (t.length !== 6) return null;
+  const [pfad, w1, ar, w2, pr, w3] = t, K = KUMPEL, max = K.progs.reduce((m, x) => m * x[1], 1);
+  const a = K.wort1.findIndex(e => glatt(e[0]) === w1), b = K.wort2.findIndex(e => glatt(e[0]) === w2), c = K.wort3.findIndex(e => glatt(e) === w3);
+  if (a < 0 || b < 0 || c < 0 || !/^(\d\d)+$/.test(pfad) || !/^[234]$/.test(ar) || !/^\d+$/.test(pr) || +pr >= max) return null;
+  const progs = {}; let n = +pr; for (const [k, st] of K.progs) { progs[k] = n % st; n = Math.floor(n / st); }
+  const pool = K.wort1[a][1] + K.wort2[b][1] + (c % 2 ? 2 : 0);
+  const chance = HACK.basis + (pool - HACK.normal) * HACK.jeWuerfel + HACK.tarnkappe[progs.tarnkappe];
+  const wege = pfad.match(/../g); if (!wege.includes(SPIELNR)) wege.push(SPIELNR);
+  const rest = [K.wort1[a][0], ar, K.wort2[b][0], +pr, K.wort3[c]].join(' ');
+  return { worte: [K.wort1[a][0], K.wort2[b][0], K.wort3[c]], progs, pool, chance, code: pfad + ' ' + rest, neu: wege.join('') + ' ' + rest };
+}
+let anrufer = null;
+const anrufGeht = () => M.aktiv && !M.anruf && ['countdown', 'sturm', 'bullet', 'wurf'].includes(M.phase);
+function anrufKnopf() { const b = $('b-anruf'); b.disabled = !anrufGeht(); b.textContent = M.anruf ? 'Kumpel schon angerufen' : 'Schrauber-Kumpel anrufen'; }
+function anrufAuf() {
+  if (!anrufGeht()) return;
+  $('pause').classList.add('hidden'); $('anruf').classList.remove('hidden'); $('an-eins').classList.remove('hidden'); $('an-zwei').classList.add('hidden');
+  $('an-code').value = SET.code || ''; $('an-fehler').textContent = '';
+}
+function anrufZu() { $('an-code').blur(); $('anruf').classList.add('hidden'); $('pause').classList.remove('hidden'); anrufKnopf(); }
+function anrufCode() {
+  anrufer = kumpelLesen($('an-code').value);
+  if (!anrufer) { $('an-fehler').textContent = 'Kein Anschluss unter diesem Code.'; return; }
+  $('an-code').blur(); SET.code = anrufer.code; saveSet();
+  const g = anrufer.progs, wahl = [], tk = g.tarnkappe;
+  if (g.ausnutzen) wahl.push(['ausnutzen', 'Ausnutzen', 'Extraschub, ' + HACK.schub[g.ausnutzen] + ' Sekunden']);
+  if (g.hammer) wahl.push(['hammer', 'Hammer', 'Der nächste Gegner steht ' + HACK.hammer + ' Sekunden still']);
+  if (!wahl.length) wahl.push(['ohne', 'Ohne Programm', 'Kurzer Extraschub, ' + HACK.schub[0] + ' Sekunden']);
+  $('an-wer').textContent = 'Am Apparat: ' + anrufer.worte.join(', ') + '. „Soll ich mich mal reinhängen?“' + (tk ? ' Tarnkappe läuft mit.' : '');
+  $('an-progs').innerHTML = wahl.map(w => '<button class="prog" data-p="' + w[0] + '"><span><b>' + w[1] + '</b><small>' + w[2] + '</small></span><span class="pz">' + anrufer.chance + ' %</span></button>').join('');
+  $('an-progs').querySelectorAll('button').forEach(b => b.onclick = () => anrufHack(b.dataset.p));
+  $('an-eins').classList.add('hidden'); $('an-zwei').classList.remove('hidden');
+}
+function anrufHack(prog, wurf) {
+  if (!anrufer || !anrufGeht()) return;
+  const ok = (wurf != null ? wurf : Math.random() * 100) < anrufer.chance;
+  M.anruf = { prog, ok }; $('anruf').classList.add('hidden');
+  if (!ok) { disqualifiziert(); return; }
+  if (prog === 'hammer') {
+    const [o] = nearest(G.player, G.bikes.filter(x => x.side < 0 && !x.down));
+    if (o) { o.aus = HACK.hammer; o.spT = 0; o.hookT = 0; fxSplash(o.x, o.z, 5); msg('Hammer! ' + o.R.name + ' steht still', 2, '#9fe8a0'); }
+  } else { M.hackSchub = HACK.schub[prog === 'ausnutzen' ? anrufer.progs.ausnutzen : 0]; msg('Extraschub vom Kumpel!', 2, '#9fe8a0'); }
+  AUD.beep(880, 0.12); togglePause(false);
+}
+function disqualifiziert() {
+  M.phase = 'ende'; M.letzteSzene = { x: ball.x, z: ball.z }; M.kranT = 0; M.bt = null; G.timeScale = 1; G.paused = false; G.msgs = []; kalleAus();
+  for (const id of ['pause', 'bt', 'touch', 'topbtns', 'countdown', 'sprung']) $(id).classList.add('hidden');
+  pfiff(); $('disq').classList.remove('hidden');
+}
+function codeKopieren(b) {
+  const x = b.dataset.code, fertig = () => { b.textContent = 'Kopiert'; };
+  const alt = () => { const t = document.createElement('textarea'); t.value = x; t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0;-webkit-user-select:text;user-select:text'; document.body.append(t); t.select(); t.setSelectionRange(0, x.length); const ok = document.execCommand('copy'); t.remove(); if (ok) fertig(); };
+  if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(x).then(fertig, alt); else alt();
+}
 
 // ---------- Bullet Time ----------
 // Wahrscheinlichkeit: mindestens sw Erfolge (5 oder 6) und kein Fehlschlag (mehr als die Hälfte Einsen; Katastrophe = Fehlschlag ohne Erfolg)
@@ -1266,7 +1365,7 @@ function bonusTor(p) {
   const B = [], gi = goalInfo(p), tw = G.bikes.find(o => o.side !== p.side && o.rolle === 'torwart');
   if (p.sp > 0.7 * p.C.vmax) B.push(['Tempo', 1]);
   if (gi.d < 10) B.push(['nah dran', 1]);
-  if (!tw || tw.down || Math.abs(fieldST(tw.x, tw.z)[1]) > 2) B.push(['Torwart aus Position', 1]);
+  if (!tw || tw.down || tw.aus > 0 || Math.abs(fieldST(tw.x, tw.z)[1]) > 2) B.push(['Torwart aus Position', 1]);
   if (M.frei) B.push(['freigespielt', 2]);
   if (p.spT > 0 || p.boostT > 0) B.push(['Spurt', 1]);
   return B;
@@ -1297,7 +1396,7 @@ function bulletStart(art, gegner) {
   } else {
     B = bonusTor(p);
     const tw = G.bikes.find(o => o.side !== p.side && o.rolle === 'torwart'), [ts, tt] = tw ? fieldST(tw.x, tw.z) : [0, 9];
-    const nah = tw && !tw.down && Math.abs(tt) < 2 && Math.abs(ts - F.L / 2) < 5, m = besterMitspieler(p, true);
+    const nah = tw && !tw.down && !(tw.aus > 0) && Math.abs(tt) < 2 && Math.abs(ts - F.L / 2) < 5, m = besterMitspieler(p, true);
     titel = 'Torchance aus ' + Math.round(goalInfo(p).d) + ' m';
     opts.push({ id: 'scharf', ok: 'Tor', fail: 'abgewehrt, Sturm vorbei', name: 'Scharf schießen', probe: 'N', sw: 4, info: 'Torwart egal' });
     opts.push({ id: 'platz', ok: 'Tor', fail: 'gehalten, Sturm vorbei', name: 'Platziert schießen', probe: 'N', sw: 3 + (nah ? 1 : 0), info: nah ? 'Torwart steht gut +1' : '', std: true });
@@ -1375,7 +1474,7 @@ function bulletFolge() {
       kick(p, q[0], q[1], BALL.schuss + 4, 0.8); ball.sicher = true; for (const b of G.bikes) ball.sperre.set(b, G.t + 3);
       msg('Schuss!', 0.9, '#ffd24a');
     } else {
-      if (tw && !tw.down) { kick(p, tw.x, tw.z, BALL.schuss, 0.8); ball.zwang = tw; for (const b of G.bikes) if (b !== tw) ball.sperre.set(b, G.t + 3); msg(o.id === 'scharf' ? 'Abgewehrt!' : 'Gehalten!', 1.2, rgb(TEAM.gast.a)); }
+      if (tw && !tw.down && !(tw.aus > 0)) { kick(p, tw.x, tw.z, BALL.schuss, 0.8); ball.zwang = tw; for (const b of G.bikes) if (b !== tw) ball.sperre.set(b, G.t + 3); msg(o.id === 'scharf' ? 'Abgewehrt!' : 'Gehalten!', 1.2, rgb(TEAM.gast.a)); }
       else { const q = fw(F.L / 2 + 1, 4.5); kick(p, q[0], q[1], BALL.schuss, 0.8); msg('Pfosten!', 1.2, '#ff8a3d'); }
     }
   }
@@ -1391,6 +1490,8 @@ function passSpielen(m) {
 // Auslöser prüfen (im Physiktakt)
 function matchStep(dt) {
   if (!M.aktiv) return;
+  // Extraschub vom Kumpel: gilt immer für das Bike, das man gerade fährt
+  if (M.hackSchub > 0 && G.player) { M.hackSchub -= dt; G.player.boostT = Math.max(G.player.boostT || 0, 0.1); }
   if (M.phase === 'sturm') {
     M.uhr = Math.min(MATCH.chukkerSek, M.uhr + dt); M.sturmT += dt; M.cooldown = Math.max(0, M.cooldown - dt); M.torSperre = Math.max(0, (M.torSperre || 0) - dt);
     const p = G.player;
@@ -1401,7 +1502,7 @@ function matchStep(dt) {
       // Torchance: eigene kurze Sperre, nur vor der Torlinie
       const gi = goalInfo(p), ps = fieldST(p.x, p.z)[0];
       if (M.torSperre <= 0 && gi.d < MATCH.torchance && gi.ang < 1.2 && ps < F.L / 2 - 1.5) { M.cooldown = 0; bulletStart('tor'); return; }
-      if (M.cooldown <= 0) for (const o of feinde(p)) { const gap = Math.hypot(o.x - p.x, o.z - p.z) - o.C.r - p.C.r; if (gap < MATCH.bulletAbstand) { bulletStart('zweikampf', o); return; } }
+      if (M.cooldown <= 0) for (const o of feinde(p)) { if (o.aus > 0) continue; const gap = Math.hypot(o.x - p.x, o.z - p.z) - o.C.r - p.C.r; if (gap < MATCH.bulletAbstand) { bulletStart('zweikampf', o); return; } }
     }
   }
 }
@@ -1456,7 +1557,7 @@ const fwdOf = b => [Math.sin(b.yaw), -Math.cos(b.yaw)];
 function feinde(b) { return G.bikes.filter(o => o.side !== b.side && !o.down); }
 
 function special(b) {
-  if (b.cd > 0 || b.spT > 0 || b.down > 0) return false;
+  if (b.cd > 0 || b.spT > 0 || b.down > 0 || b.aus > 0) return false;
   const typ = b.R.special;
   if (b.isPlayer && (typ === 'weitschuss' || typ === 'querdrift')) { b.boostT = SPURT.t; b.cd = 6; msg('Spurt!', 1.0, '#19c3c9'); AUD.beep(660, 0.08); return true; }
   if (typ === 'weitschuss') return false;
@@ -1495,6 +1596,7 @@ function sturz(b, dur, warum) {
 function bikeStep(b, dt) {
   const C = b.C;
   b.schutz = Math.max(0, (b.schutz || 0) - dt); b.boostT = Math.max(0, (b.boostT || 0) - dt);
+  b.aus = Math.max(0, (b.aus || 0) - dt);
   b.spT = Math.max(0, b.spT - dt); b.cd = Math.max(0, b.cd - dt); b.hookT = Math.max(0, b.hookT - dt);
   if (b.hookT <= 0) { b.hookOn = null; b.hookBy = null; }
   const fx = Math.sin(b.yaw), fz = -Math.cos(b.yaw), rx = Math.cos(b.yaw), rz = Math.sin(b.yaw);
@@ -1507,7 +1609,7 @@ function bikeStep(b, dt) {
     if (b.down <= 0) { b.down = 0; b.vx = b.vz = 0; b.schutz = 2; if (b.isPlayer) msg('Wieder drauf', 1.0, '#9fe8a0'); }
     collideStatic(b); return;
   }
-  const inp = b.isPlayer ? Object.assign({ thr: 1 }, G.input) : b.inp;
+  const inp = b.isPlayer ? Object.assign({ thr: 1 }, G.input) : b.aus > 0 ? { steer: 0, brk: 1, thr: 0 } : b.inp;
   b.brk = inp.brk;
   const st = inp.steer;
   b.steer += (st - b.steer) * (1 - Math.exp(-dt / 0.12));
@@ -1725,7 +1827,7 @@ function ballStep(dt) {
   const sp = Math.hypot(ball.vx, ball.vz);
   if (ball.y > WY + 2.3) return;
   for (const b of G.bikes) {
-    if (b.down > 0 || (ball.sperre.get(b) || 0) > G.t) continue;
+    if (b.down > 0 || (b.aus > 0 && b !== ball.zwang) || (ball.sperre.get(b) || 0) > G.t) continue;
     const p = stickPos(b), reach = b.rolle === 'torwart' ? 1.9 : 1.1;
     const d = Math.min(Math.hypot(ball.x - p[0], ball.z - p[1]), Math.hypot(ball.x - b.x, ball.z - b.z) - b.C.r + 0.3);
     if (d > reach) continue;
@@ -1813,7 +1915,7 @@ function carrier(b, dt) {
   if (b.rolle === 'stuermer' && od < 9 && b.cd <= 0) special(b);
 }
 function aiStep(b, dt) {
-  if (b.down > 0) return;
+  if (b.down > 0 || b.aus > 0) return;
   if (ball.holder === b) { carrier(b, dt); stuck(b, dt); return; }
   const h = ball.holder, frei = !h;
   const fb = frei ? ball : h;
@@ -2207,7 +2309,7 @@ function drawLabels(c, V, W, H, s) {
     const p = [b.x, b.y + 2.6, b.z], x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
     if (w <= 0.5) continue;
     const sx = (x / w * 0.5 + 0.5) * W, sy = (1 - (y / w * 0.5 + 0.5)) * H, a = clamp(1.4 - d / 60, 0.35, 1);
-    const tx = b.R.kurz + (b.down > 0 ? ' ✕' : '') + (ball.holder === b ? ' ●' : ''), tw = c.measureText(tx).width + 10 * s;
+    const tx = b.R.kurz + (b.down > 0 ? ' ✕' : b.aus > 0 ? ' AUS' : '') + (ball.holder === b ? ' ●' : ''), tw = c.measureText(tx).width + 10 * s;
     c.globalAlpha = a; c.fillStyle = rgb(b.team.a, 0.9); rrect(sx - tw / 2, sy - 9 * s, tw, 18 * s, 5 * s); c.fill();
     c.fillStyle = b.side > 0 ? '#04161a' : '#1a0a02'; c.fillText(tx, sx, sy + 0.5 * s); c.globalAlpha = 1;
   }
@@ -2258,7 +2360,7 @@ let CV, W = 0, H = 0, HW = 0, HH = 0, lastT = 0, acc = 0, fpsAcc = 0, fpsN = 0;
 const STEP = 1 / 120, KEYS = {}, TOUCH = { l: 0, r: 0, s: 0, b: 0 };
 const $ = id => document.getElementById(id);
 function isTouch() { return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
-let SET = { gfx: 'hoch', sound: true, fps: false, kurz: false };
+let SET = { gfx: 'hoch', sound: true, fps: false, kurz: false, kalle: true, code: '' };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('jetball') || '{}')); } catch (e) { }
 SET.sound = false;   // Ton startet immer aus, wird pro Besuch eingeschaltet
 function saveSet() { try { localStorage.setItem('jetball', JSON.stringify(SET)); } catch (e) { } }
@@ -2279,10 +2381,11 @@ function pollInput() {
   const sb = $('t-s'); if (G.player) sb.classList.toggle('cd', G.player.cd > 0);
 }
 function togglePause(force) {
-  if (G.state !== 'play') return;
+  if (G.state !== 'play' || !$('disq').classList.contains('hidden')) return;
+  if (!$('anruf').classList.contains('hidden')) { anrufZu(); return; }
   const war = G.paused; G.paused = force != null ? force : !G.paused;
   if (G.paused && !war) G.pauseAb = performance.now() - 2000;
-  $('pause').classList.toggle('hidden', !G.paused);
+  $('pause').classList.toggle('hidden', !G.paused); anrufKnopf();
 }
 let SB = { i: -1, t: 0 };
 function sbKalle(neu) {
@@ -2295,8 +2398,9 @@ function feldFahrt(t) {
   const a = t * 0.045 + 2.2, R = 22, c = fw(0, 0), asp = innerWidth / Math.max(1, innerHeight);
   return { pos: [c[0] + Math.cos(a) * R, WY + 5.5, c[1] + Math.sin(a) * R], tgt: [c[0], WY + 2.2, c[1]], up: [0, 1, 0], fov: (asp >= 1 ? 50 : 72) * PI / 180, near: 0.5, far: 6000 };
 }
+function kalleSchalter() { document.body.classList.toggle('ohnekalle', !SET.kalle); document.querySelectorAll('.c-kalle').forEach(c => { c.checked = SET.kalle; }); if (!SET.kalle) kalleAus(); }
 function showMenu() {
-  M.aktiv = false; G.timeScale = 1; for (const id of ['bt', 'sprung', 'mpause', 'bericht', 'countdown']) $(id).classList.add('hidden'); $('kalle').classList.add('aus');
+  M.aktiv = false; G.timeScale = 1; for (const id of ['bt', 'sprung', 'mpause', 'bericht', 'countdown', 'anruf', 'disq']) $(id).classList.add('hidden'); $('kalle').classList.add('aus');
   G.state = 'menu'; G.paused = false; G.bikes = []; G.player = null; G.cam = {};
   // Startbild: beide Teams stehen zum Anstoß bereit, Kalle moderiert an
   for (const r of Object.keys(ROLLE)) G.bikes.push(makeBike(TEAM.heim, 1, r, false));
@@ -2392,6 +2496,11 @@ function boot() {
   $('c-sound').onchange = e => { SET.sound = e.target.checked; if (AUD.on !== SET.sound) { AUD.on = !SET.sound; AUD.toggle(); } saveSet(); };
   $('c-fps').onchange = e => { SET.fps = e.target.checked; saveSet(); };
   $('b-resume').onclick = () => togglePause(false);
+  document.querySelectorAll('.c-kalle').forEach(c => { c.onchange = () => { SET.kalle = c.checked; saveSet(); kalleSchalter(); }; }); kalleSchalter();
+  $('b-anruf').onclick = anrufAuf; $('an-los').onclick = anrufCode; $('b-disq').onclick = () => showMenu();
+  document.querySelectorAll('.an-zurueck').forEach(b => { b.onclick = anrufZu; });
+  $('an-code').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); anrufCode(); } else if (e.key === 'Escape') anrufZu(); });
+  $('an-code').addEventListener('blur', () => scrollTo(0, 0));
   $('b-menu').onclick = () => showMenu();
   $('tb-pause').onclick = () => togglePause();
   bindTouch('t-l', 'l'); bindTouch('t-r', 'r'); bindTouch('t-s', 's'); bindTouch('t-b', 'b');
