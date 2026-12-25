@@ -618,7 +618,7 @@ akte(){zurueck();box(IC.akte+'Deine Hinweise ('+st.pick.length+'/3)'+(st.frage?'
  st.gelesen.forEach(([titel,html])=>{const d=add(document.createElement('details'));d.className='box';d.open=!!st.auf[titel];d.innerHTML='<summary>'+titel+'</summary><div>'+html+'</div>';d.ontoggle=()=>st.auf[titel]=d.open})},
 blackrock(){zurueck();
  const yt='<a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a>';
- box('<b>Blackrock 2036</b><div class="nach">Matrix Noir ist ein Fall aus „Blackrock“, unserer Actual-Play-Pen-and-Paper-Kampagne im Shadowrun-Universum. Essen im Jahr 2036: Konzerne, Magie, Matrix und eine Runde, die sich durch die Schatten schlägt.<br><br>Wir spielen remote, nehmen auf, und ich (SL Gerhard Schröder) mache daraus Folgen, Shorts und kleine Spiele.</div>');
+ box('<b>Blackrock 2036</b><div class="nach">Matrix Noir ist ein Fall aus „Blackrock“, unserer Actual-Play-Kampagne, gespielt mit Würfeln und Figuren am virtuellen Tisch. Essen im Jahr 2036: Konzerne, Magie, Matrix und eine Runde, die sich durch die Schatten schlägt.<br><br>Wir spielen remote, nehmen auf, und ich (SL Gerhard Schröder) mache daraus Folgen, Shorts und kleine Spiele.</div>');
  box('<b>YouTube</b><div class="nach">Alle Folgen, Shorts und die Figuren der Runde.</div>'+yt);
  const link=(u,w)=>'<a href="'+u+'" target="_blank" rel="noopener">▶ '+w+'</a>';
  box('<b>Patreon</b><div class="nach">Unterstütze die Runde und sieh mehr.</div>'+link('https://www.patreon.com/cw/tinytactictales','Tiny Tactic Tales auf Patreon'));
