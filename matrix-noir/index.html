@@ -78,6 +78,8 @@ button.sel{border:2px solid var(--amber)}
 #body:has(.ausweis) .box.ausweis{margin-top:12px} #body:has(.ausweis) .spiele{margin-bottom:14px}
 #body .box.ausweis{background:#14181c;border:2px solid #3df5a0;border-radius:14px;color:#d5e2e8;padding:10px 14px 12px} .ausweis small{font-size:10px;letter-spacing:.3em;color:#3df5a0} .ausweis>b{display:block;font:700 15px/1.45 ui-monospace,Menlo,monospace;margin:5px 0 9px} .ausweis .kopie{display:block;width:100%;background:#3df5a0;color:#04140c;border:0;border-radius:8px;padding:8px;font:700 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
 .spiele{display:flex;justify-content:center;gap:16px} .spiele a{width:130px;background:#000;border:1px solid #1f7a55;border-radius:12px;overflow:hidden;text-align:center;text-decoration:none;color:#3df5a0;padding-bottom:7px} .spiele img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px} .spiele b{display:block;font-size:13px}
+#impLink{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;padding:8px 14px;font-size:12px;color:#6b757c;text-decoration:underline}
+#imp{position:absolute;inset:0;z-index:20;background:#000;color:#c9d2d7;padding:40px 28px 28px;display:flex;flex-direction:column;overflow:auto;font:16px/1.7 -apple-system,Helvetica,sans-serif} #imp h1{color:#7dffb5;margin:0 0 20px} #imp p{margin:0 0 22px} #imp a{color:#3df5a0} #imp button{margin-top:auto;flex-shrink:0;background:#3df5a0;border:0;border-radius:8px;color:#04140c;font:700 15px -apple-system,Helvetica,sans-serif;padding:13px}
 #tour{position:absolute;inset:0;z-index:8}
 #spot{position:absolute;border:3px solid var(--cyan);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.76)}
 #tip{position:absolute;left:0;right:0;padding:0 14px;max-height:100%;overflow:auto}
@@ -284,6 +286,10 @@ function nochmal(spruch=true){st.paused=true;
  btn('Abspann ▸',abspann,'dark oben');
  // Zweimal tippen, damit der Code nicht aus Versehen weg ist
  const n=btn('Neu spielen',()=>{if(w&&!n.dataset.sicher){n.dataset.sicher=1;n.textContent='Code schon kopiert? Nochmal tippen';return}vergessen();neu();go('start')},'neben')}
+// ---- Impressum (Duke 25.12.): liegt als Tafel über der Startseite, damit der Spielstand unberührt bleibt
+function impressum(){const o=document.createElement('div');o.id='imp';
+ o.innerHTML='<h1>Impressum</h1><p>Gerhard Schröder<br>Königsberger Straße 10<br>42549 Velbert</p><p><a href="tel:+491608060361">0160 8060361</a><br><a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p><p><a href="https://www.patreon.com/cw/tinytactictales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf Patreon</a><br><a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a></p>';
+ const b=document.createElement('button');b.textContent='Zurück';b.onclick=()=>o.remove();o.append(b);$('phone').append(o)}
 // ---- Abspann (Duke 25.12.): Knopf unter Code und Links auf der letzten Tafel
 const ROLLEN=[['Der Hacker','Du'],['Frau Schmidt','Franziska Röhrich'],['Büdchen','der Schieber'],['Modem','der Mentor'],['Crow','das Orkmädchen aus Horst'],['Bones','Rebecca-Henriette Schmitt']];
 function abspann(){const o=document.createElement('div');o.id='abspann';
@@ -497,7 +503,8 @@ const MATRIX=['#14181c','#20262c','#37424c','#d5e2e8','#8fa0ab','#3df5a0','#0414
 function male(p){['bg','panel','line','text','muted','amber','auf','cyan','pink'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,p[i]))}
 const V={
 start(){const t=add(document.createElement('div'));t.id='titel';t.innerHTML='<img alt="Café-Nische: ein Hacker aus Netzlinien, gegenüber die Auftraggeberin" src="'+IMG.titel+'"><b>Matrix<span>Noir</span></b><img class="logo" alt="Blackrock 2036" src="'+IMG.logo+'">';
- const g=gemerkt();if(g){btn('Weiterspielen',()=>weiterspielen(g),'dark');btn('Neu beginnen',()=>{vergessen();go('echtzeit')},'neben')}else weiter('echtzeit')},
+ const g=gemerkt();if(g){btn('Weiterspielen',()=>weiterspielen(g),'dark');btn('Neu beginnen',()=>{vergessen();go('echtzeit')},'neben')}else weiter('echtzeit');
+  const i=add(document.createElement('a'));i.id='impLink';i.href='#';i.textContent='Impressum';i.onclick=e=>{e.preventDefault();impressum()}},
 echtzeit(){const e=document.createElement('div');e.id='echtzeit';
  e.innerHTML='<div class="lcd" id="lcd">05:30:00</div><div class="satz">Die folgenden Ereignisse<br>finden in Echtzeit statt.</div><small>Kennst Du noch „24“?<br>Damals war Echtzeit ziemlich cool.</small>';add(e);lauf();
  zitat('<b>Keine Panik.</b><br><br>Fünfeinhalb Stunden reichen locker, um in Ruhe zu lesen. Sie reichen aber nicht für alles. Was Zeit kostet, sind Deine Suchen und Hacks, nicht die paar Seiten Text. Also überleg Dir, wo Du anklopfst.<br><br>Die Uhr läuft bereits. Machst Du Pause, laufen angefangene Recherchen noch zu Ende, dann bleibt sie stehen. Das tut sie auch von selbst, wenn keine Recherche läuft und Du eine Minute lang nichts anrührst.','spaet');
