@@ -290,13 +290,13 @@ function nochmal(spruch=true){st.paused=true;
  // Rückmeldung neben „Neu spielen“ (Duke 25.12.), Zielbeitrag auf Patreon
  const z=add(document.createElement('div'));z.className='fuss2';z.append(n);z.insertAdjacentHTML('beforeend','<a href="'+WIEWARS+'" target="_blank" rel="noopener">Wie war’s? ▸</a>')}
 // ---- Ticken auf der Uhr-Tafel (Duke 25.12.): startet mit dem Tipp auf „Weiter“, endet mit der Tafel
-const WIEWARS='https://www.patreon.com/cw/tinytactictales';
+const WIEWARS='https://www.patreon.com/tinytactictales/posts/matrix-biker-wie-179334990';
 function ticken(){try{const c=new (window.AudioContext||window.webkitAudioContext)();c.resume();
  const t=()=>{const o=c.createOscillator(),g=c.createGain(),a=c.currentTime;o.type='square';o.frequency.value=1700;g.gain.setValueAtTime(.09,a);g.gain.exponentialRampToValueAtTime(.001,a+.04);o.connect(g).connect(c.destination);o.start(a);o.stop(a+.05)};
  t();const i=setInterval(()=>{if(st.view!=='echtzeit'){clearInterval(i);c.close();return}t()},1000)}catch(e){}}
 // ---- Impressum (Duke 25.12.): liegt als Tafel über der Startseite, damit der Spielstand unberührt bleibt
 function impressum(){const o=document.createElement('div');o.id='imp';
- o.innerHTML='<h1>Impressum</h1><p>Gerhard Schröder<br>Königsberger Straße 10<br>42549 Velbert</p><p><a href="tel:+491608060361">0160 8060361</a><br><a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p><p><a href="https://www.patreon.com/cw/tinytactictales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf Patreon</a><br><a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a></p><p class="ds"><b>Datenschutz:</b> Das Spiel setzt keine Cookies und sammelt nichts. Dein Spielstand bleibt auf Deinem Gerät. Beim Laden sieht GitHub, der die Seite ausliefert, Deine IP-Adresse.</p>';
+ o.innerHTML='<h1>Impressum</h1><p>Gerhard Schröder<br>Königsberger Straße 10<br>42549 Velbert</p><p><a href="tel:+491608060361">0160 8060361</a><br><a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p><p><a href="https://www.patreon.com/cw/tinytactictales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf Patreon</a><br><a href="https://www.youtube.com/@TinyTacticTales" target="_blank" rel="noopener">▶ Tiny Tactic Tales auf YouTube</a></p><p class="ds"><b>Datenschutz:</b> Dieses Spiel ist eine reine, statische HTML-Seite. Es erfasst keine Daten und setzt keine Cookies. Dein Spielstand bleibt auf Deinem Gerät. Die Seite liegt derzeit auf einem Server in den USA (GitHub), der beim Aufruf technisch bedingt Deine IP-Adresse verarbeitet.</p>';
  const b=document.createElement('button');b.textContent='Zurück';b.onclick=()=>o.remove();o.append(b);$('phone').append(o)}
 // ---- Abspann (Duke 25.12.): Knopf unter Code und Links auf der letzten Tafel
 const ROLLEN=[['Der Hacker','Du'],['Frau Schmidt','Franziska Röhrich'],['Büdchen','der Schieber'],['Modem','der Mentor'],['Crow','das Orkmädchen aus Horst'],['Bones','Rebecca-Henriette Schmitt']];
