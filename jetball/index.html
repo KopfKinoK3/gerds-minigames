@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:var(-
 .ld-title b{color:var(--acc)}
 #ld-msg{color:var(--mut);font-size:15px}
 .bar{width:min(380px,70vw);height:6px;background:#1c2a33;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--opp));transition:width .2s}
-.panel{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px;background:linear-gradient(180deg,rgba(4,8,12,.25),rgba(4,8,12,.6))}
+.panel{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(max(12px,env(safe-area-inset-top)) + var(--mn,0px)) 12px 12px;background:linear-gradient(180deg,rgba(4,8,12,.25),rgba(4,8,12,.6))}
 .card{background:rgba(8,14,20,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-width:520px;width:100%;max-height:100%;overflow:auto;padding:clamp(16px,3vw,28px)}
 .title{margin-bottom:6px}
 .title h1{margin:0;font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:.03em}
@@ -38,7 +38,7 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#04161a}
 /* Schrauber-Kumpel (25.12.2026) */
 input[type=text]{-webkit-user-select:text;user-select:text;touch-action:auto;font:inherit;font-size:18px;width:100%;box-sizing:border-box;padding:12px 14px;color:var(--fg);background:#0d161d;border:1px solid #33475a;border-radius:10px}
 button:disabled{opacity:.45;cursor:default}
-.telefon{align-items:flex-start;padding-top:max(16px,env(safe-area-inset-top))}
+.telefon{align-items:flex-start;padding-top:calc(max(16px,env(safe-area-inset-top)) + var(--mn,0px))}
 #disq{align-items:center}#disq .card{text-align:center}#disq p{font-size:clamp(20px,5.6vw,27px);font-weight:800;line-height:1.3;color:#ff6a5a;margin:4px 0 18px}#disq .btns{justify-content:center}
 body:has(.telefon:not(.hidden)) :is(#hud,#touch,#topbtns,#kalle,#countdown,#bt){opacity:0!important;pointer-events:none!important}
 #b-anruf{width:100%;margin-top:12px}.rechtlich{display:flex;gap:6px;justify-content:center;margin-top:-6px}.rechtlich button{background:none;border:0;padding:8px 10px;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 4px #000}
@@ -71,7 +71,13 @@ body.ohnekalle .kallebox{display:none!important}
 #t-b.on{background:rgba(255,106,74,.5)}
 #t-s.cd{opacity:.45}
 #touch svg{display:block;pointer-events:none}
-#topbtns{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));z-index:11}
+/* Besuch aus Matrix Noir: Leiste ganz oben, alles andere rückt um --mn nach unten */
+#mn{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(48px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0a1218;border-bottom:1px solid #24404a}
+#mn-uhr{font-size:13px;line-height:1.25;color:#cfd6e0;font-variant-numeric:tabular-nums}#mn-uhr.frei{color:#39ff88;font-weight:700}#mn button{padding:8px 12px;font-size:13px;white-space:nowrap}
+body.mn{--mn:48px}
+#rb-mn{text-align:center;margin:10px 0;padding:10px 12px;border:1px solid #19c3c9;border-radius:10px}#rb-mn small,#rb-mn span{display:block;font-size:14px;color:#cfd6e0}#rb-mn b{display:block;font-size:64px;line-height:1.1;font-weight:900;letter-spacing:.08em;-webkit-user-select:text;user-select:text}
+#neufassung{width:min(420px,94vw);box-sizing:border-box;background:rgba(8,14,20,.92);border:1px solid #33475a;border-radius:12px;padding:10px 12px;font-size:14px;color:#dfe5ee}#neufassung .btns{margin-top:8px;justify-content:center}#neufassung button{padding:8px 14px;font-size:14px}
+#topbtns{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + var(--mn,0px));z-index:11}
 #topbtns button{padding:8px 12px;font-size:14px;background:rgba(8,14,20,.7);border:1px solid rgba(255,255,255,.15)}
 
 #bt{position:fixed;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 12px);z-index:15;display:flex;justify-content:center;padding:0 10px;pointer-events:none;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eee}
@@ -82,11 +88,14 @@ body.ohnekalle .kallebox{display:none!important}
 #bt-opts{display:block}
 .opt{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;width:100%;text-align:left;padding:7px 10px;margin-bottom:5px;border:1px solid #4a4a4a;border-radius:7px;background:#000;color:#eee;font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .opt:last-child{margin-bottom:0}#bt-opts.warte .opt{opacity:.45;transition:none}#bt-opts .opt{transition:opacity .15s}.opt:hover{background:#161616}.opt:disabled{opacity:.35}
-.opt.std{border-color:#ffa64d}
+.opt.std{border-color:#ffa64d}.opt.hack{border-color:#19c3c9}.opt.hack .art{color:#5fd8dc}
+#bt .box{max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px);overflow:auto}
 .opt-kopf{font-weight:700;font-size:clamp(17px,4.6vw,20px);line-height:1.2;margin-bottom:2px}
+/* Kleine iPhones: vier Tafeln passen ohne Scrollen */
+@media (max-height:600px){#bt{top:max(6px,env(safe-area-inset-top))}#bt .box{padding:7px 8px}.opt{padding:5px 8px;margin-bottom:4px}.opt-kopf{font-size:16px}.opt-zeile{font-size:11px;line-height:1.25}.opt .chance{font-size:25px;min-width:56px}}
 /* Querformat am Handy: Startbild kompakt, damit START und die Links ins Bild passen */
-@media (max-height:500px){#menu{padding-top:6px;padding-bottom:max(4px,env(safe-area-inset-bottom))}.startbild{padding:0}.sb-oben{gap:4px}.logo{font-size:54px}.claim{font-size:13px}#sb-kallebox{padding:7px 12px;margin:2px 0 0}#sb-kallebox canvas{width:54px;height:54px}#sb-kallebox .text{font-size:17px}
-.sb-unten{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 16px}.startknopf{font-size:26px;padding:8px 48px}.startbild .ver{margin:0;align-self:center}.rechtlich{margin:0}.recht .card{padding:14px 20px}.recht h1{font-size:26px}.recht p{font-size:14px;line-height:1.45;margin:7px 0}.recht .btns{margin-top:10px}}
+@media (max-height:500px){#menu{padding-top:calc(6px + var(--mn,0px));padding-bottom:max(4px,env(safe-area-inset-bottom))}.startbild{padding:0}.sb-oben{gap:4px}.logo{font-size:54px}.claim{font-size:13px}#sb-kallebox{padding:7px 12px;margin:2px 0 0}#sb-kallebox canvas{width:54px;height:54px}#sb-kallebox .text{font-size:17px}
+.sb-unten{display:grid;grid-template-columns:auto auto;justify-content:center;gap:4px 16px}.startknopf{font-size:26px;padding:8px 48px}.startbild .ver{margin:0;align-self:center}.rechtlich{margin:0}.recht .card{padding:14px 20px}.recht h1{font-size:26px}.recht p{font-size:14px;line-height:1.45;margin:7px 0}.recht .btns{position:sticky;bottom:-14px;margin:8px 0 -14px;padding:8px 0 12px;background:#0a1118}}
 @media (max-height:500px){#bt{top:max(6px,env(safe-area-inset-top))}#bt .box{max-height:calc(100vh - 12px);overflow:auto;padding:7px 10px}#bt h2{font-size:14px}.opt{padding:5px 10px;margin-bottom:4px}.opt-kopf{font-size:18px}}
 .opt .art{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#777;margin-right:6px}
 .opt .stdtag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#ffa64d;margin-left:6px}
@@ -110,12 +119,12 @@ body.ohnekalle .kallebox{display:none!important}
 #sprung .tipp{font-size:11px;color:#777;margin-top:6px}
 #kalle{position:fixed;left:50%;z-index:17;width:min(580px,94vw);background:#000;border:1px solid #262626;border-radius:10px;padding:12px 14px;display:flex;gap:14px;align-items:center;pointer-events:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eee;transition:opacity .35s;opacity:1}
 #kalle.aus{opacity:0}
-#kalle.oben{top:calc(max(10px,env(safe-area-inset-top)) + 70px);transform:translateX(-50%)}
+#kalle.oben{top:calc(max(10px,env(safe-area-inset-top)) + 70px + var(--mn,0px));transform:translateX(-50%)}
 #kalle.mitte{top:34%;transform:translate(-50%,-50%);padding:16px 18px;border-color:#4a4a4a}
 #kalle canvas,.kallebox canvas{flex:none;width:64px;height:64px}#kalle.mitte canvas{width:104px;height:104px}
 #kalle .name,.kallebox .name{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#ffa64d;font-weight:700;margin-bottom:2px}
 #kalle .text{font-size:19px;font-weight:700;line-height:1.25}#kalle.mitte .text{font-size:clamp(21px,5.6vw,30px)}
-/* Während der Auswahl nur 3D-Szene und Optionsfenster */body:has(#bt:not(.hidden)) #hud,body:has(#bt:not(.hidden)) #topbtns,body:has(#bt:not(.hidden)) #touch,body:has(#bt:not(.hidden)) #kalle,body:has(#bt:not(.hidden)) #countdown{opacity:0!important;pointer-events:none!important}
+/* Während der Auswahl nur 3D-Szene und Optionsfenster */body:has(#bt:not(.hidden)) #hud,body:has(#bt:not(.hidden)) #topbtns,body:has(#bt:not(.hidden)) #mn,body:has(#bt:not(.hidden)) #touch,body:has(#bt:not(.hidden)) #kalle,body:has(#bt:not(.hidden)) #countdown{opacity:0!important;pointer-events:none!important}
 #kalle.tor .text{color:#39ff88}#kalle.schlecht .text{color:#ff4d4d}
 .kallebox{display:flex;gap:14px;align-items:center;background:#000;border:1px solid #262626;border-radius:10px;padding:12px 14px;margin:10px 0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .kallebox canvas{width:84px;height:84px}.kallebox .text{font-size:clamp(18px,4.8vw,24px);font-weight:700;line-height:1.25;color:#eee}
@@ -136,10 +145,15 @@ body.ohnekalle .kallebox{display:none!important}
   <div class="sb-oben"><h1 class="logo">JETBALL</h1>
   <p class="claim">Hafenhaie gegen Docker · live auf Kettwig.TV</p>
   <div class="kallebox" id="sb-kallebox"><canvas width="168" height="168"></canvas><div><div class="name"></div><div class="text" id="sb-kalle"></div></div></div></div>
-  <div class="sb-unten"><button id="b-opt" class="optknopf">Optionen</button>
+  <div class="sb-unten"><div id="neufassung" class="hidden">Es gibt eine neue Fassung von Jetball.<div class="btns"><button class="pri" id="b-neu">Neu laden</button><button id="b-spaeter">Später</button></div></div><button id="b-opt" class="optknopf">Optionen</button>
   <button id="b-start" class="startknopf">START</button>
   <div class="ver" id="ver"></div>
   <div class="rechtlich"><button data-recht="impressum">Impressum</button><button data-recht="datenschutz">Datenschutz</button></div></div>
+</div></div>
+<div id="pingbox" class="panel hidden"><div class="card">
+  <div class="title"><h1 style="font-size:26px">Darf Jetball nach Updates schauen?</h1></div>
+  <p class="erkl">Nur wenn Du es erlaubst. Solange dieser Browser-Tab offen ist, lädt Jetball dann höchstens alle 3 Tage eine kleine Datei von GitHub und vergleicht die Versionsnummer mit Deiner. Du kannst das in den Optionen jederzeit an- und ausschalten.</p>
+  <div class="btns"><button class="pri" id="b-ping-ja">Update-Ping ist OK</button><button id="b-ping-nein">Nein, danke</button></div>
 </div></div>
 <div id="impressum" class="panel recht hidden"><div class="card">
   <div class="title"><h1>Impressum</h1></div>
@@ -151,17 +165,20 @@ body.ohnekalle .kallebox{display:none!important}
 <div id="datenschutz" class="panel recht hidden"><div class="card">
   <div class="title"><h1>Datenschutz</h1></div>
   <p>Dieses Spiel ist eine reine, statische HTML-Seite. Es erfasst keine Daten und setzt keine Cookies.</p>
-  <p>Dein Spielstand bleibt auf Deinem Gerät: Einstellungen, letzte Partie und der Code Deines Kumpels.</p>
+  <p>Dein Spielstand bleibt auf Deinem Gerät: Einstellungen, letzte Partie und der Hacker-Code.</p>
   <p>Die Seite liegt derzeit auf einem Server in den USA (GitHub), der beim Aufruf technisch bedingt Deine IP-Adresse verarbeitet.</p>
+  <p>Wenn Du den Update-Ping erlaubst, lädt Jetball höchstens alle 3 Tage eine kleine Datei mit der aktuellen Versionsnummer von GitHub. Auch dabei wird Deine IP-Adresse verarbeitet.</p>
   <p>Verantwortlich: Gerhard Schröder, Königsberger Straße 10, 42549 Velbert, <a href="mailto:gerdnrw@gmail.com">gerdnrw@gmail.com</a></p>
   <div class="btns"><button class="pri recht-zu">Zurück</button></div>
 </div></div>
 <div id="optionen" class="panel hidden"><div class="card">
   <div class="title"><h1>Optionen</h1></div>
   <div class="row"><label for="s-laenge">Match</label><select id="s-laenge"><option value="lang">3 Chukker</option><option value="kurz">Kurz (1 Chukker)</option></select></div>
+  <div class="row"><label for="s-team">Team</label><select id="s-team"><option value="haie">Hafenhaie</option><option value="docker">Docker</option></select></div>
   <div class="row"><label for="s-gfx">Grafik</label><select id="s-gfx"><option value="hoch">Hoch (Effekte)</option><option value="handy">Schnell (für ältere Handys)</option></select></div>
-  <div class="chk"><label><input type="checkbox" id="c-sound">Ton</label><label><input type="checkbox" id="c-fps">Bildrate zeigen</label><label><input type="checkbox" class="c-kalle">Kalle kommentiert</label></div>
-  <div class="help"><b>Handy:</b> Pfeiltasten unten lenken, STOP bremst (auch beide Pfeile zusammen), SPURT ist das Special.<br><b>Tastatur:</b> <b>A</b>/<b>D</b> oder Pfeile lenken, <b>Leertaste</b> Spurt, <b>S</b> oder Pfeil runter bremsen, <b>R</b> zurücksetzen, <b>P</b> Pause.<br>Du fährst immer den Hafenhai mit dem Ball. Kommt ein Gegner auf 1 m heran oder bist Du 15 m vor dem Tor, läuft die Zeit langsam: Du hast 15 Sekunden für eine von 3 Optionen, dann wird gewürfelt.<br><b>Schrauber-Kumpel:</b> Einmal je Partie kannst Du in der Pause Deinen Kumpel anrufen, der sich ins Spiel hackt. Dafür brauchst Du seinen Code. Geht es schief, wirst Du disqualifiziert.</div>
+  <div class="chk"><label><input type="checkbox" id="c-sound">Ton</label><label><input type="checkbox" id="c-fps">Bildrate zeigen</label><label><input type="checkbox" class="c-kalle">Kalle kommentiert</label><label><input type="checkbox" id="c-ping">Update-Ping (alle 3 Tage)</label></div>
+  <div class="row"><label for="s-code">Hacker-Code</label><input type="text" id="s-code" placeholder="wenn Du einen hast" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></div><div id="s-code-info" class="klein"></div>
+  <div class="help"><b>Handy:</b> Pfeiltasten unten lenken, STOP bremst (auch beide Pfeile zusammen), SPURT ist das Special.<br><b>Tastatur:</b> <b>A</b>/<b>D</b> oder Pfeile lenken, <b>Leertaste</b> Spurt, <b>S</b> oder Pfeil runter bremsen, <b>R</b> zurücksetzen, <b>P</b> Pause.<br>Du fährst immer den aus Deinem Team, der den Ball hat. Kommt ein Gegner auf 1 m heran oder bist Du 15 m vor dem Tor, läuft die Zeit langsam: Du hast 15 Sekunden für eine von 3 Optionen, dann wird gewürfelt.<br><b>Schrauber-Kumpel:</b> Einmal je Partie kannst Du Deinen Kumpel anrufen, der sich ins Spiel hackt: in der Pause oder als vierte Tafel in der Zeitlupe. Dafür brauchst Du seinen Hacker-Code. Geht es schief, wirst Du disqualifiziert.</div>
   <div class="credits"><b>Credits</b><br>Spiel: Gerhard Schröder · Grafik-Engine: Kai Heddergott · Bilder (Kalle Hauer, Nixphone 37): Gerhard Schröder<br>Hafenkarte auf Grundlage von OpenStreetMap-Daten, © OpenStreetMap-Mitwirkende, Lizenz ODbL (openstreetmap.org/copyright)</div>
   <div class="btns"><button class="pri" id="b-optzu">Fertig</button></div>
 </div></div>
@@ -174,10 +191,10 @@ body.ohnekalle .kallebox{display:none!important}
 <div id="anruf" class="panel telefon hidden"><div class="card">
   <div class="title"><h1>Kumpel anrufen</h1></div>
   <div id="an-eins"><p class="erkl"><b>Dein Kumpel ist Hacker.</b> Einmal pro Partie kann er sich ins Spiel hacken und Dir helfen: mit Extraschub oder indem ein Gegner kurz stehen bleibt. Wird er erwischt, wirst Du disqualifiziert.</p>
-    <input type="text" id="an-code" aria-label="Code von Deinem Kumpel" placeholder="Code von Deinem Kumpel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <input type="text" id="an-code" aria-label="Hacker-Code" placeholder="Hacker-Code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
     <div id="an-fehler" role="alert"></div>
     <div class="btns" style="margin-top:0"><button class="pri" id="an-los">Anrufen</button><button class="an-zurueck">Zurück</button></div>
-    <p class="erkl woher"><b>Woher kommt der Code?</b> Jetball ist ein Joint Game aus Blackrock 2036. In <a href="https://kopfkinok3.github.io/gerds-minigames/matrix-noir/" target="_blank" rel="noopener">Matrix Noir</a> spielst Du den Hacker, am Ende bekommst Du seinen Code. Darin steht, was er kann. Hier rufst Du ihn damit an. Der Code hat sechs Teile mit Leerzeichen dazwischen.</p></div>
+    <p class="erkl woher"><b>Woher kommt der Code?</b> Jetball ist ein Joint Game aus Blackrock 2036. <a href="https://kopfkinok3.github.io/gerds-minigames/matrix-noir/" target="_blank" rel="noopener">Matrix Noir</a> ist ein interaktives eBook, darin bist Du selbst der Hacker. Am Ende bekommst Du einen Code aus Zahlen und Wörtern. Darin steht, was er kann.</p></div>
   <div id="an-zwei" class="hidden"><p class="klein" id="an-wer"></p><div id="an-progs"></div>
     <p class="klein">Die Zahl ist die Chance, dass es klappt. Sonst fliegst Du raus.</p>
     <div class="btns" style="margin-top:0"><button class="an-zurueck">Lieber nicht</button></div></div>
@@ -189,12 +206,118 @@ body.ohnekalle .kallebox{display:none!important}
 <div id="sprung" class="hidden"><h2 id="sp-titel"></h2><div id="sp-stand"></div><div class="tipp">Antippen zum Weiterspielen</div></div>
 <div id="mpause" class="panel hidden"><div class="card"><div class="title"><h1 id="mp-titel"></h1></div><div class="big" id="mp-stand"></div><div class="kallebox"><canvas width="168" height="168"></canvas><div><div class="name"></div><div class="text" id="mp-kalle"></div></div></div><p class="sub" id="mp-info" style="margin-left:0;text-align:center"></p><div id="spot"></div>
 <div class="btns"><button class="pri" id="b-weiter"></button><button id="b-prot1">Würfelprotokoll</button></div><div class="prot hidden" id="prot1"></div></div></div>
-<div id="bericht" class="panel hidden"><div class="card"><div class="title"><h1>Spielbericht</h1></div><div id="rb-stand"></div><div class="kallebox"><canvas width="168" height="168"></canvas><div><div class="name"></div><div class="text" id="rb-kalle"></div></div></div><table id="rb-liste"></table>
+<div id="bericht" class="panel hidden"><div class="card"><div class="title"><h1>Spielbericht</h1></div><div id="rb-stand"></div><div id="rb-mn" class="hidden"><small>Deine Nummer für Matrix Noir</small><b id="rb-nr"></b><span>Merk Dir die Nummer und tipp sie in Matrix Noir ein.</span></div><div class="kallebox"><canvas width="168" height="168"></canvas><div><div class="name"></div><div class="text" id="rb-kalle"></div></div></div><table id="rb-liste"></table>
 <div class="btns"><button class="pri" id="b-nochmal">Nochmal</button><button id="b-prot2">Würfelprotokoll</button><button id="b-rmenu">Hauptmenü</button></div><div class="prot hidden" id="prot2"></div></div></div>
 <div id="touch" class="hidden"><div class="tb" id="t-l"><svg viewBox="0 0 24 24" width="46%" height="46%"><path d="M17 3.5 L5 12 L17 20.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="tb" id="t-r"><svg viewBox="0 0 24 24" width="46%" height="46%"><path d="M7 3.5 L19 12 L7 20.5 Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></div><div class="tb" id="t-b">STOP</div><div class="tb" id="t-s">SPURT</div></div>
+<div id="mn" class="hidden"><span id="mn-uhr" role="status"></span><button id="b-mn">Zurück zu Matrix Noir</button></div>
 <div id="topbtns" class="hidden"><button id="tb-pause">Pause</button></div>
 <script id="hafen" type="application/json">
 {"version":1,"einheit":"m","quelle":"OpenStreetMap-Mitwirkende (ODbL), Vory-Hafen-Karte, DOM1 NRW","wasser":{"y":-3.3,"polygon":[[-87.4,-0.4],[-86.6,5.5],[-78.0,17.4],[-56.1,17.9],[-33.2,1.3],[154.5,229.6],[155.8,234.2],[219.3,309.0],[222.3,306.8],[345.1,458.0],[278.2,511.5],[219.8,438.4],[221.1,433.2],[160.4,357.8],[-5.2,152.0],[-19.7,143.5],[-37.3,145.5],[-50.5,156.3],[-132.7,161.2],[-127.7,151.6],[-125.3,144.0],[-124.1,135.2],[-122.1,44.3],[-130.0,32.2],[-143.1,31.0]]},"kaimauern":[{"name":"Vory-Kai","y_oben":0,"polygon_linie":[[-33.2,1.3],[154.5,229.6],[155.8,234.2],[219.3,309.0],[222.3,306.8],[345.1,458.0]],"bruestung":true,"farbe":"#8a8580"},{"name":"Brueckenkopf Nord","y_oben":0,"polygon_linie":[[-87.4,-0.4],[-86.6,5.5],[-78.0,17.4],[-56.1,17.9],[-33.2,1.3]],"bruestung":false,"farbe":"#7f7b74"},{"name":"Stirnseite Suedost","y_oben":0,"polygon_linie":[[345.1,458.0],[278.2,511.5]],"bruestung":false,"farbe":"#5d4a3e"},{"name":"Suedwestkai Tanklager","y_oben":0,"polygon_linie":[[278.2,511.5],[219.8,438.4],[221.1,433.2],[160.4,357.8],[-5.2,152.0],[-19.7,143.5],[-37.3,145.5],[-50.5,156.3]],"bruestung":false,"farbe":"#7f7b74"},{"name":"Spundwand Schrottinsel","y_oben":0,"polygon_linie":[[-132.7,161.2],[-127.7,151.6],[-125.3,144.0],[-124.1,135.2],[-122.1,44.3],[-130.0,32.2],[-143.1,31.0]],"bruestung":false,"farbe":"#5d4a3e"},{"name":"Westbecken Ost","y_oben":0,"polygon_linie":[[-50.5,156.3],[-108.1,228.8],[-118.3,231.4],[-209.4,344.5]],"bruestung":false,"farbe":"#5d4a3e"},{"name":"Westbecken West","y_oben":0,"polygon_linie":[[-365.6,458.5],[-132.7,161.2]],"bruestung":false,"farbe":"#5d4a3e"},{"name":"Kanal Suedufer Ost","y_oben":0,"polygon_linie":[[126.2,-234.2],[100.1,-211.4],[93.6,-205.5],[86.1,-198.7],[74.9,-167.4],[-81.4,-27.7],[-88.7,-9.5],[-87.4,-0.4]],"bruestung":false,"farbe":"#6f6a62"},{"name":"Kanal Suedufer West","y_oben":0,"polygon_linie":[[-143.1,31.0],[-155.4,31.9],[-248.7,85.8]],"bruestung":false,"farbe":"#6f6a62"},{"name":"Kanal Nordufer","y_oben":0,"polygon_linie":[[-431.9,83.0],[-297.2,0.6],[-175.4,-74.2],[-118.0,-108.3],[-85.2,-129.6],[-66.3,-142.7],[-52.8,-152.9],[-20.6,-179.1],[25.1,-216.7],[73.0,-257.3]],"bruestung":false,"farbe":"#6f6a62"},{"name":"Zaun Nordwest","y_oben":2.6,"polygon_linie":[[-52.8,-7.2],[15.0,-63.3]],"bruestung":false,"farbe":"#9aa0a8"},{"name":"Zaun Nordost a","y_oben":2.6,"polygon_linie":[[15.0,-63.3],[32.7,-42.4]],"bruestung":false,"farbe":"#9aa0a8"},{"name":"Zaun Nordost b","y_oben":2.6,"polygon_linie":[[36.3,-38.2],[54.0,-17.3]],"bruestung":false,"farbe":"#9aa0a8"},{"name":"Zaun Hof","y_oben":2.6,"polygon_linie":[[54.0,-17.3],[30.8,2.9]],"bruestung":false,"farbe":"#9aa0a8"},{"name":"Zaun Lager","y_oben":2.6,"polygon_linie":[[38.4,14.9],[76.4,-16.0]],"bruestung":false,"farbe":"#9aa0a8"}],"flaechen":[{"art":"beton","farbe":"#0f2421","y":-3.45,"polygon":[[-900,-900],[900,-900],[900,900],[-900,900]]},{"art":"beton","y":0,"polygon":[[126.2,-234.2],[100.1,-211.4],[93.6,-205.5],[86.1,-198.7],[74.9,-167.4],[-81.4,-27.7],[-88.7,-9.5],[-87.4,-0.4],[-86.6,5.5],[-78.0,17.4],[-56.1,17.9],[-33.2,1.3],[154.5,229.6],[155.8,234.2],[219.3,309.0],[222.3,306.8],[345.1,458.0],[439.7,570.4],[552.5,477.7],[89.0,-86.2]]},{"art":"beton","y":0,"polygon":[[345.1,458.0],[439.7,570.4],[373.3,625.0],[278.2,511.5]]},{"art":"beton","y":0,"polygon":[[278.2,511.5],[219.8,438.4],[221.1,433.2],[160.4,357.8],[-5.2,152.0],[-19.7,143.5],[-37.3,145.5],[-50.5,156.3],[-108.1,228.8],[-118.3,231.4],[-209.4,344.5],[-200,420],[60,640],[373.3,625.0]]},{"art":"asphalt","y":0,"polygon":[[-365.6,458.5],[-132.7,161.2],[-127.7,151.6],[-125.3,144.0],[-124.1,135.2],[-122.1,44.3],[-130.0,32.2],[-143.1,31.0],[-155.4,31.9],[-248.7,85.8],[-300,140],[-366,330]],"farbe":"#6e5442"},{"art":"gras","y":0,"polygon":[[-431.9,83.0],[-297.2,0.6],[-175.4,-74.2],[-118.0,-108.3],[-85.2,-129.6],[-66.3,-142.7],[-52.8,-152.9],[-20.6,-179.1],[25.1,-216.7],[73.0,-257.3],[35.0,-305.3],[-12.9,-264.7],[-58.6,-227.1],[-90.8,-200.9],[-104.3,-190.7],[-123.2,-177.6],[-156.0,-156.3],[-213.4,-122.2],[-335.2,-47.4],[-469.9,35.0]]},{"art":"gras","y":0.04,"polygon":[[126.2,-234.2],[100.1,-211.4],[93.6,-205.5],[86.1,-198.7],[74.9,-167.4],[-81.4,-27.7],[-88.7,-9.5],[-87.4,-0.4],[-86.6,5.5],[-78.0,17.4],[-56.1,17.9],[-33.2,1.3],[-12,-22],[40,-75],[135,-190]]},{"art":"gras","y":0.04,"polygon":[[-143,31],[-155,32],[-249,86],[-232,108],[-150,62],[-124,56]]},{"art":"asphalt","y":0.08,"polygon":[[-70,12],[-58,20],[40,-70],[120,-125],[112,-135],[30,-80]]},{"art":"asphalt","y":0.08,"polygon":[[-132,40],[-124,50],[-250,118],[-256,107]]},{"art":"asphalt","y":4.0,"polygon":[[-70,12],[-58,20],[-124,50],[-132,40]],"farbe":"#7d7a76"},{"art":"asphalt","y":0.06,"polygon":[[-12.8,10.4],[247.5,327.1],[252.9,322.7],[-7.4,5.9]]},{"art":"beton","y":0.07,"polygon":[[-33.1,1.2],[43.1,93.9],[50.5,87.8],[-25.7,-4.9]],"farbe":"#9e9484"}],"objekte":[{"typ":"halle","x":-20.3,"z":-13.6,"breite":22,"tiefe":9.2,"hoehe":4.2,"drehung_grad":41.2,"farbe":"#8d4a3c"},{"typ":"halle","x":-25.6,"z":-21.5,"breite":19.5,"tiefe":9.8,"hoehe":5.7,"drehung_grad":41.2,"farbe":"#4d6178"},{"typ":"halle","x":-9.0,"z":-29.6,"breite":16.2,"tiefe":18.5,"hoehe":8.3,"drehung_grad":41.2,"farbe":"#b5ad9c"},{"typ":"halle","x":117.4,"z":133.2,"breite":56.0,"tiefe":23.2,"hoehe":8,"drehung_grad":129.1,"farbe":"#454e47"},{"typ":"halle","x":70.9,"z":74.8,"breite":93.4,"tiefe":24.6,"hoehe":7.3,"drehung_grad":129.1,"farbe":"#dddcd7"},{"typ":"halle","x":136.4,"z":12.6,"breite":63.4,"tiefe":30.4,"hoehe":9.5,"drehung_grad":-47.4,"farbe":"#37494c"},{"typ":"halle","x":137.7,"z":84.4,"breite":25.3,"tiefe":20.3,"hoehe":5.0,"drehung_grad":-140.7,"farbe":"#697167"},{"typ":"halle","x":162.4,"z":127.6,"breite":17.0,"tiefe":10.6,"hoehe":5,"drehung_grad":-50.9,"farbe":"#b5af9e"},{"typ":"halle","x":-191.9,"z":111.0,"breite":12.5,"tiefe":7.9,"hoehe":5,"drehung_grad":-156.8,"farbe":"#7e7e6d"},{"typ":"halle","x":-237.6,"z":147.5,"breite":16.4,"tiefe":10.3,"hoehe":5,"drehung_grad":-58.5,"farbe":"#534939"},{"typ":"halle","x":-273.7,"z":194.3,"breite":30.2,"tiefe":15.7,"hoehe":8,"drehung_grad":-59.0,"farbe":"#ddceb2"},{"typ":"halle","x":256.7,"z":592.2,"breite":93.5,"tiefe":20.4,"hoehe":11,"drehung_grad":38.6,"farbe":"#8a8f96"},{"typ":"halle","x":315.6,"z":647.9,"breite":28.9,"tiefe":22.5,"hoehe":8,"drehung_grad":-104.8,"farbe":"#8a8f96"},{"typ":"halle","x":327.8,"z":586.3,"breite":52.6,"tiefe":26.5,"hoehe":8,"drehung_grad":90.3,"farbe":"#8a8f96"},{"typ":"halle","x":202.9,"z":510.3,"breite":122.1,"tiefe":83.0,"hoehe":11,"drehung_grad":128.9,"farbe":"#4d574a"},{"typ":"halle","x":193.2,"z":432.1,"breite":34.3,"tiefe":14.8,"hoehe":8,"drehung_grad":110.8,"farbe":"#515c50"},{"typ":"halle","x":87.9,"z":388.4,"breite":39.4,"tiefe":22.1,"hoehe":8,"drehung_grad":-140.5,"farbe":"#848775"},{"typ":"halle","x":120.3,"z":353.3,"breite":48.5,"tiefe":16.7,"hoehe":8,"drehung_grad":129.1,"farbe":"#4b5750"},{"typ":"halle","x":22.5,"z":423.8,"breite":77.0,"tiefe":20.3,"hoehe":11,"drehung_grad":51.9,"farbe":"#e8e9e6"},{"typ":"halle","x":83.4,"z":323.6,"breite":22.5,"tiefe":13.1,"hoehe":5,"drehung_grad":39.8,"farbe":"#94958b"},{"typ":"halle","x":-35.3,"z":207.4,"breite":16.2,"tiefe":13.0,"hoehe":5,"drehung_grad":-50.8,"farbe":"#e8e8e6"},{"typ":"halle","x":-82.0,"z":235.0,"breite":18.8,"tiefe":13.8,"hoehe":5,"drehung_grad":37.5,"farbe":"#374041"},{"typ":"halle","x":-34.4,"z":182.9,"breite":23.0,"tiefe":15.0,"hoehe":5,"drehung_grad":-51.3,"farbe":"#50564d"},{"typ":"halle","x":200.5,"z":245.8,"breite":88.0,"tiefe":21.9,"hoehe":11,"drehung_grad":-141.2,"farbe":"#5c6a76"},{"typ":"halle","x":364.4,"z":432.3,"breite":21.1,"tiefe":13.8,"hoehe":5,"drehung_grad":-140.8,"farbe":"#93948a"},{"typ":"halle","x":397.1,"z":428.8,"breite":17.0,"tiefe":10.2,"hoehe":5,"drehung_grad":128.4,"farbe":"#8a8f96"},{"typ":"halle","x":347.7,"z":474.1,"breite":20.8,"tiefe":12.0,"hoehe":5,"drehung_grad":-52.3,"farbe":"#6e7970"},{"typ":"halle","x":389.1,"z":540.6,"breite":16.1,"tiefe":10.3,"hoehe":5,"drehung_grad":88.0,"farbe":"#8a8f96"},{"typ":"halle","x":453.1,"z":507.6,"breite":35.5,"tiefe":11.4,"hoehe":8,"drehung_grad":47.3,"farbe":"#8a8f96"},{"typ":"halle","x":484.4,"z":455.5,"breite":50.6,"tiefe":20.4,"hoehe":8,"drehung_grad":59.9,"farbe":"#8a8f96"},{"typ":"halle","x":478.4,"z":412.7,"breite":37.8,"tiefe":16.1,"hoehe":8,"drehung_grad":-141.5,"farbe":"#8a8f96"},{"typ":"halle","x":256.6,"z":288.7,"breite":20.2,"tiefe":13.1,"hoehe":5,"drehung_grad":128.4,"farbe":"#703c39"},{"typ":"halle","x":-18.5,"z":316.3,"breite":16.4,"tiefe":16.4,"hoehe":14,"drehung_grad":-83.7,"farbe":"#d9d6cc"},{"typ":"halle","x":7.3,"z":296.1,"breite":16.5,"tiefe":16.5,"hoehe":14,"drehung_grad":54.7,"farbe":"#d9d6cc"},{"typ":"halle","x":32.9,"z":275.5,"breite":16.5,"tiefe":16.5,"hoehe":14,"drehung_grad":-111.4,"farbe":"#d9d6cc"},{"typ":"halle","x":18.0,"z":328.3,"breite":16.4,"tiefe":16.4,"hoehe":14,"drehung_grad":-111.4,"farbe":"#d9d6cc"},{"typ":"halle","x":41.2,"z":310.1,"breite":16.5,"tiefe":16.5,"hoehe":14,"drehung_grad":-0.6,"farbe":"#d9d6cc"},{"typ":"halle","x":36.9,"z":351.3,"breite":16.5,"tiefe":16.5,"hoehe":14,"drehung_grad":27.0,"farbe":"#d9d6cc"},{"typ":"halle","x":59.5,"z":333.0,"breite":16.5,"tiefe":16.5,"hoehe":14,"drehung_grad":-166.8,"farbe":"#d9d6cc"},{"typ":"halle","x":2.0,"z":233.1,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-75.0,"farbe":"#d9d6cc"},{"typ":"halle","x":18.1,"z":252.8,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-102.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-0.3,"z":267.7,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-158.2,"farbe":"#d9d6cc"},{"typ":"halle","x":-18.9,"z":282.8,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":63.4,"farbe":"#d9d6cc"},{"typ":"halle","x":-37.4,"z":297.6,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":119.0,"farbe":"#d9d6cc"},{"typ":"halle","x":-53.4,"z":277.6,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":35.6,"farbe":"#d9d6cc"},{"typ":"halle","x":-35.2,"z":262.7,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-102.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-16.5,"z":247.7,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-102.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-129.3,"z":289.6,"breite":12.2,"tiefe":12.2,"hoehe":10,"drehung_grad":-102.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-48.4,"z":235.5,"breite":14.7,"tiefe":14.7,"hoehe":14,"drehung_grad":130.0,"farbe":"#d9d6cc"},{"typ":"halle","x":-118.1,"z":273.5,"breite":9.7,"tiefe":9.7,"hoehe":10,"drehung_grad":20.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-107.2,"z":286.5,"breite":9.8,"tiefe":9.8,"hoehe":10,"drehung_grad":84.7,"farbe":"#d9d6cc"},{"typ":"halle","x":-142.8,"z":304.2,"breite":9.8,"tiefe":9.8,"hoehe":10,"drehung_grad":84.7,"farbe":"#d9d6cc"},{"typ":"halle","x":304.7,"z":551.1,"breite":20.9,"tiefe":11.1,"hoehe":5,"drehung_grad":-72.3,"farbe":"#8a8f96"},{"typ":"halle","x":334.9,"z":548.3,"breite":23.5,"tiefe":8.9,"hoehe":5,"drehung_grad":-88.3,"farbe":"#8a8f96"},{"typ":"halle","x":348.2,"z":404.2,"breite":60.9,"tiefe":50.9,"hoehe":11,"drehung_grad":38.9,"farbe":"#757b6d"},{"typ":"halle","x":388.2,"z":417.6,"breite":11.6,"tiefe":10.2,"hoehe":5,"drehung_grad":128.3,"farbe":"#8a8f96"},{"typ":"halle","x":309.5,"z":573.4,"breite":26.7,"tiefe":12.7,"hoehe":5,"drehung_grad":90.5,"farbe":"#8a8f96"},{"typ":"halle","x":54.1,"z":-61.5,"breite":47.9,"tiefe":30.1,"hoehe":5.5,"drehung_grad":41.9,"farbe":"#845942"},{"typ":"halle","x":346.2,"z":359.6,"breite":12.5,"tiefe":9.7,"hoehe":5,"drehung_grad":129.0,"farbe":"#8e958d"},{"typ":"halle","x":306.1,"z":329.3,"breite":75.5,"tiefe":28.5,"hoehe":11,"drehung_grad":-51.2,"farbe":"#75423d"},{"typ":"halle","x":272.5,"z":281.6,"breite":28.7,"tiefe":20.7,"hoehe":8,"drehung_grad":-51.6,"farbe":"#76453d"},{"typ":"halle","x":427.5,"z":386.7,"breite":18.9,"tiefe":13.0,"hoehe":5,"drehung_grad":-141.4,"farbe":"#8a8f96"},{"typ":"halle","x":358.4,"z":449.0,"breite":32.3,"tiefe":20.4,"hoehe":8,"drehung_grad":-51.0,"farbe":"#2e413d"},{"typ":"halle","x":281.6,"z":629.1,"breite":87.7,"tiefe":68.8,"hoehe":11,"drehung_grad":40.4,"farbe":"#8a8f96"},{"typ":"halle","x":57.0,"z":462.5,"breite":17.5,"tiefe":14.1,"hoehe":5,"drehung_grad":-144.3,"farbe":"#596559"},{"typ":"halle","x":18.4,"z":-33.1,"breite":13.2,"tiefe":13.2,"hoehe":4.5,"drehung_grad":41.2,"farbe":"#c9c4b4"},{"typ":"schiff","x":-3.0,"z":46.3,"laenge":85,"breite":9.5,"drehung_grad":-50.6},{"typ":"schiff","x":206.5,"z":412.6,"laenge":80,"breite":9.5,"drehung_grad":-50.6},{"typ":"kran","x":32.0,"z":213.0,"drehung_grad":39.4,"hoehe":45,"ausleger":34,"haupt":true},{"typ":"kran","x":68.2,"z":112.1,"drehung_grad":-140.6,"hoehe":24,"ausleger":18,"haupt":false},{"typ":"kran","x":249.1,"z":325.9,"drehung_grad":-140.6,"hoehe":26,"ausleger":20,"haupt":false},{"typ":"container","x":2.9,"z":17.0,"drehung_grad":-50.6,"stapel":2,"farbe":"#33618c"},{"typ":"container","x":11.3,"z":15.0,"drehung_grad":-50.6,"stapel":2,"farbe":"#c79e38"},{"typ":"container","x":21.5,"z":40.2,"drehung_grad":-50.6,"stapel":1,"farbe":"#4c5560"},{"typ":"container","x":22.2,"z":30.3,"drehung_grad":-50.6,"stapel":1,"farbe":"#3d7a46"},{"typ":"container","x":29.3,"z":42.9,"drehung_grad":-50.6,"stapel":1,"farbe":"#99382e"},{"typ":"container","x":30.8,"z":51.3,"drehung_grad":-50.6,"stapel":1,"farbe":"#33618c"},{"typ":"container","x":32.1,"z":27.4,"drehung_grad":-50.6,"stapel":1,"farbe":"#c79e38"},{"typ":"container","x":42.9,"z":66.3,"drehung_grad":-50.6,"stapel":3,"farbe":"#4c5560"},{"typ":"container","x":52.5,"z":76.7,"drehung_grad":-50.6,"stapel":2,"farbe":"#3d7a46"},{"typ":"container","x":61.8,"z":86.7,"drehung_grad":-50.6,"stapel":2,"farbe":"#99382e"},{"typ":"container","x":206.3,"z":254.9,"drehung_grad":-50.6,"stapel":1,"farbe":"#99382e"},{"typ":"container","x":215.2,"z":265.7,"drehung_grad":-50.6,"stapel":3,"farbe":"#33618c"},{"typ":"container","x":224.1,"z":276.5,"drehung_grad":-50.6,"stapel":2,"farbe":"#c79e38"},{"typ":"container","x":209.4,"z":252.3,"drehung_grad":-50.6,"stapel":1,"farbe":"#4c5560"},{"typ":"container","x":218.3,"z":263.2,"drehung_grad":-50.6,"stapel":3,"farbe":"#3d7a46"},{"typ":"container","x":227.1,"z":274.0,"drehung_grad":-50.6,"stapel":2,"farbe":"#99382e"},{"typ":"container","x":216.0,"z":249.4,"drehung_grad":-50.6,"stapel":1,"farbe":"#33618c"},{"typ":"container","x":224.9,"z":260.3,"drehung_grad":-50.6,"stapel":3,"farbe":"#c79e38"},{"typ":"poller","x":-27.2,"z":6.7,"drehung_grad":-50.6},{"typ":"poller","x":-14.5,"z":22.2,"drehung_grad":-50.6},{"typ":"poller","x":-1.8,"z":37.6,"drehung_grad":-50.6},{"typ":"poller","x":10.9,"z":53.1,"drehung_grad":-50.6},{"typ":"poller","x":23.6,"z":68.5,"drehung_grad":-50.6},{"typ":"poller","x":36.3,"z":84.0,"drehung_grad":-50.6},{"typ":"poller","x":49.0,"z":99.4,"drehung_grad":-50.6},{"typ":"poller","x":61.7,"z":114.9,"drehung_grad":-50.6},{"typ":"poller","x":74.4,"z":130.3,"drehung_grad":-50.6},{"typ":"poller","x":87.1,"z":145.8,"drehung_grad":-50.6},{"typ":"poller","x":99.8,"z":161.2,"drehung_grad":-50.6},{"typ":"poller","x":112.5,"z":176.7,"drehung_grad":-50.6},{"typ":"poller","x":125.2,"z":192.1,"drehung_grad":-50.6},{"typ":"poller","x":137.9,"z":207.6,"drehung_grad":-50.6},{"typ":"poller","x":150.6,"z":223.0,"drehung_grad":-50.6},{"typ":"poller","x":161.7,"z":239.3,"drehung_grad":-49.7},{"typ":"poller","x":174.6,"z":254.5,"drehung_grad":-49.7},{"typ":"poller","x":187.6,"z":269.8,"drehung_grad":-49.7},{"typ":"poller","x":200.5,"z":285.0,"drehung_grad":-49.7},{"typ":"poller","x":213.4,"z":300.2,"drehung_grad":-49.7},{"typ":"poller","x":226.9,"z":310.5,"drehung_grad":-50.9},{"typ":"poller","x":239.5,"z":326.1,"drehung_grad":-50.9},{"typ":"poller","x":252.1,"z":341.6,"drehung_grad":-50.9},{"typ":"poller","x":264.7,"z":357.1,"drehung_grad":-50.9},{"typ":"poller","x":277.3,"z":372.6,"drehung_grad":-50.9},{"typ":"poller","x":289.9,"z":388.2,"drehung_grad":-50.9},{"typ":"poller","x":302.5,"z":403.7,"drehung_grad":-50.9},{"typ":"poller","x":315.1,"z":419.2,"drehung_grad":-50.9},{"typ":"poller","x":327.8,"z":434.8,"drehung_grad":-50.9},{"typ":"poller","x":340.4,"z":450.3,"drehung_grad":-50.9},{"typ":"poller","x":269.7,"z":502.8,"drehung_grad":128.6},{"typ":"poller","x":254.8,"z":484.1,"drehung_grad":128.6},{"typ":"poller","x":239.8,"z":465.3,"drehung_grad":128.6},{"typ":"poller","x":224.8,"z":446.6,"drehung_grad":128.6},{"typ":"poller","x":214.4,"z":426.8,"drehung_grad":128.8},{"typ":"poller","x":199.4,"z":408.1,"drehung_grad":128.8},{"typ":"poller","x":184.3,"z":389.4,"drehung_grad":128.8},{"typ":"poller","x":169.3,"z":370.7,"drehung_grad":128.8},{"typ":"poller","x":154.2,"z":352.0,"drehung_grad":128.8},{"typ":"poller","x":139.2,"z":333.3,"drehung_grad":128.8},{"typ":"poller","x":124.1,"z":314.6,"drehung_grad":128.8},{"typ":"poller","x":109.1,"z":295.9,"drehung_grad":128.8},{"typ":"poller","x":94.0,"z":277.3,"drehung_grad":128.8},{"typ":"poller","x":79.0,"z":258.6,"drehung_grad":128.8},{"typ":"poller","x":63.9,"z":239.9,"drehung_grad":128.8},{"typ":"poller","x":48.9,"z":221.2,"drehung_grad":128.8},{"typ":"poller","x":33.9,"z":202.5,"drehung_grad":128.8},{"typ":"poller","x":18.8,"z":183.8,"drehung_grad":128.8},{"typ":"poller","x":3.8,"z":165.1,"drehung_grad":128.8},{"typ":"leiter","x":-21.8,"z":15.2,"drehung_grad":-50.6},{"typ":"leiter","x":16.3,"z":61.5,"drehung_grad":-50.6},{"typ":"leiter","x":54.4,"z":107.9,"drehung_grad":-50.6},{"typ":"leiter","x":92.5,"z":154.2,"drehung_grad":-50.6},{"typ":"leiter","x":130.6,"z":200.6,"drehung_grad":-50.6},{"typ":"leiter","x":167.2,"z":247.7,"drehung_grad":-49.7},{"typ":"leiter","x":206.1,"z":293.4,"drehung_grad":-49.7},{"typ":"leiter","x":244.9,"z":334.6,"drehung_grad":-50.9},{"typ":"leiter","x":282.7,"z":381.2,"drehung_grad":-50.9},{"typ":"leiter","x":320.5,"z":427.7,"drehung_grad":-50.9},{"typ":"leiter","x":259.4,"z":488.0,"drehung_grad":128.6},{"typ":"leiter","x":222.0,"z":441.1,"drehung_grad":128.6},{"typ":"leiter","x":189.0,"z":393.4,"drehung_grad":128.8},{"typ":"leiter","x":151.4,"z":346.6,"drehung_grad":128.8},{"typ":"leiter","x":113.8,"z":299.9,"drehung_grad":128.8},{"typ":"leiter","x":76.2,"z":253.1,"drehung_grad":128.8},{"typ":"leiter","x":38.5,"z":206.4,"drehung_grad":128.8},{"typ":"leiter","x":0.9,"z":159.6,"drehung_grad":128.8},{"typ":"baum","x":-38.0,"z":-14.0,"drehung_grad":0},{"typ":"baum","x":8.0,"z":-48.4,"drehung_grad":0},{"typ":"baum","x":21.0,"z":-52.0,"drehung_grad":0},{"typ":"baum","x":28.0,"z":-65.6,"drehung_grad":0},{"typ":"baum","x":74.0,"z":-100.0,"drehung_grad":0},{"typ":"baum","x":87.0,"z":-103.6,"drehung_grad":0},{"typ":"baum","x":94.0,"z":-117.2,"drehung_grad":0},{"typ":"baum","x":107.0,"z":-120.8,"drehung_grad":0},{"typ":"baum","x":-52,"z":4,"drehung_grad":0},{"typ":"baum","x":-66,"z":-4,"drehung_grad":0},{"typ":"baum","x":-72,"z":6,"drehung_grad":0},{"typ":"baum","x":-160,"z":45,"drehung_grad":0},{"typ":"baum","x":-185,"z":58,"drehung_grad":0},{"typ":"baum","x":-210,"z":72,"drehung_grad":0},{"typ":"baum","x":-150,"z":38,"drehung_grad":0},{"typ":"baum","x":-184.4,"z":-86.2,"drehung_grad":0},{"typ":"baum","x":-250.3,"z":-54.8,"drehung_grad":0},{"typ":"baum","x":-127.0,"z":-120.3,"drehung_grad":0},{"typ":"baum","x":-160.7,"z":-109.2,"drehung_grad":0},{"typ":"baum","x":-94.2,"z":-141.6,"drehung_grad":0},{"typ":"baum","x":-115.6,"z":-136.9,"drehung_grad":0},{"typ":"baum","x":-75.3,"z":-154.7,"drehung_grad":0},{"typ":"baum","x":-89.8,"z":-154.1,"drehung_grad":0},{"typ":"baum","x":-61.8,"z":-164.9,"drehung_grad":0},{"typ":"baum","x":-73.6,"z":-165.8,"drehung_grad":0},{"typ":"baum","x":-29.6,"z":-191.1,"drehung_grad":0},{"typ":"baum","x":-50.7,"z":-184.0,"drehung_grad":0},{"typ":"baum","x":16.1,"z":-228.7,"drehung_grad":0},{"typ":"baum","x":-11.7,"z":-215.9,"drehung_grad":0},{"typ":"baum","x":64.0,"z":-269.3,"drehung_grad":0},{"typ":"baum","x":35.1,"z":-255.0,"drehung_grad":0}],"spielfeld_vorschlag":{"mitte":[-14.4,91.9],"laenge":140,"breite":50,"drehung_grad":-50.6},"ar_waende":[{"name":"links (Vory-Kai)","polygon_linie":[[-39.5,22.0],[49.4,130.1]],"y":-3.3,"hoehe":3.0,"farbe":"#40e0e0","deckkraft":0.25},{"name":"rechts","polygon_linie":[[-78.1,53.7],[10.7,161.9]],"y":-3.3,"hoehe":3.0,"farbe":"#40e0e0","deckkraft":0.25},{"name":"Heim a","polygon_linie":[[-39.5,22.0],[-55.0,34.7]],"y":-3.3,"hoehe":3.0,"farbe":"#40e0e0","deckkraft":0.25},{"name":"Heim b","polygon_linie":[[-62.7,41.0],[-78.1,53.7]],"y":-3.3,"hoehe":3.0,"farbe":"#40e0e0","deckkraft":0.25},{"name":"Gast a","polygon_linie":[[49.4,130.1],[33.9,142.8]],"y":-3.3,"hoehe":3.0,"farbe":"#ff8830","deckkraft":0.25},{"name":"Gast b","polygon_linie":[[26.2,149.2],[10.7,161.9]],"y":-3.3,"hoehe":3.0,"farbe":"#ff8830","deckkraft":0.25}],"ar_tafeln":[{"text":"RUHR NEWS","x":-7.8,"z":38.6,"y":13,"breite":18,"hoehe":5,"drehung_grad":-50.6,"farbe":"#e0302a"},{"text":"LIDL","x":36.7,"z":92.7,"y":14,"breite":12,"hoehe":6,"drehung_grad":-50.6,"farbe":"#2a55c0"},{"text":"KETTWIG TV","x":-44.2,"z":113.9,"y":13,"breite":18,"hoehe":5,"drehung_grad":-50.6,"farbe":"#8a3bc0"},{"text":"JETBALL","x":42.8,"z":161.5,"y":15,"breite":22,"hoehe":6,"drehung_grad":-140.6,"farbe":"#e8b81a"}]}
+</script>
+<script id="hackercode">
+/* Hacker-Code der Joint Games: 0000-Wort-0000-Wort-0000, dahinter je Spiel ein Anhang -00.
+   Eine Datei für Matrix Noir 1/2, Jetball, Magierschach. Läuft im Browser (window.HACKERCODE) und in Node.
+   Liest auch die alte Form "04 Spürnase 3 Leisetreter 42 Hexer". Wortliste und Feldreihenfolge nie umsortieren. */
+(function (root) {
+  'use strict';
+  var WOERTER = ('Aal Abend Adler Ahorn Akte Alge Allee Amboss Ampel Amsel Amt Anis Anker Anorak Anzug Apfel April Arche Arena Arm Aroma Asche Ast Atlas August Aula Auto Axt Bach Backe Bad Bahn Balken Balkon Ball Bambus Band Barke Barren Bart Basalt Bass Bast Bau Bauch Bauer Baum Becher Becken Beere Beet Bein Beize Beleg Berg Besen Beton Beute Beutel Biber Biene Bier Bild Bimsen Binder Binse Birke Birne Bisam Biss Bitte Blase Blatt Blau Blech Blei Blende Blick Blitz Blume Bluse Boa Bock Boden Bogen Bohne Bohrer Bolzen Bonbon Boot Bord Borke Borste Bote Box Brand Braten Braue Brause Braut Brei Bremse Brett Brief Brille Brokat Brom Bruder Brust Brut Bube Buch Buche Buckel Bude Bug Bulle Bund Bunker Burg Busch Chaos Chef Chor Clown Code Cola Couch Dach Dachs Dame Damm Dampf Datum Daune Deck Decke Deckel Degen Deich Delta Depot Dialog Diener Dienst Diesel Ding Dinkel Diode Distel Dock Dogge Dohle Dolch Dolde Dom Dorf Dorn Dorsch Dose Dotter Drache Draht Drang Drei Drift Drohne Druck Drusen Duft Dune Dunst Dur Dusche Ebbe Ebene Eber Echo Ecke Edikt Efeu Ehre Eiche Eichel Eid Eifer Eiger Eile Eimer Eis Eisen Elan Elch Elf Elster Eltern Email Ende Enge Engel Enkel Ente Enzian Epoche Erbe Erbse Erde Erle Ernst Ernte Erz Esche Esel Espe Essig Etage Etappe Etui Eule Examen Exil Fabel Fabrik Fach Fackel Faden Fagott Fahne Fahrt Fall Falle Fang Farbe Farm Farn Fass Fauna Faust Fax Feder Feger Fehde Feier Feige Feld Felge Fell Ferne Ferse Fest Fett Fetzen Feuer Fibel Fichte Fieber Figur Film Filter Filz Finca Fink Finne Firma Firn First Fisch Fjord Flachs Fladen Flagge Flair Flamme Flanke Flaum Flaute Fleck Fleiss Fliege Fliese Flocke Floh Flora Floss Flosse Flotte Fluch Flucht Flur Fluss Flut Fock Fohlen Folge Folie Form Fort Foto Fracht Frack Frage Frau Freude Freund Fries Frist Frosch Frost Frucht Fuchs Fuder Fuhre Funk Funke Furche Gabe Gabel Gage Galopp Gang Gans Garage Garbe Garde Garn Garten Gasse Gast Gatter Gaube Gaudi Gaumen Gaze Gebet Gebiet Gebiss Gebot Geburt Geck Gecko Gedeck Geduld Gefahr Gehege Gehweg Geige Geist Geiz Gel Geld Gelenk Gemme Gemse Genick Genie Genuss Gerade Gerte Geruch Gesetz Gesuch Getier Getue Gewand Gewehr Geweih Gewinn Gewirr Geysir Gibbon Giebel Gier Gigant Gimpel Gipfel Gips Gischt Gitter Glanz Glas Glatze Glaube Gleis Glied Globus Glocke Glosse Glotze Glück Gnade Gneis Gnom Gnu Gold Golf Gong Gott Grab Graben Graf Gramm Granne Graph Gras Grat Gravur Greis Grenze Griff Grill Grille Grimm Grips Grog Groll Groove Gros Grotte Grube Grütze Gruft Grund Gruppe Gruss Güte Gully Gummi Gunst Gurt Guss Gut Haar Hacke Hafer Haft Hagel Hahn Hai Hain Haken Halde Halle Halm Hals Halt Hammel Hand Handel Hang Hansel Harfe Harke Harm Harz Hasel Haspel Hast Haube Hauch Haufen Haupt Haut Hebel Heber Hecht Heck Hefe Heft Hege Hehler Heil Heim Heirat Heizer Helfer Helm Hemd Hengst Henkel Herbst Herd Herde Hering Herold Herr Herz Heu Heuer Hexe Hieb Himmel Hippe Hirn Hirsch Hirse Hirt Hitze Hobby Hobel Hoch Hocke Hocker Hof Hoheit Holm Holz Honig Hopfen Horde Hormon Horn Horst Hort Hose Hostie Hotel Hub Hüfte Hülle Hütte Huf Hufe Huhn Huld Hummel Hummer Humor Humus Hund Hunger Hupe Hurra Husar Husten Ibis Idee Idol Idyll Igel Ikone Iltis Imbiss Imker Impuls Index Inhalt Insekt Insel Iris Ironie Jacht Jacke Jade Jagd Jammer Januar Jargon Jasmin Jaspis Jauche Jazz Jeans Jeep Joch Jod Joggen Jolle Joppe Jubel Jucken Jugend Juli Jumbo Junge Juni Jurist Jury Juwel Kabel Kabine Kachel Kadenz Kader Käfig Kaffee Kahn Kai Kajak Kajüte Kakao Kaktus Kalb Kalif Kalk Kalmus Kamee Kamera Kamm Kammer Kampf Kanal Kanne Kanon Kanton Kanu Kanzel Kap Kappe Kapsel Karat Karde Karo Karre Karren Karte Karton Kasino Kasper Kasse Kaste Kater Kattun Katze Kauf Kauz Kaviar Kegel Keil Keiler Keks Kelch Kelle Keller Kelter Kerker Kerl Kern Kerze Kette Keule Kiefer Kiel Kieme Kies Kiesel Kiez Kilo Kimm Kind Kinn Kino Kiosk Kippe Kirmes Kissen Kiste Kitt Kittel Kitz Klage Klamm Klang Klappe Klasse Klaue Kleber Klecks Klee Kleid Kleie Klemme Klette Klima Klinge Klinke Kloben Klon Klops Kloss Klotz Kluft Knabe Knacks Knall Knarre Knast Knauf Knebel Knecht Knick Knie Kniff Knirps Knobel Knolle Knopf Knospe Knoten Knute Kobel Kobold Kobra Koch Kodex Koffer Kognak Kohl Kohle Koje Kokon Kokos Koks Kolben Kolik Koller Koloss Kombi Komet Komik Komma Konto Kontor Kopf Kopie Koppel Korb Kord Kork Korn Korsar Korso Kosmos Kost Kostüm Krabbe Krach Kraft Kragen Krake Kralle Krampe Krampf Kran Kranz Krater Kraut Krebs Kredit Kreide Kreis Krempe Kreuz Krieg Krimi Krippe Krise Krokus Krone Krümel Krug Krume Kruste Krypta Kübel Küche Küken Küster Kufe Kugel Kuh Kult Kultur Kumpan Kumpel Kunde Kunst Kupfer Kuppe Kuppel Kur Kurier Kurs Kurve Kuss Kutte Kutter Kuvert Labor Lache Lachs Lade Laden Lärche Lärm Lage Lager Lagune Laich Lakai Laken Lama Lamm Lampe Land Lanze Lappen Larve Lasche Laser Lasso Last Latein Latte Latz Laub Laube Lauch Lauer Lauf Lauge Laune Laute Lava Lawine Leben Leber Lech Leder Lee Lehm Lehne Lehre Lehrer Leib Leid Leier Leim Leine Leinen Leiste Lektor Lende Lenker Lenz Lerche Lese Leute Licht Lid Liebe Lied Liege Lift Lila Lilie Limone Lineal Linie Linke Linse Lippe Liste Liter Lizenz Lob Loch Locke Loden Löffel Lösung Löwe Loge Logik Lohe Lohn Loipe Lok Lokal Lore Los Lotse Lotus Luchs Luder Lücke Lüge Luft Luke Lumpen Lunte Lupe Lupine Lust Lyrik Macht Mähne März Magd Magen Magma Magnet Mahd Mahl Mai Mais Makel Makler Maler Malz Mama Manege Mangel Mango Mann Mantel Mappe Marder Marine Marke Markt Marone Marsch Marter Masche Maser Maske Maß Masse Mast Mate Matte Maul Maus Maut Meer Mehl Meile Meiler Meise Melder Melone Menge Mensa Mensch Menü Merkur Messe Messer Met Metall Meter Meute Miene Miete Milan Milbe Milde Miliz Mimose Mini Minze Mistel Mitte Mode Modell Moder Möbel Möhre Mönch Möwe Mofa Mohn Mokka Molch Mole Molke Moll Moment Monat Mond Moos Moped Mops Moral Morgen Mosaik Most Motel Motiv Motor Motte Motto Mücke Mühe Mühle Müll Münze Müsli Mütze Mulde Mull Mumie Mumm Mund Murmel Museum Musik Muskat Muskel Muster Mutter Myrrhe Myrte Mythos Nabe Nabel Nacht Nacken Nadel Nähe Nässe Nagel Nager Naht Name Napf Narbe Nase Nation Natron Natter Natur Neige Nektar Nenner Neon Nerv Nerz Netz Nichte Nickel Niere Nimbus Nippel Nische Nitrat Niveau Nixe Nocke Nomade Norden Norm Not Notar Note Notiz Nudel Nüster Null Nummer Nuss Nutria Nutzen Nylon Oase Obacht Ober Oboe Ochse Ode Öhr Öse Ohm Ohr Okapi Oktan Oktave Olive Olymp Oma Omega Omen Onkel Onyx Opa Opal Oper Opfer Opium Optik Orakel Orange Orbit Orden Order Ordner Organ Orgel Ornat Ort Osten Otter Oval Ozean Ozon Paar Pacht Pack Paddel Page Pagode Paket Pakt Palme Pampa Panda Panik Panne Papier Pappe Papst Parade Parfüm Park Parole Partei Partie Pascha Pass Paste Pastor Pate Patent Pater Patin Pause Pech Pedal Pein Pelz Pendel Penne Person Pfad Pfahl Pfand Pfanne Pfau Pfeife Pfeil Pferd Pfiff Pflock Pflug Pforte Pfote Pfropf Pfütze Pfund Phase Phrase Physik Piano Picke Pier Pik Pike Pikett Pille Pilot Pils Pilz Pinie Pinne Pinsel Pinte Pirat Pirol Pirsch Piste Pixel Plage Plakat Plan Plane Planet Planke Plasma Platin Platte Pleite Plenum Plinse Plombe Plüsch Plural Plus Pneu Podest Podium Poesie Poet Pokal Poker Pol Polder Police Polier Polka Pollen Poller Polyp Pomade Pomp Pony Pop Pore Porree Portal Porto Pose Posse Post Posten Poster Potenz Pracht Präfix Prahm Prall Pranke Prater Praxis Preis Presse Priem Primel Prinz Prise Probe Profi Profil Profit Prosit Protz Prunk Psalm Pudel Puder Püree Puffer Pulk Pulli Puls Pult Pulver Puma Pumpe Punkt Punsch Puppe Purzel Puste Putsch Putz Puzzle Pyjama Quader Qualle Qualm Quant Quappe Quarz Quast Quaste Quelle Quirl Quitte Quiz Quote Rabe Rache Rachen Rad Radar Rade Radio Radius Raffel Rahm Rahmen Rakete Ralle Ramme Rampe Ramsch Rand Rang Ranke Ranzen Rappe Rappel Raps Rasen Raspel Rassel Rast Raster Ratte Raufe Raum Raupe Rausch Raute Rebe Rebell Rechen Recht Reck Recke Redner Reede Reflex Reform Regel Regen Regent Regie Regime Regler Reh Reibe Reich Reif Reigen Reihe Reiher Reim Reis Reisig Reiter Reiz Rekord Rektor Relais Relief Relikt Reling Remise Rennen Rente Reptil Rest Reue Revier Revue Rezept Ried Riege Riegel Riemen Riese Riff Rille Rind Ring Ringer Rinne Risiko Rispe Riss Ritt Ritter Ritual Ritze Rivale Robbe Robe Rochen Rock Rodel Röhre Rogen Roggen Roller Roman Rosa Rose Ross Rost Rot Rotor Route Rowdy Rubin Rubrik Ruck Rudel Ruder Rübe Rücken Rüge Rüssel Ruf Ruhe Ruhm Ruhr Ruine Rum Rumpf Rund Runde Rune Runzel Russ Rute Saal Saat Sache Sachse Sack Säbel Säge Sänger Saft Sage Sago Sahne Saite Sakko Salami Salat Salbe Salbei Saldo Saline Salm Salon Salut Salve Salz Samba Same Samen Samt Sand Saphir Satan Satin Sattel Satz Saum Sauna Saus Schaf Schal Schalk Schall Scham Schar Scharf Schau Schaum Scheck Schein Scheit Schelm Schema Schere Scheu Schick Schiff Schild Schilf Schirm Schlag Schlot Schnee Schnur Schopf Schoss Schote Schrei Schrot Schuh Schuld Schur Schuss Schutt Schutz Schwan Schwur See Seele Segel Segen Segler Sehne Seide Seidel Sein Seite Sekt Selbst Semmel Senat Senf Senke Senn Sense Serie Serum Sessel Sichel Sicht Sieb Sieg Siegel Siel Siesta Signal Silbe Silber Silo Sims Sinn Sippe Sirene Sirup Sitte Sitz Skat Skizze Skonto Slalom Slogan Smog Snob Socke Sockel Soda Sofa Sohle Sohn Soja Sold Soldat Sole Solist Soll Solo Sonate Sonde Sonne Sorge Sorte Sound Spagat Spalt Spalte Span Spange Spanne Spant Spass Spat Spatel Spaten Spatz Specht Speck Speer Speise Spelze Sperre Spesen Spiess Spike Spinat Spind Spinne Spion Spital Spitz Spitze Sporn Sport Spray Spreu Spriet Spross Spruch Spuk Spule Spurt Stab Stadt Stahl Stall Stamm Stange Stanze Stapel Star Starre Start Statut Staub Staude Stauer Steg Steig Stein Steiss Stele Stelle Stelze Steppe Sterbe Sterz Steuer Steven Stich Stick Stiege Stiel Stier Stil Stille Stimme Stirn Stock Stoff Stola Stolz Storch Stoss Strafe Strahl Strand Strang Strebe Streif Streik Streit Strich Strick Stroh Strom Strunk Stube Studie Stück Stütze Stufe Stuhl Stulle Stulpe Stumpf Stunde Sturm Sturz Stute Suche Sud Süden Sühne Sünde Süsse Sultan Summe Sumpf Sund Suppe Sure Surfer Symbol Synode Syrup System Tabak Tabu Tacho Tadel Taft Tag Taifun Taille Takel Takt Taktik Tal Talar Talent Taler Talon Tand Tandem Tango Tanker Tanne Tante Tanz Tapete Tara Tarif Tasche Tasse Taste Tat Tatze Taube Taumel Tausch Taxe Taxi Team Teddy Teich Teig Teller Tempel Tempo Tender Termin Test Text Theke Thema These Thron Tiara Tick Ticket Tide Tiegel Tier Tiger Tilde Tisch Titel Toast Tobak Töpfer Törn Toga Tomate Ton Tonne Topas Topf Topik Toppen Tor Torf Torso Torte Tortur Tosen Total Trab Tracht Träne Trafo Trakt Tram Tramp Tran Trance Trank Traube Trauer Traufe Traum Treppe Tresen Tresor Treue Trick Trieb Trift Trikot Trip Tritt Trödel Troll Tropen Tropf Trosse Trost Trott Trotz Truhe Trumm Trumpf Trupp Truppe Trust Tube Tuch Tücke Tüll Tümpel Tür Tüte Tuff Tugend Tumult Tun Tundra Tunika Tunke Tupfer Turban Turm Turner Turnus Tusche Tutor Tweed Typ Übung Ufer Uhr Uhu Ulk Ulme Ulster Ultimo Umbau Umfang Umgang Umhang Umkehr Umlauf Umlaut Umriss Umsatz Umweg Umzug Unfall Unfug Unikat Union Unmut Unrat Unruhe Unsinn Unzahl Urahn Uranus Urbild Urlaub Urteil Urwald Vakuum Vase Vater Vektor Vene Ventil Verein Verhör Vers Vesper Veto Vetter Video Vieh Vikar Villa Viper Virus Visier Vision Visum Vlies Vogel Vogt Vokal Volk Vorrat Votum Vulkan Wabe Wache Wachs Wade Wärme Waffe Waffel Wagen Waggon Wagnis Wahl Waise Wal Wald Wall Walm Walze Walzer Wand Wange Wappen Warte Warze Wasser Watt Watte Wecker Wedel Weg Wehr Weiche Weide Weihe Weise Weite Welle Wellen Welpe Wels Welt Wende Werft Werk Wermut Wert Wesen Wespe Weste Westen Wette Wetter Wicke Wickel Wiese Wiesel Wigwam Wild Wille Wimpel Wimper Wind Windel Wink Winkel Winter Winzer Wipfel Wippe Wirbel Wisent Wissen Witwe Witz Woche Woge Wohl Wolf Wolke Wolle Wonne Wort Wrack Wucher Wuchs Würde Würfel Würze Wüste Wunder Wunsch Wurf Wurm Wut Yacht Yak Yoga Zacke Zagen Zahn Zander Zange Zauder Zaum Zaun Zeche Zeder Zehe Zehner Zeiger Zeile Zeisig Zeit Zelle Zelt Zement Zenit Zepter Zeug Zeuge Ziege Zierde Ziffer Zimmer Zimt Zink Zinke Zinn Zinne Zins Zipfel Zirkel Zirkus Zisch Zitat Zither Zivil Zobel Zofe Zoll Zone Zoo Zorn Zuber Zucht Zucker Zügel Zufall Zug Zugabe Zulage Zunder Zunft Zunge Zuruf Zusage Zusatz Zutat Zwang Zweck Zweig Zwerg Zwist Zyklon Zyklus').split(' ');
+
+  function glatt(x) { return String(x || '').normalize('NFC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); }
+  var NUMMER = new Map();
+  WOERTER.forEach(function (w, i) { NUMMER.set(glatt(w), i); });
+
+  var PROGS = [['schmoeker', 2], ['toolbox', 4], ['tarnkappe', 4], ['ausnutzen', 4], ['krypta', 2], ['hammer', 4]];
+  var ENDEN = ['', 'reuss', 'ivanov', 'frau'];
+  var GELDSTUFE = 100;
+  /* Spiele als Ja/Nein, Reihenfolge fest, Platz für 10 */
+  var SPIELE = ['mn1', 'mn2', 'jetball', 'magierschach', 'biker'];
+  /* Feldliste Fassung 1 (MN1 und MN2): [Name, Anzahl Werte]. Ein Teil 3 bekommt eine EIGENE Liste mit eigenem SALZ,
+     diese hier nie ändern. figur: 0 noch keine, 1 bis 3. ende2: 0 noch keins, 1 bis 3. fan: 0 keiner, 1 Docker, 2 Haie, 3 beide. */
+  var FELDER = [['a1', 3], ['a2', 3], ['ar', 4], ['glueck', 4], ['gelernt', 2]].concat(PROGS)
+    .concat([['deck', 4], ['ende', 4], ['krupp', 2], ['crema', 2], ['figur', 4], ['klinge', 2], ['flink', 2], ['ende2', 4], ['spiele', 1024], ['fan', 4], ['xp', 128], ['geld', 512]]);
+  var SALZ = 12345n;
+  var PMAX = FELDER.reduce(function (m, f) { return m * BigInt(f[1]); }, 1n);
+  var W = 2048n, Z = 10000n, M = Z * Z * Z * W * W, K = M / PMAX;
+  var A = 104729n * 1000003n, B = 73939133n * 9973n;  /* nur verwürfeln, kein Schutz */
+  function invers(a, m) { var x0 = 0n, x1 = 1n, r0 = m, r1 = a % m; while (r1) { var q = r0 / r1, t = r0 - q * r1; r0 = r1; r1 = t; t = x0 - q * x1; x0 = x1; x1 = t; } return ((x0 % m) + m) % m; }
+  var AINV = invers(A, M);
+  function pruef(p) { return ((p * 2654435761n + SALZ) >> 7n) % K; }
+
+  function grenze(x, n) { return Math.max(0, Math.min(n - 1, Math.floor(+x || 0))); }
+  function roh(h) {
+    var sp = h.spiele || {}, bits = SPIELE.reduce(function (s, n, i) { return s + (sp[n] ? 1 << i : 0); }, 0);
+    var w = { a1: h.a1, a2: h.a2, ar: (h.ar || 2) - 2, glueck: (h.glueck || 2) - 2, gelernt: h.gelernt ? 1 : 0, deck: (h.deck || 2) - 2,
+      ende: ENDEN.indexOf(h.ende || ''), krupp: h.krupp ? 1 : 0, crema: h.crema ? 1 : 0, figur: h.figur, klinge: h.klinge ? 1 : 0, flink: h.flink ? 1 : 0,
+      ende2: h.ende2, spiele: bits, fan: h.fan, xp: h.xp, geld: Math.floor((+h.geld || 0) / GELDSTUFE) };
+    PROGS.forEach(function (p) { w[p[0]] = (h.progs || {})[p[0]]; });
+    return w;
+  }
+  function schreiben(h) {
+    var w = roh(h), p = 0n;
+    FELDER.forEach(function (f) { p = p * BigInt(f[1]) + BigInt(grenze(w[f[0]], f[1])); });
+    var v = ((p * K + pruef(p)) * A + B) % M;
+    var z3 = v % Z; v /= Z; var w2 = v % W; v /= W; var z2 = v % Z; v /= Z; var w1 = v % W; v /= W;
+    var vier = function (n) { return String(n).padStart(4, '0'); };
+    return vier(v) + '-' + WOERTER[Number(w1)] + '-' + vier(z2) + '-' + WOERTER[Number(w2)] + '-' + vier(z3);
+  }
+
+  /* Anhang eines Spiels: erste Ziffer Ereignis (1 Jetball Docker, 2 Jetball Haie, 3 Magierschach, 4 Matrix-Biker), zweite Prüfziffer */
+  function anhang(kennung, ereignis) {
+    var s = glatt(kennung).replace(/[^a-z0-9]/g, '').split('').reduce(function (a, c, i) { return a + c.charCodeAt(0) * (i + 1); }, 7 * ereignis);
+    return '' + ereignis + (s % 10);
+  }
+  function anwenden(h, e) {
+    if (e === 1 || e === 2) { h.spiele.jetball = true; h.fan |= e; } else if (e === 3) h.spiele.magierschach = true; else if (e === 4) h.spiele.biker = true;
+  }
+
+  function neuLesen(t) {
+    if (t.length < 5 || ![0, 2, 4].every(function (i) { return /^\d{4}$/.test(t[i]); }) || !NUMMER.has(t[1]) || !NUMMER.has(t[3])) return null;
+    var v = (((BigInt(t[0]) * W + BigInt(NUMMER.get(t[1]))) * Z + BigInt(t[2])) * W + BigInt(NUMMER.get(t[3]))) * Z + BigInt(t[4]);
+    v = ((((v - B) % M) + M) % M) * AINV % M;
+    var p = v / K;
+    if (p >= PMAX || v % K !== pruef(p)) return null;
+    var w = {}, rest = p;
+    for (var i = FELDER.length - 1; i >= 0; i--) { var n = BigInt(FELDER[i][1]); w[FELDER[i][0]] = Number(rest % n); rest /= n; }
+    if (w.a1 > 2 || w.a2 > 2) return null;
+    var h = { a1: w.a1, a2: w.a2, ar: w.ar + 2, glueck: w.glueck + 2, gelernt: !!w.gelernt, progs: {}, deck: w.deck + 2, ende: ENDEN[w.ende],
+      krupp: !!w.krupp, crema: !!w.crema, figur: w.figur, klinge: !!w.klinge, flink: !!w.flink, ende2: w.ende2, spiele: {}, fan: w.fan,
+      xp: w.xp, geld: w.geld * GELDSTUFE, alt: false };
+    SPIELE.forEach(function (name, i) { h.spiele[name] = !!(w.spiele & (1 << i)); });
+    PROGS.forEach(function (q) { h.progs[q[0]] = w[q[0]]; });
+    var basis = t.slice(0, 5).join('-');
+    for (var j = 5; j < t.length; j++) {
+      var e = +t[j].charAt(0);
+      if (!/^[1-4]\d$/.test(t[j]) || anhang(basis, e) !== t[j]) return null;
+      anwenden(h, e);
+    }
+    return h;
+  }
+
+  /* Alte Form: PFAD Wort1 AR Wort2 PROGRAMME Wort3. Kennt weder XP noch Kontostand (bleiben null). */
+  var A1 = ['dietrich', 'spuernase', 'dickschaedel'], A2 = ['leisetreter', 'raufbold', 'buecherwurm'];
+  var A3 = ['gruenschnabel', 'tastenfuchs', 'glueckskind', 'hexer', 'sonntagskind', 'legende'];
+  var ALTPROGS = [['schmoeker', 2], ['toolbox', 3], ['tarnkappe', 3], ['ausnutzen', 3], ['krypta', 2], ['hammer', 2]];
+  function altLesen(t) {
+    if (t.length !== 6) return null;
+    var a = A1.indexOf(t[1]), b = A2.indexOf(t[3]), c = A3.indexOf(t[5]), n = +t[4];
+    if (a < 0 || b < 0 || c < 0 || !/^(\d\d)+$/.test(t[0]) || !/^[234]$/.test(t[2]) || !/^\d+$/.test(t[4]) || n >= 216) return null;
+    var pfad = t[0].match(/../g), hat = function (x) { return pfad.indexOf(x) >= 0; };
+    var h = { a1: a, a2: b, ar: +t[2], glueck: 2 + Math.floor(c / 2), gelernt: c % 2 === 1, progs: {}, deck: 2,
+      ende: hat('91') ? 'reuss' : hat('92') ? 'ivanov' : hat('93') ? 'frau' : '', krupp: hat('94'), crema: hat('95'),
+      figur: 0, klinge: false, flink: false, ende2: 0, spiele: { mn1: hat('04'), mn2: false, magierschach: hat('01'), jetball: hat('02'), biker: hat('03') },
+      fan: 0, xp: null, geld: null, alt: true };
+    ALTPROGS.forEach(function (p) { h.progs[p[0]] = n % p[1]; n = Math.floor(n / p[1]); });
+    return h;
+  }
+
+  function lesen(text) {
+    var t = glatt(text).split(/[^a-z0-9]+/).filter(Boolean);
+    return neuLesen(t) || altLesen(t);
+  }
+
+  var o = { lesen: lesen, schreiben: schreiben, anhang: anhang, WOERTER: WOERTER, GELDSTUFE: GELDSTUFE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = o; else root.HACKERCODE = o;
+})(this);
 </script>
 <script>
 // ===== Aus der Basis übernommen (Grand Prix de Monaco): Mathe, Zufall, Rauschen, Matrizen =====
@@ -772,13 +895,13 @@ const AUD = {
 // =====================================================================
 // JETBALL (ab hier neu, Sprint 2)
 // =====================================================================
-const VERSION = '0.7.2 (Impressum, Datenschutz, 25.12.2026)';
+const VERSION = '0.8 (Hacker-Code, Teamwahl, 27.12.2026)';
 const WX = { cloud: 0.55, rain: 0, wet: 0 };
 LIGHT.ruhr = { sun: [-0.5, 0.62, 0.42], sunCol: [0.98, 0.94, 0.86], sky: [0.52, 0.57, 0.65], gnd: [0.3, 0.29, 0.27], fog: [0.72, 0.75, 0.79], zen: [0.32, 0.45, 0.64], tun: [0.6, 0.55, 0.5], fogD: 0.0011 };
 LT = LTBASE = LIGHT.ruhr;
 const TEAM = {
-  heim: { name: 'HAFENHAIE', kurz: 'HAI', a: [0.08, 0.72, 0.76], b: [0.95, 0.97, 0.98] },
-  gast: { name: 'DOCKER', kurz: 'DOK', a: [1.0, 0.45, 0.14], b: [0.12, 0.13, 0.16] },
+  heim: { name: 'HAFENHAIE', lang: 'Hafenhaie', ruf: 'Haie', kurz: 'HAI', a: [0.08, 0.72, 0.76], b: [0.95, 0.97, 0.98] },
+  gast: { name: 'DOCKER', lang: 'Docker', ruf: 'Docker', kurz: 'DOK', a: [1.0, 0.45, 0.14], b: [0.12, 0.13, 0.16] },
 };
 
 const hexCol = h => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -1178,10 +1301,13 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 const M = { aktiv: false };
 const uhrText = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 // Kalle Hauer als große Tafel: oben im Spiel, groß in der Mitte nach Toren und im Zeitsprung
+// Wer für die Docker fährt, hört Kalles Sprüche mit vertauschten Teams
+const TAUSCH = { Hafenhaie: 'Docker', Haien: 'Dockern', Haie: 'Docker', Dockern: 'Haien', Docker: 'Haie' };
+const fuerTeam = x => SET.team === 'docker' ? x.replace(/Hafenhaie|Haien|Haie|Dockern|Docker/g, w => TAUSCH[w]) : x;
 function kalle(text, art, ton) {
   if (!SET.kalle) { kalleAus(); return; }
   const el = $('kalle'); el.className = (art || 'oben') + (ton ? ' ' + ton : '');
-  el.querySelector('.text').textContent = text; el.querySelector('.name').textContent = NAMEN.kommentator + ' · ' + NAMEN.sender;
+  text = fuerTeam(text); el.querySelector('.text').textContent = text; el.querySelector('.name').textContent = NAMEN.kommentator + ' · ' + NAMEN.sender;
   M.ticker = { text, t: art === 'mitte' ? 99 : 3.5 };
 }
 function pfiff() { AUD.beep(2100, 0.12); setTimeout(() => AUD.beep(2100, 0.35), 170); }
@@ -1201,9 +1327,9 @@ function startMatch(kurz) {
   for (const r of Object.keys(ROLLE)) G.bikes.push(makeBike(TEAM.heim, 1, r, false));
   for (const r of Object.keys(ROLLE)) G.bikes.push(makeBike(TEAM.gast, -1, r, false));
   setPlayer(G.bikes.find(b => b.side > 0 && b.rolle === 'stuermer'));
-  Object.assign(M, { aktiv: true, chukker: 1, chukkerMax: kurz ? 1 : 3, sturm: 0, uhr: 0, phase: 'sturm', sturmT: 0, cooldown: 0, edge: 1, wuerfe: [], hg: [0, 0], eigene: 0, endeT: 0, sprungT: 0, ticker: null, kranT: 0, letzteSzene: null, bt: null, edgeGenutzt: 0, anruf: null, hackSchub: 0 });
+  Object.assign(M, { aktiv: true, chukker: 1, chukkerMax: kurz ? 1 : 3, sturm: 0, uhr: 0, phase: 'sturm', sturmT: 0, cooldown: 0, edge: 1, wuerfe: [], hg: [0, 0], eigene: 0, endeT: 0, sprungT: 0, ticker: null, kranT: 0, letzteSzene: null, bt: null, edgeGenutzt: 0, anruf: null, hackSchub: 0, kumpelBonus: 0 });
   G.score = [0, 0]; G.state = 'play'; G.paused = false; G.msgs = []; G.t = 0;
-  for (const id of ['menu', 'optionen', 'pause', 'mpause', 'bericht', 'sprung', 'anruf', 'disq', 'impressum', 'datenschutz']) $(id).classList.add('hidden');
+  for (const id of ['menu', 'optionen', 'pause', 'mpause', 'bericht', 'sprung', 'anruf', 'disq', 'impressum', 'datenschutz', 'pingbox']) $(id).classList.add('hidden');
   $('topbtns').classList.remove('hidden');
   kalle(pick(SPRUCH.start));
   startSturm(true);
@@ -1242,9 +1368,9 @@ function zeitsprung() {
     zeilen.push(pick(side > 0 ? SPRUCH.hgHeim : SPRUCH.hgGast).replace('%s', G.score[0] + ':' + G.score[1]));
   }
   if (!zeilen.length) zeilen.push(pick(SPRUCH.sprungLeer));
-  $('sp-titel').textContent = 'Zeitsprung ' + uhrText(von) + ' → ' + uhrText(M.uhr) + ' · Chukker ' + M.chukker + (!SET.kalle && (G.score[0] !== s0[0] || G.score[1] !== s0[1]) ? ' · Zwischendurch: Haie ' + (G.score[0] - s0[0]) + ', Docker ' + (G.score[1] - s0[1]) : '');
+  $('sp-titel').textContent = 'Zeitsprung ' + uhrText(von) + ' → ' + uhrText(M.uhr) + ' · Chukker ' + M.chukker + (!SET.kalle && (G.score[0] !== s0[0] || G.score[1] !== s0[1]) ? ' · Zwischendurch: ' + TEAM.heim.ruf + ' ' + (G.score[0] - s0[0]) + ', ' + TEAM.gast.ruf + ' ' + (G.score[1] - s0[1]) : '');
   kalle(zeilen.join(' '), 'mitte');
-  $('sp-stand').textContent = 'Hafenhaie ' + G.score[0] + ' : ' + G.score[1] + ' Docker';
+  $('sp-stand').textContent = TEAM.heim.lang + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + TEAM.gast.lang;
   $('sprung').classList.remove('hidden');
   M.sprungT = 4.5;
 }
@@ -1259,8 +1385,8 @@ function chukkerEnde() {
   if (M.chukker >= M.chukkerMax) { bericht(); return; }
   $('mp-titel').textContent = 'Ende Chukker ' + M.chukker + ' von ' + M.chukkerMax;
   $('mp-stand').textContent = G.score[0] + ' : ' + G.score[1];
-  const dd = G.score[0] - G.score[1]; $('mp-kalle').textContent = pick(dd > 0 ? SPRUCH.pauseVorn : dd < 0 ? SPRUCH.pauseHinten : SPRUCH.pauseGleich); kalleAus();
-  $('mp-info').textContent = 'Deine Tore: ' + M.eigene + ' · Tore im Zeitraffer: Haie ' + M.hg[0] + ', Docker ' + M.hg[1];
+  const dd = G.score[0] - G.score[1]; $('mp-kalle').textContent = fuerTeam(pick(dd > 0 ? SPRUCH.pauseVorn : dd < 0 ? SPRUCH.pauseHinten : SPRUCH.pauseGleich)); kalleAus();
+  $('mp-info').textContent = 'Deine Tore: ' + M.eigene + ' · Tore im Zeitraffer: ' + TEAM.heim.ruf + ' ' + M.hg[0] + ', ' + TEAM.gast.ruf + ' ' + M.hg[1];
   $('b-weiter').textContent = 'Weiter mit Chukker ' + (M.chukker + 1);
   $('mpause').classList.remove('hidden'); M.spotI = 0; M.spotT = 0; zeigeSpot();
 }
@@ -1274,15 +1400,17 @@ function statistik() {
 function bericht() {
   M.phase = 'ende';
   const st = statistik(), d = G.score[0] - G.score[1];
-  $('rb-stand').textContent = 'Hafenhaie ' + G.score[0] + ' : ' + G.score[1] + ' Docker';
-  kalleAus(); $('rb-kalle').textContent = pick(d > 0 ? SPRUCH.sieg : d < 0 ? SPRUCH.niederlage : SPRUCH.remis);
-  const kc = kumpelLesen(SET.code); if (kc && SET.code !== kc.neu) { SET.code = kc.neu; saveSet(); }
+  $('rb-stand').textContent = TEAM.heim.lang + ' ' + G.score[0] + ' : ' + G.score[1] + ' ' + TEAM.gast.lang;
+  kalleAus(); $('rb-kalle').textContent = fuerTeam(pick(d > 0 ? SPRUCH.sieg : d < 0 ? SPRUCH.niederlage : SPRUCH.remis));
+  const kc = kumpelLesen(SET.code), neuCode = kc && kc.zurueck(EREIGNIS()); if (kc) SET.code = neuCode;
+  SET.gespielt = true; saveSet();
+  $('rb-mn').classList.toggle('hidden', !(MN && MN.nr)); if (MN && MN.nr) $('rb-nr').textContent = HACKERCODE.anhang(MN.nr, EREIGNIS());
   $('rb-liste').innerHTML = [
-    ['Deine Tore', M.eigene], ['Tore im Zeitraffer', 'Haie ' + M.hg[0] + ', Docker ' + M.hg[1]],
+    ['Deine Tore', M.eigene], ['Tore im Zeitraffer', TEAM.heim.ruf + ' ' + M.hg[0] + ', ' + TEAM.gast.ruf + ' ' + M.hg[1]],
     ['Würfe', st.n + ' (' + st.e + ' Erfolge, ' + st.p + (st.p === 1 ? ' Fehlschlag' : ' Fehlschläge') + (st.k ? ', davon ' + st.k + (st.k === 1 ? ' Katastrophe' : ' Katastrophen') : '') + ')'], [DUSEL + ' genutzt', M.edgeGenutzt + ' von ' + M.chukkerMax],
     ['Bester Wurf', st.best ? st.best.erfolge + ' Erfolge, ' + st.best.option + ' (' + ROLLE[st.best.rolle].kurz + ', C' + st.best.chukker + ' ' + st.best.uhr + ')' : 'keiner'],
     ...(M.anruf ? [['Kumpel angerufen', ({ ausnutzen: 'Ausnutzen', hammer: 'Hammer', ohne: 'ohne Programm' })[M.anruf.prog] + ', geklappt']] : []),
-    ...(kc ? [['Code Deines Kumpels', '<span class="codezeile">' + kc.neu + '</span><button id="b-kopie" data-code="' + kc.neu + '">Kopieren</button>']] : []),
+    ...(kc ? [[kc.alt ? 'Hacker-Code' : 'Hacker-Code mit Jetball-Anhang', '<span class="codezeile">' + neuCode + '</span><button id="b-kopie" data-code="' + neuCode + '">Kopieren</button>']] : []),
   ].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   if (kc) $('b-kopie').onclick = e => codeKopieren(e.currentTarget);
   $('bericht').classList.remove('hidden');
@@ -1299,28 +1427,55 @@ function protokollHTML() {
 }
 function zeigeProtokoll(ziel) { const el = $(ziel); el.innerHTML = protokollHTML(); el.classList.toggle('hidden'); }
 
+// ---------- Besuch aus Matrix Noir: ?von=mn&nr=4821&bis=<Unix-Millisekunden> ----------
+const MN = (() => {
+  const q = new URLSearchParams(location.search); if (q.get('von') !== 'mn') return null;
+  const nr = q.get('nr') || '', bis = +q.get('bis');
+  return { nr: /^\d{1,9}$/.test(nr) ? nr : '', bis: bis > 0 && bis - Date.now() < 864e5 ? bis : 0 };
+})();
+function mnUhr() {
+  const s = Math.max(0, Math.ceil((MN.bis - Date.now()) / 1000)), z = n => String(n).padStart(2, '0'), el = $('mn-uhr');
+  el.textContent = s ? 'Hacken geht wieder in ' + (s >= 3600 ? Math.floor(s / 3600) + ':' + z(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + z(s % 60) : 'Du kannst wieder hacken'; el.classList.toggle('frei', !s);
+}
+// Jetball legt keine eigenen Verlaufseinträge an, ein Schritt zurück genügt
+function mnZurueck() { if (history.length > 1 && document.referrer.includes('/matrix-noir/')) history.back(); else location.href = '../matrix-noir/'; }
+function mnAn() { if (!MN) return; document.body.classList.add('mn'); $('mn').classList.remove('hidden'); $('b-mn').onclick = mnZurueck; mnUhr(); setInterval(mnUhr, 500); }
+
+// ---------- Update-Ping: nur mit Zustimmung, höchstens alle 3 Tage ----------
+const FASSUNG = '20261227-230610';   // beim Veröffentlichen ersetzt, gleicher Wert wie in version.json
+const PING = 'jetball-ping', PING_ZULETZT = 'jetball-ping-zuletzt', PING_ABSTAND = 3 * 864e5;
+const pingAn = () => { try { return localStorage.getItem(PING) === '1'; } catch (e) { return false; } };
+function pingSetzen(an) { try { if (an) localStorage.setItem(PING, '1'); else localStorage.removeItem(PING); } catch (e) { } SET.pingGefragt = true; saveSet(); $('c-ping').checked = pingAn(); if (an) versionPruefen(); }
+function versionPruefen() {
+  if (!/^https?:$/.test(location.protocol) || FASSUNG === 'lokal' || !pingAn()) return;
+  try { if (Date.now() - (+localStorage.getItem(PING_ZULETZT) || 0) < PING_ABSTAND) return; localStorage.setItem(PING_ZULETZT, Date.now()); } catch (e) { return; }
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !/^\d{8}-\d{6}$/.test(j.v) || j.v <= FASSUNG) return;
+    $('neufassung').classList.remove('hidden');
+    $('b-neu').onclick = () => { const u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u); };
+  }).catch(() => { });
+}
+
 // ---------- Schrauber-Kumpel anrufen (Entscheide 25.12.2026) ----------
-// Code-Format wie in Matrix Noir: Pfad, Wort 1, AR-Spiele, Wort 2, Programmzahl, Wort 3. Neue Programme nur hinten anhängen.
-const SPIELNR = '02';   // Magierschach 01, Jetball 02, Matrix-Biker 03, Matrix Noir 04
-const KUMPEL = {
-  wort1: [['Dietrich', 5], ['Spürnase', 4], ['Dickschädel', 4]],                  // Logik
-  wort2: [['Leisetreter', 6], ['Raufbold', 5], ['Bücherwurm', 4]],                // Hacken
-  wort3: ['Grünschnabel', 'Tastenfuchs', 'Glückskind', 'Hexer', 'Sonntagskind', 'Legende'],   // jeder zweite: +2 Würfel
-  progs: [['schmoeker', 2], ['toolbox', 3], ['tarnkappe', 3], ['ausnutzen', 3], ['krypta', 2], ['hammer', 2]],
-};
-const HACK = { basis: 50, normal: 10, jeWuerfel: 5, tarnkappe: [0, 15, 25], schub: [3, 6, 10], hammer: 5 };
-const glatt = x => x.normalize('NFC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+// Der Code wird nur vom gemeinsamen Modul HACKERCODE gelesen (Block oben, aus matrix-run-handy/wireframe/hackercode.js)
+const HACK = { basis: 50, normal: 10, jeWuerfel: 5, hoechstens: 95, tarnkappe: [0, 15, 25, 35], schub: [3, 6, 10, 14], hammer: [0, 5, 7, 9] };
+const EREIGNIS = () => SET.team === 'docker' ? 1 : 2;   // erste Ziffer: 1 für die Docker gespielt, 2 für die Haie
 function kumpelLesen(text) {
-  const t = glatt(String(text || '')).split(/[^a-z0-9]+/).filter(Boolean); if (t.length !== 6) return null;
-  const [pfad, w1, ar, w2, pr, w3] = t, K = KUMPEL, max = K.progs.reduce((m, x) => m * x[1], 1);
-  const a = K.wort1.findIndex(e => glatt(e[0]) === w1), b = K.wort2.findIndex(e => glatt(e[0]) === w2), c = K.wort3.findIndex(e => glatt(e) === w3);
-  if (a < 0 || b < 0 || c < 0 || !/^(\d\d)+$/.test(pfad) || !/^[234]$/.test(ar) || !/^\d+$/.test(pr) || +pr >= max) return null;
-  const progs = {}; let n = +pr; for (const [k, st] of K.progs) { progs[k] = n % st; n = Math.floor(n / st); }
-  const pool = K.wort1[a][1] + K.wort2[b][1] + (c % 2 ? 2 : 0);
-  const chance = HACK.basis + (pool - HACK.normal) * HACK.jeWuerfel + HACK.tarnkappe[progs.tarnkappe];
-  const wege = pfad.match(/../g); if (!wege.includes(SPIELNR)) wege.push(SPIELNR);
-  const rest = [K.wort1[a][0], ar, K.wort2[b][0], +pr, K.wort3[c]].join(' ');
-  return { worte: [K.wort1[a][0], K.wort2[b][0], K.wort3[c]], progs, pool, chance, code: pfad + ' ' + rest, neu: wege.join('') + ' ' + rest };
+  const h = HACKERCODE.lesen(text); if (!h) return null;
+  const t = String(text).normalize('NFC').split(/[^0-9A-Za-zÄÖÜäöüß]+/).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+  const pool = [5, 4, 4][h.a1] + [6, 5, 4][h.a2] + (h.gelernt ? 2 : 0);
+  const chance = Math.min(HACK.hoechstens, HACK.basis + (pool - HACK.normal) * HACK.jeWuerfel + HACK.tarnkappe[h.progs.tarnkappe]);
+  return { worte: [['Dietrich', 'Spürnase', 'Dickschädel'][h.a1], ['Leisetreter', 'Raufbold', 'Bücherwurm'][h.a2]], progs: h.progs, pool, chance, alt: h.alt, code: t.join(h.alt ? ' ' : '-'),
+    // nach einer beendeten Partie: neue Codes bekommen den Anhang, alte die Spielnummer 02 vorn im Pfad
+    zurueck(e) {
+      if (h.alt) { if (!t[0].match(/../g).includes('02')) t[0] += '02'; return t.join(' '); }
+      const basis = t.slice(0, 5).join('-'), a = HACKERCODE.anhang(basis, e), rest = t.slice(5); return [basis, ...(rest.includes(a) ? rest : [a, ...rest])].join('-');
+    } };
+}
+// Was der Kumpel in dieser Lage tut: im Zweikampf eher der Hammer, vor dem Tor eher der Schub
+function kumpelTrick(k, art) {
+  const g = k.progs, reihe = art === 'tor' ? ['ausnutzen', 'hammer'] : ['hammer', 'ausnutzen'], prog = reihe.find(x => g[x]) || 'ohne';
+  return { prog, sek: prog === 'hammer' ? HACK.hammer[g.hammer] : HACK.schub[g.ausnutzen] };
 }
 let anrufer = null;
 const anrufGeht = () => M.aktiv && !M.anruf && ['countdown', 'sturm', 'bullet', 'wurf'].includes(M.phase);
@@ -1330,14 +1485,15 @@ function anrufAuf() {
   $('pause').classList.add('hidden'); $('anruf').classList.remove('hidden'); $('an-eins').classList.remove('hidden'); $('an-zwei').classList.add('hidden');
   $('an-code').value = SET.code || ''; $('an-fehler').textContent = '';
 }
+function codeMerken(k) { SET.code = k ? k.code : ''; saveSet(); }
 function anrufZu() { $('an-code').blur(); $('anruf').classList.add('hidden'); $('pause').classList.remove('hidden'); anrufKnopf(); }
 function anrufCode() {
   anrufer = kumpelLesen($('an-code').value);
   if (!anrufer) { $('an-fehler').textContent = 'Kein Anschluss unter diesem Code.'; return; }
-  $('an-code').blur(); SET.code = anrufer.code; saveSet();
+  $('an-code').blur(); codeMerken(anrufer);
   const g = anrufer.progs, wahl = [], tk = g.tarnkappe;
   if (g.ausnutzen) wahl.push(['ausnutzen', 'Ausnutzen', 'Extraschub, ' + HACK.schub[g.ausnutzen] + ' Sekunden']);
-  if (g.hammer) wahl.push(['hammer', 'Hammer', 'Der nächste Gegner steht ' + HACK.hammer + ' Sekunden still']);
+  if (g.hammer) wahl.push(['hammer', 'Hammer', 'Der nächste Gegner steht ' + HACK.hammer[g.hammer] + ' Sekunden still']);
   if (!wahl.length) wahl.push(['ohne', 'Ohne Programm', 'Kurzer Extraschub, ' + HACK.schub[0] + ' Sekunden']);
   $('an-wer').textContent = 'Am Apparat: ' + anrufer.worte.join(', ') + '. „Soll ich mich mal reinhängen?“' + (tk ? ' Tarnkappe läuft mit.' : '');
   $('an-progs').innerHTML = wahl.map(w => '<button class="prog" data-p="' + w[0] + '"><span><b>' + w[1] + '</b><small>' + w[2] + '</small></span><span class="pz">' + anrufer.chance + ' %</span></button>').join('');
@@ -1351,9 +1507,27 @@ function anrufHack(prog, wurf) {
   if (!ok) { disqualifiziert(); return; }
   if (prog === 'hammer') {
     const [o] = nearest(G.player, G.bikes.filter(x => x.side < 0 && !x.down));
-    if (o) { o.aus = HACK.hammer; o.spT = 0; o.hookT = 0; fxSplash(o.x, o.z, 5); msg('Hammer! ' + o.R.name + ' steht still', 2, '#9fe8a0'); }
+    if (o) { o.aus = HACK.hammer[anrufer.progs.hammer]; o.spT = 0; o.hookT = 0; fxSplash(o.x, o.z, 5); msg('Hammer! ' + o.R.name + ' steht still', 2, '#9fe8a0'); }
   } else { M.hackSchub = HACK.schub[prog === 'ausnutzen' ? anrufer.progs.ausnutzen : 0]; msg('Extraschub vom Kumpel!', 2, '#9fe8a0'); }
   AUD.beep(880, 0.12); togglePause(false);
+}
+// Vierte Tafel in der Zeitlupe: der Kumpel hackt genau diese Lage
+function kumpelTafel(o, wurf) {
+  const bt = M.bt, p = G.player, k = o.kumpel, ok = (wurf != null ? wurf : Math.random() * 100) < k.chance;
+  M.anruf = { prog: o.prog, ok }; $('bt').classList.add('hidden');
+  if (!ok) { disqualifiziert(); return; }
+  AUD.beep(880, 0.12); G.timeScale = 1; M.phase = 'sturm'; $('touch').classList.toggle('hidden', !isTouch());
+  const halt = (g, sek) => { g.aus = sek; g.spT = 0; g.hookT = 0; g.vx *= 0.2; g.vz *= 0.2; fxSplash(g.x, g.z, 5); };
+  if (bt.art === 'zweikampf') {
+    const g = bt.gegner, r = [Math.cos(p.yaw), Math.sin(p.yaw)], sg = ((g.x - p.x) * r[0] + (g.z - p.z) * r[1]) > 0 ? -1 : 1;
+    if (o.prog === 'hammer') halt(g, o.sek); else M.hackSchub = o.sek;
+    p.vx += r[0] * sg * 5; p.vz += r[1] * sg * 5; p.hookT = 0; ball.sperre.set(g, G.t + 2.5); M.cooldown = MATCH.bulletPause;
+    msg(o.prog === 'hammer' ? 'Gehackt! ' + g.R.name + ' steht still' : 'Gehackt! Extraschub', 2, '#9fe8a0');
+  } else {
+    const tw = G.bikes.find(x => x.side !== p.side && x.rolle === 'torwart');
+    if (o.prog === 'hammer') { if (tw && !tw.down) halt(tw, o.sek); } else M.hackSchub = o.sek;
+    M.kumpelBonus = 2; M.frei = bt.warFrei; M.cooldown = 0; bulletStart('tor');   // gleich neu wählen, mit 2 Würfeln mehr
+  }
 }
 function disqualifiziert() {
   M.phase = 'ende'; M.letzteSzene = { x: ball.x, z: ball.z }; M.kranT = 0; M.bt = null; G.timeScale = 1; G.paused = false; G.msgs = []; kalleAus();
@@ -1423,14 +1597,22 @@ function bulletStart(art, gegner) {
     opts.push({ id: 'platz', ok: 'Tor', fail: 'gehalten, Sturm vorbei', name: 'Platziert schießen', probe: 'N', sw: 3 + (nah ? 1 : 0), info: nah ? 'Torwart steht gut +1' : '', std: true });
     opts.push({ id: 'quer', ok: 'Mitspieler schießt mit +2', fail: 'abgefangen', name: 'Querpass', probe: 'N', sw: 3, info: m ? 'zum ' + m.R.name + ', der schießt mit +2' : 'niemand frei', ziel: m });
   }
-  const bonus = Math.min(art === 'tor' && M.frei ? 4 : 3, B.reduce((s, x) => s + x[1], 0)); if (art === 'tor') M.frei = false;
+  const warFrei = M.frei; let bonus = Math.min(art === 'tor' && M.frei ? 4 : 3, B.reduce((s, x) => s + x[1], 0)); if (art === 'tor') M.frei = false;
+  if (art === 'tor' && M.kumpelBonus) { bonus += M.kumpelBonus; B.push(['Kumpel', M.kumpelBonus]); M.kumpelBonus = 0; }
   for (const o of opts) { o.pool = P[o.probe]; o.n = o.pool + bonus; o.p = chance(o.n, o.sw); if ((o.id === 'pass' || o.id === 'quer') && !o.ziel) o.p = 0; }
-  M.bt = { art, gegner, titel, opts, bonus, B, t: MATCH.wahlSek };
+  const k = !M.anruf && SET.code ? kumpelLesen(SET.code) : null;
+  if (k) {
+    const t = kumpelTrick(k, art), s = t.sek + ' Sekunden', tor = art === 'tor';
+    opts.push({ id: 'kumpel', hack: true, kumpel: k, prog: t.prog, sek: t.sek, p: k.chance / 100, name: 'Kumpel: ' + ({ hammer: 'Hammer', ausnutzen: 'Ausnutzen', ohne: 'Schub' })[t.prog],
+      ok: (t.prog === 'hammer' ? (tor ? 'Torwart' : 'Gegner') + ' steht ' + s + ' still' : s + ' Extraschub') + (tor ? ', Du wählst neu mit 2 Würfeln mehr' : ', Du bist durch') });
+  }
+  M.bt = { art, gegner, titel, opts, bonus, B, t: MATCH.wahlSek, warFrei };
   M.phase = 'bullet'; G.timeScale = 0.06;
   $('touch').classList.add('hidden');
   $('bt-titel').textContent = titel;
   $('bt-bonus').textContent = bonus ? 'Positionsbonus +' + bonus + ' (' + B.map(x => x[0]).join(', ') + ')' : 'Kein Positionsbonus';
   $('bt-opts').innerHTML = opts.map((o, i) => { const pc = Math.round(o.p * 100), kl = pc >= 60 ? 'hoch' : pc >= 35 ? 'mittel' : 'tief';
+    if (o.hack) return '<button class="opt hack" data-i="' + i + '"><div class="opt-kopf"><span class="art">Anruf</span>' + (i + 1) + ' · ' + o.name + '</div><div class="opt-zeile">Erfolg: ' + o.ok + '</div><div class="opt-zeile">Erwischt: Du wirst disqualifiziert</div><span class="chance ' + kl + '">' + pc + ' %</span></button>';
     return '<button class="opt' + (o.std ? ' std' : '') + '" data-i="' + i + '"' + (o.p === 0 ? ' disabled' : '') + '><div class="opt-kopf"><span class="art">' + (o.probe === 'F' ? 'Fahren' : 'Nahkampf') + '</span>' + (i + 1) + ' · ' + o.name + (o.std ? '<span class="stdtag">Standard</span>' : '') + '</div>' +
       '<div class="opt-zeile">' + (o.probe === 'F' ? 'Fahren ' : 'Nahkampf ') + o.pool + (bonus ? '+' + bonus : '') + ' W6, SW ' + o.sw + (o.info ? ' · ' + o.info : '') + '</div>' +
       '<div class="opt-zeile">Erfolg: ' + o.ok + ' · Daneben: ' + o.fail + '</div><span class="chance ' + kl + '">' + pc + ' %</span></button>'; }).join('');
@@ -1448,6 +1630,7 @@ function auswerten(d, sw) { const e = d.filter(x => x >= 5).length, o = d.filter
 function bulletWahl(i) {
   const bt = M.bt; if (!bt || M.phase !== 'bullet') return;
   const o = bt.opts[i]; if (!o || o.p === 0) return;
+  if (o.hack) { kumpelTafel(o); return; }
   const d = wuerfeln(o.n), r = auswerten(d, o.sw);
   bt.wahl = o; bt.wuerfel = d; Object.assign(bt, r); bt.edge = false;
   M.phase = 'wurf'; G.timeScale = 0.12; bt.wurfT = 1.8;
@@ -1790,7 +1973,7 @@ function tor(side) {
   ball.goalT = 2.5;
   if (M.aktiv) endSturm(side > 0 ? 'tor' : 'verlust');
   const T = teamName(side);
-  if (!M.aktiv) msg('TOR für die ' + (side > 0 ? 'Hafenhaie' : 'Docker') + '!', 2.4, rgb(T.a));
+  if (!M.aktiv) msg('TOR für die ' + T.lang + '!', 2.4, rgb(T.a));
   AUD.beep(880, 0.15); setTimeout(() => AUD.beep(1180, 0.25), 160);
 }
 function ballStep(dt) {
@@ -2276,7 +2459,7 @@ function drawHUD(V, W, H, dt) {
   const c = hctx; c.clearRect(0, 0, W, H);
   if (G.state !== 'play') return;
   const dpr = W / innerWidth, s = dpr * clamp(Math.min(innerWidth, innerHeight) / 420, 0.85, 1.35);
-  const top = Math.max(10 * dpr, 8 * dpr), left = 12 * dpr;
+  const top = (10 + (MN ? 48 : 0)) * dpr, left = 12 * dpr;
   c.textBaseline = 'middle'; c.font = `800 ${14 * s}px Segoe UI,Roboto,Arial`;
   // Spielstand
   const sw = 270 * s, sh = 34 * s;
@@ -2295,7 +2478,7 @@ function drawHUD(V, W, H, dt) {
   const ax = W / 2, ay = narrow ? top + sh + 44 * s : top + 22 * s, dist = Math.hypot(goal[0] - b.x, goal[1] - b.z);
   c.save(); c.translate(ax, ay); c.rotate(rel); c.fillStyle = hasB ? rgb(TEAM.gast.a, 0.95) : 'rgba(255,210,40,.95)'; c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2 * s;
   c.beginPath(); c.moveTo(0, -14 * s); c.lineTo(10 * s, 10 * s); c.lineTo(0, 4 * s); c.lineTo(-10 * s, 10 * s); c.closePath(); c.fill(); c.stroke(); c.restore();
-  c.textAlign = 'center'; c.font = `700 ${11 * s}px Segoe UI,Roboto,Arial`; c.fillStyle = '#fff'; c.fillText((hasB ? 'TOR ' : ball.holder ? 'BALL: ' + (ball.holder.side > 0 ? 'HAI ' : 'DOK ') + ball.holder.R.kurz + ' ' : 'BALL ') + Math.round(dist) + ' m', ax, ay + 24 * s);
+  c.textAlign = 'center'; c.font = `700 ${11 * s}px Segoe UI,Roboto,Arial`; c.fillStyle = '#fff'; c.fillText((hasB ? 'TOR ' : ball.holder ? 'BALL: ' + (teamName(ball.holder.side).kurz + ' ') + ball.holder.R.kurz + ' ' : 'BALL ') + Math.round(dist) + ' m', ax, ay + 24 * s);
   // Karte
   const mw = Math.min(150 * s, W * 0.3); drawMap(c, W - (12 * dpr) - mw, top + 46 * s, mw, s);
   // Tempo und Spurt
@@ -2381,8 +2564,9 @@ let CV, W = 0, H = 0, HW = 0, HH = 0, lastT = 0, acc = 0, fpsAcc = 0, fpsN = 0;
 const STEP = 1 / 120, KEYS = {}, TOUCH = { l: 0, r: 0, s: 0, b: 0 };
 const $ = id => document.getElementById(id);
 function isTouch() { return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
-let SET = { gfx: 'hoch', sound: true, fps: false, kurz: false, kalle: true, code: '' };
+let SET = { gfx: 'hoch', sound: true, fps: false, kurz: false, kalle: true, code: '', team: 'haie', gespielt: false, pingGefragt: false };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('jetball') || '{}')); } catch (e) { }
+if (SET.team === 'docker') { const h = TEAM.heim; TEAM.heim = TEAM.gast; TEAM.gast = h; }   // eigenes Team ist immer heim; Tore bekommen die Farben beim Bauen, daher lädt ein Wechsel neu
 SET.sound = false;   // Ton startet immer aus, wird pro Besuch eingeschaltet
 function saveSet() { try { localStorage.setItem('jetball', JSON.stringify(SET)); } catch (e) { } }
 function resize() {
@@ -2412,7 +2596,7 @@ let SB = { i: -1, t: 0 };
 function sbKalle(neu) {
   const n = SPRUCH.start.length; SB.i = neu ? Math.floor(rnd() * n) : (SB.i + 1) % n; SB.t = 0;
   const box = $('sb-kallebox'); box.classList.add('weg');
-  setTimeout(() => { $('sb-kalle').textContent = SPRUCH.start[SB.i]; box.classList.remove('weg'); }, neu ? 0 : 400);
+  setTimeout(() => { $('sb-kalle').textContent = fuerTeam(SPRUCH.start[SB.i]); box.classList.remove('weg'); }, neu ? 0 : 400);
 }
 function feldFahrt(t) {
   // langsame Runde ums Spielfeld, Jets im mittleren Bilddrittel
@@ -2429,6 +2613,12 @@ function showMenu() {
   kickoff(); sbKalle(true);
   $('pause').classList.add('hidden'); $('touch').classList.add('hidden'); $('topbtns').classList.add('hidden'); $('menu').classList.remove('hidden');
   $('s-laenge').value = SET.kurz ? 'kurz' : 'lang'; $('optionen').classList.add('hidden'); $('s-gfx').value = SET.gfx; $('c-sound').checked = SET.sound; $('c-fps').checked = SET.fps;
+  $('s-team').value = SET.team; $('c-ping').checked = pingAn(); $('s-code').value = SET.code; codeInfo();
+  if (SET.gespielt && !SET.pingGefragt && !pingAn()) { $('menu').classList.add('hidden'); $('pingbox').classList.remove('hidden'); }
+}
+function codeInfo() {
+  const t = $('s-code').value.trim(), k = t && kumpelLesen(t), el = $('s-code-info');
+  el.textContent = !t ? '' : k ? 'Erkannt: ' + k.worte.join(', ') + ' · Chance ' + k.chance + ' %' : 'Kein Anschluss unter diesem Code.'; return k;
 }
 addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) || ''; if (tag === 'INPUT' || tag === 'SELECT') return;
@@ -2438,7 +2628,7 @@ addEventListener('keydown', e => {
   AUD.init();
   if (G.state === 'play') {
     if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-    else if (/^Digit[123]$/.test(e.code) && M.phase === 'bullet') bulletWahl(+e.code.slice(5) - 1);
+    else if (/^Digit[1234]$/.test(e.code) && M.phase === 'bullet') bulletWahl(+e.code.slice(5) - 1);
     else if (e.code === 'KeyE') edgeNutzen();
     else if ((e.code === 'Enter' || e.code === 'Space') && M.phase === 'sprung') sprungWeiter();
   } else if (G.state === 'menu' && e.code === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && !$('menu').classList.contains('hidden')) startMatch(SET.kurz);
@@ -2508,7 +2698,14 @@ function boot() {
   document.querySelectorAll('[data-recht]').forEach(b => { b.onclick = () => { $('menu').classList.add('hidden'); $(b.dataset.recht).classList.remove('hidden'); }; });
   document.querySelectorAll('.recht-zu').forEach(b => { b.onclick = () => { b.closest('.panel').classList.add('hidden'); $('menu').classList.remove('hidden'); }; });
   $('b-opt').onclick = () => { $('menu').classList.add('hidden'); $('optionen').classList.remove('hidden'); };
-  $('b-optzu').onclick = () => { $('optionen').classList.add('hidden'); $('menu').classList.remove('hidden'); };
+  $('s-code').oninput = () => { const k = codeInfo(); if (k || !$('s-code').value.trim()) codeMerken(k); };
+  $('s-code').addEventListener('blur', () => scrollTo(0, 0)); $('s-code').addEventListener('keydown', e => { if (e.key === 'Enter') e.currentTarget.blur(); });
+  $('c-ping').onchange = e => pingSetzen(e.target.checked);
+  for (const [id, an] of [['b-ping-ja', true], ['b-ping-nein', false]]) $(id).onclick = () => { pingSetzen(an); $('pingbox').classList.add('hidden'); $('menu').classList.remove('hidden'); };
+  $('b-spaeter').onclick = () => $('neufassung').classList.add('hidden');
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') versionPruefen(); }); setInterval(versionPruefen, 36e5); versionPruefen(); mnAn();
+  $('b-optzu').onclick = () => {
+    if ($('s-team').value !== SET.team) { SET.team = $('s-team').value; saveSet(); location.reload(); return; } $('optionen').classList.add('hidden'); $('menu').classList.remove('hidden'); };
   $('s-laenge').onchange = e => { SET.kurz = e.target.value === 'kurz'; saveSet(); };
   $('b-edge').textContent = DUSEL + ' einsetzen (1 × pro Chukker): Fehlwürfe neu würfeln'; $('b-edge').onclick = () => edgeNutzen(); orkBilder();
   $('sprung').onclick = () => sprungWeiter();
