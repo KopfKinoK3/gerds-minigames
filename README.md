@@ -13,7 +13,7 @@ Kleine Browser-Spiele aus der Welt von Blackrock 2036. Alle laufen ohne Installa
 
 ## Matrix Noir
 
-Textadventure fürs Handy, hochkant: Du bist Hacker, hast fünfeinhalb Stunden in Echtzeit, recherchierst, hackst und würfelst. Am Ende gibt es einen Hacker-Code, mit dem Du in Magierschach und Jetball einen Kumpel anrufen kannst. Eine einzige HTML-Datei.
+Interaktives LitRPG eBook fürs Handy, hochkant: Du bist Hacker, hast fünfeinhalb Stunden in Echtzeit, recherchierst, hackst und würfelst. Am Ende gibt es einen Hacker-Code, mit dem Du in Magierschach und Jetball einen Kumpel anrufen kannst. Eine einzige HTML-Datei.
 
 ## Magierschach
 
