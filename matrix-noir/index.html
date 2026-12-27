@@ -318,7 +318,11 @@ const glatt=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/
 // Programme als eine Zahl. Neue Programme nur hinten anhängen, dann bleiben alte Codes gültig.
 const PROGZAHL=[['schmoeker',2],['toolbox',3],['tarnkappe',3],['ausnutzen',3],['krypta',2],['hammer',2]];
 function progzahl(){let n=0,f=1;PROGZAHL.forEach(([k,st_])=>{n+=Math.min(st_-1,st.progs[k]||0)*f;f*=st_});return n}
-function deckerWorte(){if(st.a1i===undefined||st.a2i===undefined)return '';const pfad=(st.pfad||'').match(/../g)||[];if(!pfad.includes('04'))pfad.push('04');
+// Merker für Teil 2 (Duke 27.12.) als Zusatzpaare im Spielpfad: 90 kein Anruf, 91 Reuss, 92 Ivanov, 93 Frau Schmidt, 94 beim Konzern eingebrochen, 95 Crema-Kasse geleert.
+// Die anderen Spiele reichen unbekannte Paare unverändert weiter.
+function merkpaare(){const e=st.aus,m=[!e||e.tot?'90':{reuss:'91',ivanov:'92',frau:'93'}[anrufer()]];
+ if((st.war&&st.war.krupp)||(st.spur&&st.spur.krupp))m.push('94');if(st.done&&st.done.kasseC)m.push('95');return m}
+function deckerWorte(){if(st.a1i===undefined||st.a2i===undefined)return '';const pfad=((st.pfad||'').match(/../g)||[]).filter(p=>p[0]!=='9');if(!pfad.includes('04'))pfad.push('04');pfad.push(...merkpaare());
  return [pfad.join(''),WORT1[st.a1i][0],st.ar,WORT2[st.a2i][0],progzahl(),WORT3[(Math.min(4,Math.max(2,st.edgeMax))-2)*2+(st.codes?1:0)][0]].join(' ')}
 function deckerLaden(text){const t=glatt(text).split(/[^a-z0-9]+/).filter(Boolean);if(t.length!==6)return false;
  const wo=(l,x)=>l.findIndex(e=>glatt(e[0])===x),[pfad,w1,ar,w2,pr,w3]=t,a=wo(WORT1,w1),b=wo(WORT2,w2),c=wo(WORT3,w3),max=PROGZAHL.reduce((m,x)=>m*x[1],1);
@@ -489,7 +493,7 @@ function hackKnopf(h,erwischt){const key='ana_'+h,hk='h:'+key,label='Inhaltsverz
   ergebnis=document.createElement('div');
   const zeige=zweite=>{ergebnis.className='box '+(r.ok?'tick':'dash');
    let html='<small>Du: Hacken '+r.a+' + Grips '+r.l+(r.c?' + Codegenie '+r.c:'')+(r.t?' + Büdchens Tipp '+r.t:'')+', höchstens '+r.max+' Erfolge (Schleicher)'+(zweite?' · Fehlwürfel neu geworfen':'')+'</small>'+augen(r.ich,true)+'<small>'+r.e+(r.e===1?' Erfolg':' Erfolge')+'</small><small>Host Stufe '+r.x.stufe+' wehrt sich mit '+r.er.length+' Würfeln</small>'+augen(r.er,true)+'<small>'+r.g+(r.g===1?' Erfolg':' Erfolge')+' · Arg +'+r.g+'</small>';
-   if(r.ok){st.zugang[h]=1;html+='<div class="nach"><b>Du bist drin.</b></div>';b.remove()}
+   if(r.ok){st.zugang[h]=1;(st.war=st.war||{})[h]=1;html+='<div class="nach"><b>Du bist drin.</b></div>';b.remove()}
    else html+='<div class="nach"><b>Alarm.</b> Du bist nicht drin, der Host setzt eine Marke auf Dich. Beim nächsten Einbruch wartet sein Ice. Noch einmal versuchen, oder ausstöpseln und den Alarm loswerden.</div>';
    ergebnis.innerHTML=html;
    if(!r.ok&&!zweite&&!erwischt&&st.edge>0){const z=document.createElement('button');z.className='b neben';z.textContent='Glück einsetzen: Fehlwürfel neu (GL '+st.edge+')';z.onclick=()=>{st.edge--;r.ich=r.ich.map(v=>v>4?v:(window.SICHER?6:w6()));r.e=Math.min(r.max,r.ich.filter(v=>v>4).length);r.ok=r.e>r.g;zeige(true);if(r.ok){st.alarm[h]=r.vorher;st.spur[h]=r.spur;drin(h,r.g,key,hk,label,ergebnis)}hud();speichern()};ergebnis.append(z)}};
@@ -828,5 +832,15 @@ if(''==='#test'){window.SICHER=true;
   st.ow=1;tick(900);const zeit=st.ow>=3;st.ow=39;go('kripo');st.ow=40;tick(1);const sperre=st.zu.kripo>st.min&&st.ow===0;st.zu={};st.ruhe=0;$('pop').hidden=true;const ok=ende3,titel=st.gelesen.map(g=>g[0]).join('|');go('netz');st.found.foto=st.found.sperre=1;go('kripo');tap('Host knacken');tick(1801);tap('Einsatzprotokoll');tick(61);const neben=st.gelesen.some(g=>g[0].includes('Einsatzprotokoll'));delete st.found.sperre;SPEZIELL.push('sperre');suche('sperre');SPEZIELL.pop();const spez=st.laeuft.sperre>=900;tap('Suche abbrechen');const ab=!laufend()&&spez;$('handle').click();tap('Blackrock 2036');const br=st.view==='blackrock';st.found.name=st.found.kripo=1;go('netz');$('body').scrollTop=200;const y=$('body').scrollTop;go('netz');const haelt=y>0&&$('body').scrollTop===y;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
+// Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
+const VERSION='20261227-135920';let geprueft=0;
+function versionPruefen(){if(!/^https?:$/.test(location.protocol)||document.getElementById('neufassung'))return;geprueft=Date.now();
+ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
+  const d=document.createElement('div');d.id='neufassung';d.style.cssText='position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:99;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#171c21;color:#fff;border-radius:10px;padding:10px 12px;font:14px/1.4 -apple-system,Helvetica,sans-serif';
+  d.innerHTML='<span>Es gibt eine neue Fassung. Dein Spielstand bleibt.</span>';
+  const knopf=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='border:0;border-radius:8px;padding:8px 12px;font:inherit;white-space:nowrap';b.onclick=f;d.append(b)};
+  knopf('Neu laden',()=>{speichern();location.replace(location.pathname+'?v='+encodeURIComponent(j.v))});knopf('Später',()=>d.remove());
+  document.body.append(d)}).catch(()=>{})}
+versionPruefen();setInterval(versionPruefen,6*3600e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-geprueft>600e3)versionPruefen()});
 </script>
 </html>
