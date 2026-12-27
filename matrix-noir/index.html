@@ -181,14 +181,16 @@ const RUHE=60;let aktiv=Date.now();
 function ruhen(){if(st.aus||$('ruhe'))return;st.paused=true;speichern();const o=add(document.createElement('div'));o.id='ruhe';o.innerHTML='<div class="karte"><b>Pause</b><div>Die Uhr steht.</div></div>';
  const b=document.createElement('button');b.className='b dark';b.textContent='Weiterspielen';b.onclick=()=>{o.remove();aktiv=Date.now();st.paused=false};o.firstChild.append(b);$('phone').append(o)}
 // Wie viel von der vergangenen Zeit zählt: bis die letzte Recherche fertig ist, mindestens bis zur Ruhegrenze
-const zaehlt=(d,seit)=>Math.min(d,Math.max(0,...Object.values(st.laeuft),RUHE-seit));
+// Eine laufende Sperre zählt wie eine Recherche: Die Uhr läuft bis zu ihrem Ende, auch ohne Tippen und offline (Fehler, 27.12.)
+const sperrrest=()=>Math.max(0,st.ruhe-st.min,...Object.values(st.zu).map(m=>m-st.min))*60;
+const zaehlt=(d,seit)=>Math.min(d,Math.max(0,...Object.values(st.laeuft),sperrrest(),RUHE-seit));
 function takt(jetzt,vorher){const d=(jetzt-vorher)/1000;if(st.paused)return;const z=zaehlt(d,(vorher-aktiv)/1000);tick(z);
- if(st.instant)sofort();if(!st.fort&&!laufend()&&(jetzt-aktiv)/1000>=RUHE)ruhen()}
+ if(st.instant)sofort();if(!st.fort&&!laufend()&&sperrrest()<=0&&(jetzt-aktiv)/1000>=RUHE)ruhen()}
 function lauf(){if(st.running)return;st.running=true;let zuletzt=Date.now();aktiv=zuletzt;timer=setInterval(()=>{const jetzt=Date.now();takt(jetzt,zuletzt);zuletzt=jetzt;speichern()},500)}
 // Test: Instant. Suchen sind sofort fertig (die Uhr springt um ihre Dauer mit), keine Pausen, keine Sperren (Duke 25.12.)
 function sofort(){const warten=st.ruhe>st.min||Object.values(st.zu).some(m=>m>st.min);st.ruhe=0;st.zu={};const m=Math.max(0,...Object.values(st.laeuft));if(m)tick(m);else if(warten)go(st.view)}
 function weiterspielen(g){neu();st=Object.assign(st,g.st);const d=(Date.now()-g.ts)/1000;st.running=false;lauf();
- const stand=st.paused,fort=!!st.fort,z=zaehlt(d,0);if(!stand)tick(z);st.paused=!!st.aus;st.pauseNach=false;go(st.view==='start'?'echtzeit':st.view);if(fort)vonJetball();else if(stand||d>z&&!laufend())ruhen()}
+ const stand=st.paused,fort=!!st.fort,z=zaehlt(d,0);if(!stand)tick(z);st.paused=!!st.aus;st.pauseNach=false;go(st.view==='start'?'echtzeit':st.view);if(fort)vonJetball();else if(stand||d>z&&!laufend()&&sperrrest()<=0||d>z&&d>60)ruhen()}
 function merkt(titel,html){if(!st.gelesen.some(g=>g[0]===titel))st.gelesen.push([titel,html])}
 function xp(n){st.karma+=n;st.xpSum+=n}
 function geld(n){st.geld+=n;st.verdient+=n;hud()}
@@ -464,12 +466,12 @@ function jetballFeld(){const j=st.jb;if(!j||j.ok)return;const d=box('<b>Jetball<
 function kalle(){st.paused=true;karte('Kalle Hauer, Kettwig.TV','„Montag? Da saß ich im Hügoloss. Gyros, Ouzo, Knall um halb elf. Hab ich alles der Kripo erzählt, hat keinen interessiert.“',{t:'Weiter',fn:()=>st.paused=false})}
 // ---- Rückmeldung am Ende: direkte Frage, Versand als E-Mail
 const POST='gerdnrw@gmail.com';
-function feedback(){if($('imp'))return;const o=document.createElement('div');o.id='imp';o.innerHTML='<h1>Danke fürs Lesen.</h1><p>Wo hast Du gehangen?</p>';let wahl='';
+function feedback(unterwegs){if($('imp'))return;const o=document.createElement('div');o.id='imp';o.innerHTML=unterwegs?'<h1>Wie läuft’s?</h1><p>Die Uhr steht so lange.</p>':'<h1>Danke fürs Lesen.</h1><p>Wo hast Du gehangen?</p>';let wahl='';const stand=st.paused;if(unterwegs)st.paused=true;
  const knopf=(t,f,c='')=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;o.append(b);return b};
- const w=['Nirgends','Ich wusste nicht weiter','Zu viel Warten'].map(t=>knopf(t,()=>{wahl=t;w.forEach(b=>b.classList.toggle('sel',b.textContent===t))}));
+ const w=(unterwegs?['Läuft','Ich komme nicht weiter','Zu viel Warten']:['Nirgends','Ich wusste nicht weiter','Zu viel Warten']).map(t=>knopf(t,()=>{wahl=t;w.forEach(b=>b.classList.toggle('sel',b.textContent===t))}));
  const x=document.createElement('textarea');x.rows=4;x.placeholder='Was ich noch sagen will';x.setAttribute('aria-label','Rückmeldung');o.append(x);
- knopf('Als E-Mail senden',()=>{location.href='mailto:'+POST+'?subject='+encodeURIComponent('Matrix Noir'+(wahl?': '+wahl:''))+'&body='+encodeURIComponent((wahl?'Wo ich gehangen habe: '+wahl+'\n\n':'')+x.value)},'dark');
- const a=knopf(POST+' kopieren',()=>{kopiere(POST);a.textContent='Kopiert ✓'});knopf('Schließen',()=>o.remove(),'neben');$('phone').append(o)}
+ knopf('Als E-Mail senden',()=>{location.href='mailto:'+POST+'?subject='+encodeURIComponent('Matrix Noir'+(wahl?': '+wahl:''))+'&body='+encodeURIComponent((wahl?(unterwegs?'Unterwegs: ':'Wo ich gehangen habe: ')+wahl+'\n\n':'')+x.value)},'dark');
+ const a=knopf(POST+' kopieren',()=>{kopiere(POST);a.textContent='Kopiert ✓'});knopf('Schließen',()=>{o.remove();if(unterwegs){st.paused=stand;aktiv=Date.now()}},'neben');$('phone').append(o)}
 function worteSeite(){satz('„Büdchen hat mich beschrieben“, sage ich. Sie wartet auf mehr.');
  box('<b>Ein eBook von Gerhard Schröder im Blackrock 2036-Setting.</b><div class="nach">Ein Hacker-Code merkt sich, wer Du bist und was Du gelernt hast. Am Ende kannst Du ihn kopieren und in ein Joint Game mitnehmen.<br><br>Noch keinen? Dann fragt Dich die Frau aus, und am Ende bekommst Du Deinen.</div>','dash');
  btn('Ich habe noch keinen Hacker',()=>go('antwort1'),'dark oben');
@@ -748,6 +750,7 @@ chat(){st.ungelesen=0;$('ticker').hidden=true;zurueck();if(!st.msgs.length)box('
  if(st.frage)btn('Hinweise aus der Akte schicken',()=>go('akte'),'dark')},
 komm(){zurueck();
  btn('Frau Schmidt<small>Chat</small>',()=>go('chat'));
+ btn('Gerd<small>Der Autor. Sag ihm, wie es läuft.</small>',()=>feedback(true));
  btn('Büdchen<small>kauft, was Du weißt</small>',()=>go('buedchen'));
  const BONES='Obduktion, Kripo Essen. Flickt nebenbei Leute zusammen, die in keine Klinik wollen. Ständig pleite, sie wettet auf alles, was schwimmt oder rennt.';
  if(bonesDa())btn('Bones<small>Obduktion, Kripo Essen · anrufen</small>',()=>go('bones'));else box('<b>Bones</b><small>'+BONES+'</small>','dash');
@@ -818,7 +821,7 @@ const W=(k,w)=>'<a data-g="'+k+'">'+w+'</a>';
 const TOUR=[
  ['.ort','<b>Das Netz ist Dein Revier.</b><br>Tipp auf eine Suche. Was sie findet, führt Dich zu Orten und ihrem '+W('host','Host')+'. Offenes liest Du, Gesichertes musst Du '+W('hacken','hacken')+'. Funde bringen '+W('karma','XP')+'.'],
  ['#top','<b>Oben hast Du alles im Blick.</b><br>Der Countdown läuft bis zur Abgabe, daneben stehen Dein Geld, Deine '+W('karma','XP')+', Dein Glück ('+W('edge','GL')+') und der Arg ('+W('ow','A')+').<br><br>Jeder Hack treibt der Arg nach oben, und wird er zu hoch, fliegst Du auf, sofern Du nicht vorher ans '+W('aus','Ausstöpseln')+' denkst.<br><br>Unterstrichene Wörter kannst Du antippen.'],
- ['#handle','<b>Der Griff rechts am Rand.</b><br><b>Chat:</b> Hier meldet sich Deine Auftraggeberin.<br><b>Handy:</b> Hier stecken Deine Leute. <b>Crow</b> geht für Dich hin, wo kein Kabel reicht. <b>Büdchen</b> kauft, was Du weißt. <b>Modem</b> tauscht XP gegen Tricks. <b>Bones</b> sitzt in der Gerichtsmedizin.<br><b>'+W('apps','App-Store')+':</b> Programme für Dein Tablet, von denen drei gleichzeitig darauf passen.<br><b>Akte:</b> Alles, was Du gelesen hast, auch der Schnellhefter. Hier gibst Du Deine Hinweise ab, bevor der Countdown bei null ist.']];
+ ['#handle','<b>Der Griff rechts am Rand.</b><br><b>Chat:</b> Hier meldet sich Deine Auftraggeberin.<br><b>Handy:</b> Hier stecken Deine Leute. <b>Crow</b> geht für Dich hin, wo kein Kabel reicht. <b>Büdchen</b> kauft, was Du weißt. <b>Modem</b> tauscht XP gegen Tricks. <b>Bones</b> sitzt in der Gerichtsmedizin.<br><b>'+W('apps','App-Store')+':</b> Programme für Dein Tablet, von denen drei gleichzeitig darauf passen.<br><b>Akte:</b> Alles, was Du gelesen hast, auch der Schnellhefter. Hier gibst Du Deine Hinweise ab, bevor der Countdown bei null ist.<br><br>Und wenn was hakt: Unter <b>Handy</b> steht <b>Gerd</b>. Der hat das hier geschrieben, schreib ihm.']];
 const G={
  zeit:['Countdown','So viel Zeit bleibt Dir noch, bis Deine Hinweise abgegeben sein müssen. Die Uhr läuft in Echtzeit.'],
  karma:['XP','Erfahrung, die Du für Hinweise bekommst, die den Fall voranbringen. Beim Mentor Modem tauschst Du sie gegen mehr Glück oder neue Stärken.'],
@@ -975,7 +978,7 @@ if(''==='#test'){window.SICHER=true;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261227-224950';
+const VERSION='20261227-235343';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
