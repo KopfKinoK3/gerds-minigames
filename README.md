@@ -7,7 +7,7 @@ Kleine Browser-Spiele aus der Welt von Blackrock 2036. Alle laufen ohne Installa
 | Spiel | Ordner | Stand |
 |---|---|---|
 | Matrix Noir | [`matrix-noir/`](matrix-noir/) | Erstfassung |
-| Magierschach | [`magierschach/`](magierschach/) | Version 0.14.2 |
+| Magierschach | [`magierschach/`](magierschach/) | Version 0.15.0 |
 | Jetball | [`jetball/`](jetball/) | Version 0.8.1 |
 | Matrix-Biker | [`matrix-biker/`](matrix-biker/) | Solo-Fassung 0.13.6 |
 

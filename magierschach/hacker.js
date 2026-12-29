@@ -1,35 +1,44 @@
 /* Magierschach: Hacker-Kumpel anrufen (0.14.0, Duke Jera 25.12.2026, SKIZZE-HACKER-ANRUF.md). Rechenkern ohne Anzeige, Browser und Node.
-   Liest den Code aus Matrix Noir: "PFAD Wort1 AR Wort2 PROGRAMME Wort3", z. B. "04 Spürnase 3 Leisetreter 42 Hexer".
-   Format abgeschrieben aus matrix-run-handy/wireframe/vorlage.html (deckerLaden, deckerWorte). Eigene Spielregel, alle Zahlen sind Spielregel. */
+   Gelesen wird der Code nur vom gemeinsamen Modul hackercode.js (0.15.0), neue Form "0000-Wort-0000-Wort-0000" und alte Form
+   "04 Spürnase 3 Leisetreter 42 Hexer". Eigene Spielregel, alle Zahlen sind Spielregel. */
 (function (root) {
-  var SPIELNUMMER = '01';   /* Magierschach 01, Jetball 02, Matrix-Biker 03, Matrix Noir 04 */
+  var HC = typeof module !== 'undefined' && module.exports ? require('./hackercode.js') : root.HACKERCODE;
+  var SPIELNUMMER = '01';   /* im Pfad alter Codes: Magierschach 01, Jetball 02, Matrix-Biker 03, Matrix Noir 04 */
+  var EREIGNIS = 3;         /* erste Ziffer der Anhänge und der Nummer für Matrix Noir: 3 = Magierschach */
   var SPIELWUERFEL = 8;     /* so viele Würfel hält das Spiel dagegen */
   var HAMMER = 3, FLUESTERN = 2;
-  /* Wort -> Werte. Reihenfolge wie WORT1 bis WORT3 in Matrix Noir. */
-  var WORT1 = [['Dietrich', 5, 4, 3], ['Spürnase', 4, 5, 3], ['Dickschädel', 4, 3, 5]];   /* Logik, Intuition, Willenskraft */
-  var WORT2 = [['Leisetreter', 6], ['Raufbold', 5], ['Bücherwurm', 4]];          /* Hacken */
-  var WORT3 = [['Grünschnabel', 0], ['Tastenfuchs', 2], ['Glückskind', 0], ['Hexer', 2], ['Sonntagskind', 0], ['Legende', 2]];   /* gelernt: +2 Würfel. Glück je Paar 2, 3, 4 */
-  /* Programme als eine Zahl, gemischte Basis. Neue nur hinten anhängen, dann bleiben alte Codes gültig. */
-  var PROGZAHL = [['schmoeker', 2], ['toolbox', 3], ['tarnkappe', 3], ['ausnutzen', 3], ['krypta', 2], ['hammer', 2]];
+  /* Nummer aus dem Code -> Name und Werte */
+  var WORT1 = [['Dietrich', 5, 4, 3], ['Spürnase', 4, 5, 3], ['Dickschädel', 4, 3, 5]];   /* a1: Logik, Intuition, Willenskraft */
+  var WORT2 = [['Leisetreter', 6], ['Raufbold', 5], ['Bücherwurm', 4]];                   /* a2: Hacken */
 
-  function glatt(x) { return String(x || '').normalize('NFC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); }
-  function finde(liste, x) { for (var i = 0; i < liste.length; i++) if (glatt(liste[i][0]) === x) return i; return -1; }
+  /* Eingabe in einheitlicher Schreibweise: Wörter wie in der Liste (ue wird ü), neue Codes mit Bindestrich, alte mit Leerzeichen */
+  function glatt(x) { return x.normalize('NFC').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); }
+  var SCHREIBUNG = {};
+  HC.WOERTER.concat(WORT1.map(function (w) { return w[0]; }), WORT2.map(function (w) { return w[0]; }), ['Grünschnabel', 'Tastenfuchs', 'Glückskind', 'Hexer', 'Sonntagskind', 'Legende'])
+    .forEach(function (w) { SCHREIBUNG[glatt(w)] = w; });
+  function teile(text) { return glatt(String(text || '')).split(/[^a-z0-9]+/).filter(Boolean).map(function (w) { return SCHREIBUNG[w] || w; }); }
 
   /* Text -> Kumpel oder null */
   function lesen(text) {
-    var t = glatt(text).split(/[^a-z0-9]+/).filter(Boolean); if (t.length !== 6) return null;
-    var a = finde(WORT1, t[1]), b = finde(WORT2, t[3]), c = finde(WORT3, t[5]);
-    var max = PROGZAHL.reduce(function (m, p) { return m * p[1]; }, 1);
-    if (a < 0 || b < 0 || c < 0 || !/^(\d\d)+$/.test(t[0]) || !/^[234]$/.test(t[2]) || !/^\d+$/.test(t[4]) || +t[4] >= max) return null;
-    var n = +t[4], progs = {}; PROGZAHL.forEach(function (p) { progs[p[0]] = n % p[1]; n = Math.floor(n / p[1]); });
-    return { pfad: t[0], wort1: WORT1[a][0], ar: +t[2], wort2: WORT2[b][0], progzahl: +t[4], wort3: WORT3[c][0],
-      logik: WORT1[a][1], intuition: WORT1[a][2], wille: WORT1[a][3], glueck: 2 + Math.floor(c / 2), hacken: WORT2[b][1], gelernt: WORT3[c][1], progs: progs };
+    var c = HC.lesen(text); if (!c) return null;
+    return { alt: c.alt, text: teile(text).join(c.alt ? ' ' : '-'), wort1: WORT1[c.a1][0], wort2: WORT2[c.a2][0], ar: c.ar,
+      logik: WORT1[c.a1][1], intuition: WORT1[c.a1][2], wille: WORT1[c.a1][3], glueck: c.glueck, hacken: WORT2[c.a2][1], gelernt: c.gelernt ? 2 : 0,
+      gespielt: !!c.spiele.magierschach, progs: c.progs };
   }
-  /* Kumpel -> Code, die eigene Spielnummer angehängt, falls sie fehlt */
+  /* Code nach einem beendeten Kampf: neue Form bekommt den Anhang 3x, vorhandene Anhänge bleiben, alte Form bekommt 01 in den Pfad */
   function code(h) {
-    var pfad = h.pfad.match(/../g) || []; if (pfad.indexOf(SPIELNUMMER) < 0) pfad.push(SPIELNUMMER);
-    return [pfad.join(''), h.wort1, h.ar, h.wort2, h.progzahl, h.wort3].join(' ');
+    var t = h.text.split(h.alt ? ' ' : '-');
+    if (h.alt) { if (t[0].match(/../g).indexOf(SPIELNUMMER) < 0) t[0] += SPIELNUMMER; return t.join(' '); }
+    var a = HC.anhang(t.slice(0, 5).join('-'), EREIGNIS); if (t.indexOf(a, 5) < 0) t.push(a);
+    return t.join('-');
   }
+  /* Derselbe Hacker, egal ob mit oder ohne Anhänge */
+  function gleich(x, y) {
+    function kern(c) { var h = lesen(c); if (!h) return ''; var t = h.text.toLowerCase().split(h.alt ? ' ' : '-'); return h.alt ? t.slice(1).join(' ') : t.slice(0, 5).join('-'); }
+    return kern(x) === kern(y);
+  }
+  /* Nummer für Matrix Noir zur mitgegebenen Zufallszahl */
+  function nummer(nr) { return HC.anhang(nr, EREIGNIS); }
   function wuerfel(h) { return h.hacken + h.logik + h.gelernt + 2 * h.progs.tarnkappe; }
 
   /* Genaue Chance, mit n Würfeln mehr Treffer zu haben als m Würfel (Treffer bei 5 und 6) */
@@ -56,13 +65,13 @@
   /* Welche Tricks kann er? Ohne Ausnutzen und Hammer bleibt nur das Flüstern. */
   function tricks(h) {
     var l = [];
-    if (h.progs.ausnutzen) l.push({ key: 'ausnutzen', name: 'Ausnutzen', mal: h.progs.ausnutzen, text: 'In diesem Kampf darfst Du ' + (h.progs.ausnutzen > 1 ? 'zweimal' : 'einmal') + ' einen eigenen Angriff neu würfeln' });
+    if (h.progs.ausnutzen) l.push({ key: 'ausnutzen', name: 'Ausnutzen', mal: h.progs.ausnutzen, text: 'In diesem Kampf darfst Du ' + ['', 'einmal', 'zweimal', 'dreimal'][h.progs.ausnutzen] + ' einen eigenen Angriff neu würfeln' });
     if (h.progs.hammer) l.push({ key: 'hammer', name: 'Hammer', text: 'Die gegnerische Figur verliert ' + HAMMER + ' LP, mindestens 1 bleibt ihr' });
     if (!l.length) l.push({ key: 'fluestern', name: 'Flüstern', text: FLUESTERN + ' Würfel mehr auf Deinen nächsten Angriff in diesem Kampf' });
     return l;
   }
   function hammerLp(lp) { return Math.max(1, lp - HAMMER); }
 
-  var o = { SPIELNUMMER: SPIELNUMMER, SPIELWUERFEL: SPIELWUERFEL, HAMMER: HAMMER, FLUESTERN: FLUESTERN, lesen: lesen, code: code, wuerfel: wuerfel, chance: chance, hack: hack, tricks: tricks, spieler: spieler, hammerLp: hammerLp };
+  var o = { SPIELNUMMER: SPIELNUMMER, SPIELWUERFEL: SPIELWUERFEL, HAMMER: HAMMER, FLUESTERN: FLUESTERN, lesen: lesen, code: code, gleich: gleich, nummer: nummer, wuerfel: wuerfel, chance: chance, hack: hack, tricks: tricks, spieler: spieler, hammerLp: hammerLp };
   if (typeof module !== 'undefined' && module.exports) module.exports = o; else root.MS_HACKER = o;
 })(this);

@@ -203,6 +203,19 @@
   .startknopf:active { transform: scale(.97); }
   .start-demo { background: none; border: 0; color: #9aa4b2; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; }
   .menue-ansicht { display: none; }
+  /* 0.15.0 Besuch aus Matrix Noir: Leiste ganz oben, alles andere rückt um --mn nach unten */
+  :root { --mn: 0px; }
+  #mn { position: fixed; left: 0; right: 0; top: 0; z-index: 90; height: calc(48px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)); display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #11151c; border-bottom: 1px solid #3a414d; }
+  #mn[hidden], .mn-hinweis[hidden] { display: none; }
+  .mn-text { font-size: 13px; line-height: 1.25; color: #d5dae0; min-width: 0; } .mn-text b { display: block; font-weight: 600; } #mnUhr { font-variant-numeric: tabular-nums; } #mnUhr.frei { color: #6dff9e; font-weight: 700; }
+  #mn button { flex: none; background: #1a1f28; border: 1px solid #3a414d; color: #fff; border-radius: 8px; padding: 0 12px; min-height: 36px; font-size: 13px; cursor: pointer; }
+  body.mn { --mn: calc(48px + env(safe-area-inset-top, 0px)); padding-top: var(--mn); }
+  body.mn .arena.fenstervoll { top: calc(var(--sicht-oben, 0px) + var(--mn)); height: calc(var(--sicht-hoehe, 100dvh) - var(--mn)); padding-top: 8px; }
+  body.mn.handy-voll .kopf { top: calc(var(--sicht-oben, 0px) + var(--mn) + 6px); }
+  body.mn.handy-voll .menue { max-height: calc(var(--sicht-hoehe, 100dvh) - var(--mn) - 70px); }
+  body.mn.handy-voll .fenster:not([hidden]) { top: calc(var(--sicht-oben, 0px) + var(--mn) + 54px); max-height: calc(var(--sicht-hoehe, 100dvh) - var(--mn) - 70px); }
+  .mn-hinweis { margin-top: 8px; padding: 7px 10px; border: 1px solid #ffc23d; border-radius: 8px; font-size: 13px; text-align: center; color: #ffe2a0; } .mn-hinweis b { color: #fff; font-size: 16px; letter-spacing: .06em; }
+  .anruf-karte.mn-nummer { text-align: center; border-color: #ffc23d; } .mn-nummer .zahl-gross { font-size: 72px; line-height: 1.15; font-weight: 900; letter-spacing: .08em; color: #fff; -webkit-user-select: text; user-select: text; }
   /* 0.14.2 Impressum und Datenschutz */
   .rechtlich { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } .rechtlich.im-menue { display: none; }
   .rechtlich button { background: none; border: 0; color: #8b95a1; font-size: 12px; text-decoration: underline; padding: 8px 10px; min-height: 34px; cursor: pointer; }
@@ -224,6 +237,7 @@
   .anruf-karte button:disabled { opacity: .45; cursor: not-allowed; } .anruf-karte button small { display: block; font-weight: 400; color: #9aa4b2; }
   .anruf-karte .chance { font-size: 26px; font-weight: 800; color: #fff; }
   .anruf-karte .fehlt { color: #ffb4a8; }
+  #hackerCode { letter-spacing: 0; }
   .anruf-karte .stark small { color: inherit; }
   .anruf-karte.erwischt { border-color: #e53935; text-align: center; } .anruf-karte.erwischt p { font-size: 20px; font-weight: 700; color: #ff8a80; margin: 10px 0 14px; }
   .entscheid .wuerfel { justify-content: center; }
@@ -290,6 +304,7 @@
 </style>
 </head>
 <body>
+<div id="mn" hidden><span class="mn-text"><b>Pause von Matrix Noir</b><span id="mnUhr" role="status"></span></span><button id="mnZurueck">Zurück zu Matrix Noir</button></div>
 <div class="kopf">
   <h1>Magierschach</h1>
   <button class="menue-knopf" id="menueKnopf" aria-label="Menü" aria-expanded="false" aria-controls="menue"><span></span><span></span><span></span></button>
@@ -328,7 +343,7 @@
         <li>Wer auf ein gegnerisches Feld zieht, löst dort einen Kampf aus. Der Verlierer verlässt das Brett, der Sieger behält seinen Schaden.</li>
         <li>Machtfeld heilt 2 LP zu Beginn des eigenen Zugs. Fortuna zählt pro Partie. Gewonnen hat, wer den gegnerischen Zauberer besiegt.</li>
         <li>Hacker-Code (Gerhard Schröder 2026-12-25): Im Menü eingegeben, legt er fest, wie Licht spielt, statt Roster oder Handeingabe: Pool = AR-Spiele + Sehergabe, Limit wie immer, Fortuna = Glück. Geistesgegenwart und Fingerfertigkeit stehen nicht im Code und zählen als 4. Ein neuer Code gilt ab der nächsten Partie.</li>
-        <li>Hacker-Kumpel (Gerhard Schröder 2026-12-25): Mit Hacker-Code hat Licht einen Anruf je Partie, im eigenen Zug, im Kampf vor dem Würfeln. Hacken + Gelehrsamkeit aus dem Hacker-Code (+2, wenn gelernt, +2 je Stufe Tarnkappe) gegen 8 Würfel des Spiels, er braucht mehr Treffer. Gelingt es, wirkt ein Trick: Ausnutzen (einen eigenen Angriff neu würfeln, mit Stufe 2 zweimal in diesem Kampf), Hammer (gegnerische Figur verliert 3 LP, mindestens 1 bleibt) oder ohne beides Flüstern (2 Würfel mehr auf den nächsten Angriff). Misslingt es, ist die Seite disqualifiziert und verliert die Partie.</li>
+        <li>Hacker-Kumpel (Gerhard Schröder 2026-12-25): Mit Hacker-Code hat Licht einen Anruf je Partie, im eigenen Zug, im Kampf vor dem Würfeln. Hacken + Gelehrsamkeit aus dem Hacker-Code (+2, wenn gelernt, +2 je Stufe Tarnkappe) gegen 8 Würfel des Spiels, er braucht mehr Treffer. Gelingt es, wirkt ein Trick: Ausnutzen (in diesem Kampf je Stufe einmal einen eigenen Angriff neu würfeln), Hammer (gegnerische Figur verliert 3 LP, mindestens 1 bleibt) oder ohne beides Flüstern (2 Würfel mehr auf den nächsten Angriff). Misslingt es, ist die Seite disqualifiziert und verliert die Partie.</li>
         <li>Beförderung: Besiegt ein Soldat einen Offizier (Erdelementar, Drache, Bestie), wird er zum Helden: LP 9, V 1, P 3, Schaden 3, Ini 4, zieht weiter 1 Feld, trägt Helm und Schild in Gold (Licht) bzw. Rot (Finsternis), Special Heldenmut (Schaden +2 für eine Runde). Die zusätzlichen LP kommen auf seine aktuellen LP drauf.</li>
       </ul>
     </div>
@@ -401,6 +416,7 @@
         <div class="brett3d" id="brett3d"></div>
         <div class="kalle-ein" id="ticker"><img src="bilder/kalle.png" alt=""><div><div class="name">Kalle Hauer · Kettwig.TV</div><div class="text" id="tickerText"></div></div></div>
       </div>
+      <div class="mn-hinweis" id="mnHinweis" hidden></div>
       <div class="wuerfelzeile"><div id="wuerfel-licht"></div><div class="rechts" id="wuerfel-finsternis"></div></div>
       <div id="entscheid"></div><div id="fehler"></div>
       <div class="arena-knoepfe" id="arenaKnoepfe"></div>
@@ -435,15 +451,17 @@
 
 
 
-<script src="modelle.js?v=0.14.2"></script>
-<script src="arena3d.js?v=0.14.2"></script>
-<script src="figuren.js?v=0.14.2"></script>
-<script src="magierschach-regeln.js?v=0.14.2"></script>
-<script src="magierschach-partie.js?v=0.14.2"></script>
-<script src="kalle-texte.js?v=0.14.2"></script>
-<script src="hacker.js?v=0.14.2"></script>
+<script src="modelle.js?v=0.15.0"></script>
+<script src="arena3d.js?v=0.15.0"></script>
+<script src="figuren.js?v=0.15.0"></script>
+<script src="magierschach-regeln.js?v=0.15.0"></script>
+<script src="magierschach-partie.js?v=0.15.0"></script>
+<script src="kalle-texte.js?v=0.15.0"></script>
+<script src="hackercode.js?v=0.15.0"></script>
+<script src="hacker.js?v=0.15.0"></script>
 <script>
-var MS_VERSION = '0.14.2';   /* 0.14.2: Impressum und Datenschutz */
+var MS_VERSION = '0.15.0';   /* 0.15.0: neuer Hacker-Code (hackercode.js), Besuch aus Matrix Noir */
+/* 0.14.2: */   /* 0.14.2: Impressum und Datenschutz */
 /* 0.14.1: */   /* 0.14.1: Hacker-Code im Menü, legt auch die Spielwerte von Licht fest (Alternative zum Roster) */
 /* 0.14.0: */   /* 0.14.0: Hacker-Kumpel anrufen (hacker.js), Kalle abschaltbar */
 /* 0.13.0: */   /* 0.13.0: Zauberer gegen Zauberer höchstens 3 Stechrunden, sonst unentschieden */
@@ -488,7 +506,14 @@ var MS_VERSION = '0.14.2';   /* 0.14.2: Impressum und Datenschutz */
    Rechnung in magierschach-regeln.js, Werte in figuren.js, Texte in kalle-texte.js. Anzeige über MS_ARENA.ereignis (2D-Platzhalter,
    später 3D von Vito, siehe arena-schnittstelle.md). */
 window.addEventListener('error', function (e) { var f = document.getElementById('fehler'); if (f) f.innerHTML = '<div class="warnbox">Fehler in der Seite: ' + String(e.message).replace(/</g, '&lt;') + ' (Zeile ' + e.lineno + '). Bitte Duke an Godric melden.</div>'; });
-var MAIN_KEY = 'blackrock-sr2036-v3', MS_KEY = 'blackrock-magierschach-v1';
+var MAIN_KEY = 'blackrock-sr2036-v3', HAUPT_KEY = 'blackrock-magierschach-v1';
+/* Besuch aus Matrix Noir (0.15.0, Duke Jera 27.12.2026): ?von=mn oder mn2 & nr=4821 & bis=<Unix-Millisekunden, kann fehlen>.
+   Eigener Spielstand, damit eine angefangene Partie liegen bleibt. */
+var MN = (function () {
+  var q = new URLSearchParams(location.search), nr = q.get('nr') || '', bis = +q.get('bis'); if (!/^mn2?$/.test(q.get('von') || '')) return null;
+  return { nr: /^\d{1,9}$/.test(nr) ? nr : '', bis: bis > 0 && bis - Date.now() < 864e5 ? bis : 0 };
+})();
+var MS_KEY = MN ? HAUPT_KEY + '-besuch' : HAUPT_KEY;
 var R = MS_REGELN, MF = MS_FIGUREN, FIG = MF.FIGUREN, TXT = MS_TEXTE;
 var $ = function (id) { return document.getElementById(id); };
 var SEITEN = ['licht', 'finsternis'], SK = { licht: 'a', finsternis: 'b' }, KS = { a: 'licht', b: 'finsternis' };
@@ -509,6 +534,15 @@ function nscStandard(n) { return { name: n, pool: 7, limit: 6, rea: 4, int: 4, g
 function neuePartie() { return { phase: 'aufstellung', los: null, kaempfe: [], idx: -1, sieger: null, lauf: null }; }
 var S, UNDO = [];
 function laden() { try { var o = JSON.parse(localStorage.getItem(MS_KEY) || 'null'); if (o && o.v === 1) return o; } catch (e) {} return leer(); }
+/* Hacker-Code und Kalle-Schalter gelten auch außerhalb des Besuchs */
+function hauptMitnehmen() {
+  if (!MN) return;
+  try {
+    var o = JSON.parse(localStorage.getItem(HAUPT_KEY) || 'null'); if (!o || o.v !== 1) o = leer();
+    if (o.codeAktiv && S.hackerCode && MS_HACKER.gleich(o.codeAktiv, S.hackerCode)) o.codeAktiv = S.hackerCode;
+    o.hackerCode = S.hackerCode || ''; o.kalleAus = !!S.kalleAus; localStorage.setItem(HAUPT_KEY, JSON.stringify(o));
+  } catch (e) {}
+}
 function speichern() { try { localStorage.setItem(MS_KEY, JSON.stringify(S)); } catch (e) {} }
 function merken() { UNDO.push(JSON.stringify({ spiel: S.spiel || null, partie: S.partie, edgeVerbraucht: S.edgeVerbraucht, protokoll: S.protokoll, ticker: S.ticker })); if (UNDO.length > 40) UNDO.shift(); }
 
@@ -678,6 +712,7 @@ function ereignisseAus(k, e, ev) {
   ev.push(x);
 }
 function kampfEnde(K, ev) {
+  kampfVorbei();
   var k = K.k, sw = k.sieger, sv = R.anderer(sw);
   K.sieger = KS[sw];
   if (K.ganz) { ganzKampfEnde(K, ev, sw, sv); return; }
@@ -690,6 +725,7 @@ function kampfEnde(K, ev) {
 }
 /* Duke Jera 15.12.: Zauberer gegen Zauberer nach 3 Stechrunden ohne Sieger = Partie unentschieden (Demo und ganze Partie) */
 function remisEnde(K, ev) {
+  kampfVorbei();
   var k = K.k, p = S.partie; K.remis = true;
   prot('Unentschieden: ' + k.a.name + ' und ' + k.b.name + ' stehen auch nach ' + R.STECH_MAX_MAGIER + ' Stechrunden gleich (LP ' + k.a.lp + '/' + k.a.lpMax + ' gegen ' + k.b.lp + '/' + k.b.lpMax + ').');
   if (K.ganz) { var lp = {}; lp[K.ids.a] = k.a.lp; lp[K.ids.b] = k.b.lp; MS_PARTIE.kampfRemis(S.spiel, lp); }
@@ -832,7 +868,7 @@ function abspielen(liste) {
   SPIEL.aktiv = true; SPIEL.laeuft = true; if (S.modus === 'ganz') ganzKnoepfe(); else knoepfe();
   (function schritt() {
     var ev = SPIEL.warte.shift();
-    if (!ev) { SPIEL.laeuft = false; SPIEL.aktiv = false; SPIEL.lp = null; alles(); return; }
+    if (!ev) { SPIEL.laeuft = false; SPIEL.aktiv = false; SPIEL.lp = null; alles(); mnNummerZeigen(); return; }
     var K = aktKampf();
     if (ev.wurf) wuerfelZeigen(ev.s, ev.wurf, 'Angriff');
     if (ev.vwurf) wuerfelZeigen(ev.z, ev.vwurf, 'Verteidigung'); else if (ev.wurf && ev.art === 'angriff' && ev.z) $('wuerfel-' + KS[ev.z]).innerHTML = '';
@@ -988,7 +1024,7 @@ function alles() {
   $('rosterStand').textContent = S.roster ? ('Roster: ' + S.roster.quelle + (S.roster.stand ? ', Export ' + zeitLokal(S.roster.stand) : '') + ', ' + S.roster.chars.length + ' Figuren. Wird nur gelesen.') : 'Kein Roster geladen. Ohne Roster nur NSC-Werte.';
   var hn = S.hackerCode && MS_HACKER.lesen(S.hackerCode), ha = codeAktiv();
   $('codeKnopf').textContent = hn ? 'Hacker-Code ändern' : 'Hacker-Code eingeben';
-  $('codeStand').textContent = (ha ? 'Licht spielt mit ' + ha.wort1 + ' aus dem Hacker-Code.' : '') + ((hn ? S.hackerCode : '') !== (S.codeAktiv || '') ? (hn ? ' Ab der nächsten Partie: ' + hn.wort1 + '.' : ' Ab der nächsten Partie ohne Hacker-Code.') : '');
+  $('codeStand').textContent = (ha ? 'Licht spielt mit ' + ha.wort1 + ' aus dem Hacker-Code.' : '') + (!MS_HACKER.gleich(hn ? S.hackerCode : '', S.codeAktiv || '') ? (hn ? ' Ab der nächsten Partie: ' + hn.wort1 + '.' : ' Ab der nächsten Partie ohne Hacker-Code.') : '');
   SEITEN.forEach(seiteZeigen);
   if (S.modus === 'ganz') { ganzAblauf(); ganzKnoepfe(); } else { ablaufZeigen(); knoepfe(); }
   $('modusDemo').classList.toggle('an', S.modus !== 'ganz'); $('modusGanz').classList.toggle('an', S.modus === 'ganz');
@@ -998,6 +1034,7 @@ function alles() {
   MS_ARENA.markieren(aktKampf()); ansichtZeigen();
   $('protokoll').value = S.protokoll.join('\n'); $('protokoll').scrollTop = 1e9;
   if (!SPIEL.laeuft) tickerZeigen();
+  mnHinweis();
 }
 function figTabelle() {
   var h = '<tr><th style="text-align:left;padding:2px 6px">Figur</th><th>Art</th><th>LP</th><th>V</th><th>P</th><th>Schaden</th><th>Ini</th><th style="text-align:left;padding:2px 6px">Special</th></tr>';
@@ -1140,16 +1177,16 @@ function anrufOeffnen() {
 function codeOeffnen() {
   if (ANRUF.ev) return;   /* ein Hack läuft gerade */
   anrufKarte('<h3>Hacker-Code</h3><p>Der Code aus Matrix Noir legt fest, wie Licht spielt, statt Roster oder Handeingabe. Derselbe Hacker kommt auch ans Telefon.</p>'
-    + '<label for="hackerCode" class="leise">Hacker-Code</label><input id="hackerCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="04 Spürnase 3 Leisetreter 42 Hexer" value="' + escH(S.hackerCode || '') + '">'
-    + '<p class="fehlt" id="hackerFehlt" hidden>Diesen Code kennt keiner. Er hat sechs Teile, zum Beispiel: 04 Spürnase 3 Leisetreter 42 Hexer</p>'
-    + '<button class="stark" data-anruf="sichern">Übernehmen</button>' + (S.hackerCode ? '<button class="mitte" data-anruf="weg">Code entfernen</button>' : '') + '<button class="mitte" data-anruf="zu">Abbrechen</button>');
+    + '<label for="hackerCode" class="leise">Hacker-Code</label><input id="hackerCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0000-Wort-0000-Wort-0000" value="' + escH(S.hackerCode || '') + '">'
+    + '<p class="fehlt" id="hackerFehlt" hidden>Diesen Code kennt keiner. Er sieht so aus: 0000-Wort-0000-Wort-0000</p>'
+    + '<button class="stark" data-anruf="sichern">Übernehmen</button>' + (S.hackerCode ? '<button class="mitte" data-anruf="kopieren">Hacker-Code kopieren</button><button class="mitte" data-anruf="weg">Code entfernen</button>' : '') + '<button class="mitte" data-anruf="zu">Abbrechen</button>');
   $('anruf').scrollIntoView({ block: 'nearest' });
 }
 function codeFertig(h) {
   var frei = S.gestartet && S.partie.phase !== 'ende';
   if (h) { var q = MS_HACKER.spieler(h, R); }
   anrufKarte('<h3>' + (h ? escH(h.wort1) + ' spielt für Licht' : 'Code entfernt') + '</h3>'
-    + (h ? '<p>Pool ' + q.pool + ' (AR-Spiele ' + h.ar + ' + ' + R.ATTR_NAMEN.int.name + ' ' + h.intuition + '), Limit ' + q.limit + ', Fortuna ' + q.edgeWert + '. Am Telefon ' + prozent(MS_HACKER.chance(MS_HACKER.wuerfel(h))) + ' Erfolg.</p><p class="leise">Dein Hacker-Code, jetzt mit Magierschach:<br><b style="color:#e3e6ea;font-size:14px">' + escH(S.hackerCode) + '</b></p>' : '<p>Licht spielt wieder mit Roster oder Handeingabe.</p>')
+    + (h ? '<p>Pool ' + q.pool + ' (AR-Spiele ' + h.ar + ' + ' + R.ATTR_NAMEN.int.name + ' ' + h.intuition + '), Limit ' + q.limit + ', Fortuna ' + q.edgeWert + '. Am Telefon ' + prozent(MS_HACKER.chance(MS_HACKER.wuerfel(h))) + ' Erfolg.</p><p class="leise">Dein Hacker-Code' + (h.gespielt ? ', jetzt mit Magierschach' : '') + ':<br><b style="color:#e3e6ea;font-size:14px">' + escH(S.hackerCode) + '</b></p>' : '<p>Licht spielt wieder mit Roster oder Handeingabe.</p>')
     + '<p>Gilt ab der nächsten Partie.</p>'
     + (frei ? '<button class="stark" data-anruf="zu">Laufende Partie weiterspielen</button><button class="mitte" data-anruf="neu">Neue Partie, die laufende verwerfen</button>' : '<button class="stark" data-anruf="neu">Partie starten</button><button class="mitte" data-anruf="zu">Schließen</button>')
     + (h ? '<button class="mitte" data-anruf="kopieren">Hacker-Code kopieren</button>' : ''));
@@ -1158,7 +1195,7 @@ function prozent(x) { return Math.round(x * 100) + ' %'; }
 function anrufWahl() {
   var h = ANRUF.kumpel, K = aktKampf(), seite = anrufSeite(), z = K.k[R.anderer(SK[seite])], n = MS_HACKER.wuerfel(h);
   var teile = ['Hacken ' + h.hacken, R.ATTR_NAMEN.log.name + ' ' + h.logik]; if (h.gelernt) teile.push('gelernt ' + h.gelernt); if (h.progs.tarnkappe) teile.push('Tarnkappe ' + 2 * h.progs.tarnkappe);
-  anrufKarte('<h3>„Na, verlierst Du gerade?“</h3><p class="leise">' + escH(h.wort1 + ', ' + h.wort2 + ', ' + h.wort3) + '</p>'
+  anrufKarte('<h3>„Na, verlierst Du gerade?“</h3><p class="leise">' + escH(h.wort1 + ', ' + h.wort2) + '</p>'
     + '<p><span class="chance">' + prozent(MS_HACKER.chance(n)) + '</span> Erfolg<br><span class="leise">' + teile.join(' + ') + ' = ' + n + ' Würfel gegen ' + MS_HACKER.SPIELWUERFEL + '. Er braucht mehr Treffer als das Spiel.</span></p>'
     + '<p>Geht es schief, bist Du disqualifiziert, und ' + MF.SEITEN[MS_PARTIE.anderer(seite)] + ' gewinnt die Partie.</p>'
     + MS_HACKER.tricks(h).map(function (t) { var leer = t.key === 'hammer' && z.lp <= 1; return '<button data-anruf="hack" data-trick="' + t.key + '"' + (leer ? ' disabled' : '') + '><b>' + t.name + '</b><small>' + (leer ? escH(z.name) + ' hat nur noch 1 LP, das bringt nichts' : t.text) + '</small></button>'; }).join('')
@@ -1170,13 +1207,13 @@ function anrufHack(key) {
   var seite = anrufSeite(), s = SK[seite], zs = R.anderer(s), z = K.k[zs], w = MS_HACKER.hack(h, Math.random), ev = null;
   UNDO = [];
   S.anruf = { seite: seite, trick: key, ok: w.ok };
-  prot('  ANRUF: ' + MF.SEITEN[seite] + ' ruft den Hacker-Kumpel an (' + h.wort1 + ', ' + h.wort2 + ', ' + h.wort3 + '), Trick ' + t.name + ': ' + w.treffer + ' Treffer gegen ' + w.gegen + ' des Spiels, ' + (w.ok ? 'gelungen.' : 'erwischt.'));
+  prot('  ANRUF: ' + MF.SEITEN[seite] + ' ruft den Hacker-Kumpel an (' + h.wort1 + ', ' + h.wort2 + '), Trick ' + t.name + ': ' + w.treffer + ' Treffer gegen ' + w.gegen + ' des Spiels, ' + (w.ok ? 'gelungen.' : 'erwischt.'));
   if (!w.ok) {
     var sg = MS_PARTIE.disqualifiziert(S.spiel, seite).sieger;
     K.k.sieger = zs; K.k.ende = 'disq'; K.sieger = sg;
     S.partie.phase = 'ende'; S.partie.sieger = sg; S.partie.disq = seite;
     prot('PARTIE: ' + MF.SEITEN[seite] + ' ist wegen Betrug disqualifiziert, ' + MF.SEITEN[sg] + ' gewinnt.');
-    ev = { art: 'partie', hack: 'disq', sieger: sg };
+    ev = { art: 'partie', hack: 'disq', sieger: sg }; kampfVorbei();
   } else if (key === 'hammer') {
     var vor = z.lp; z.lp = MS_HACKER.hammerLp(z.lp); prot('  Hammer: ' + z.name + ' verliert ' + (vor - z.lp) + ' LP, jetzt ' + z.lp + '/' + z.lpMax + '.');
     ev = { art: 'treffer', hack: 'hammer', s: s, z: zs, schaden: vor - z.lp, lp: { a: K.k.a.lp, b: K.k.b.lp } };
@@ -1195,12 +1232,14 @@ function anrufHack(key) {
 function anrufKlick(was, knopf) {
   if (was === 'zu') anrufZu();
   else if (was === 'code') codeOeffnen();
+  else if (was === 'mnzurueck') mnZurueck();
+  else if (was === 'mnweiter') { S.mnGesehen = true; speichern(); anrufZu(); }
   else if (was === 'neu') { anrufZu(); starten('ganz'); }
-  else if (was === 'weg') { S.hackerCode = ''; speichern(); alles(); codeFertig(null); }
+  else if (was === 'weg') { S.hackerCode = ''; speichern(); hauptMitnehmen(); alles(); codeFertig(null); }
   else if (was === 'sichern') {
     var h = MS_HACKER.lesen($('hackerCode').value); if (!h) { $('hackerFehlt').hidden = false; return; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    S.hackerCode = MS_HACKER.code(h); speichern(); alles(); codeFertig(h);
+    S.hackerCode = h.text; speichern(); hauptMitnehmen(); alles(); codeFertig(h);
   } else if (was === 'hack') anrufHack(knopf.getAttribute('data-trick'));
   else if (was === 'fertig') { var ev = ANRUF.ev; ANRUF.ev = null; anrufZu(); if (ev && ev.lp) SPIEL.lp = ev.lp; alles(); if (ev) abspielen([ev]); }
   else if (was === 'kopieren') {
@@ -1209,6 +1248,42 @@ function anrufKlick(was, knopf) {
   }
 }
 document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'hackerCode') { e.preventDefault(); anrufKlick('sichern'); } });
+
+/* ---------- Ein Kampf ist beendet: Hacker-Code bekommt den Magierschach-Anhang, der Besuch aus Matrix Noir seine Nummer ---------- */
+function kampfVorbei() {
+  var h = codeAktiv();
+  if (h && !h.gespielt) { var neu = MS_HACKER.code(h); if (MS_HACKER.gleich(S.hackerCode, S.codeAktiv)) S.hackerCode = neu; S.codeAktiv = neu; hauptMitnehmen(); }
+  if (MN) S.mnFertig = true;
+}
+function mnUhr() {
+  var s = Math.max(0, Math.ceil((MN.bis - Date.now()) / 1000)), z = function (n) { return (n < 10 ? '0' : '') + n; }, m = Math.floor(s / 60), el = $('mnUhr');
+  el.textContent = s ? 'Hacken geht wieder in ' + (s >= 3600 ? Math.floor(m / 60) + ':' + z(m % 60) : m) + ':' + z(s % 60) : 'Du kannst wieder hacken'; el.classList.toggle('frei', !s);
+}
+/* Magierschach legt keine eigenen Verlaufseinträge an, ein Schritt zurück genügt */
+function mnVonDort() {   /* nach dem Neuladen fehlt die Herkunft, darum im Tab gemerkt */
+  var da = document.referrer.indexOf('/matrix-noir') >= 0; try { if (da) sessionStorage.setItem('magierschach-mn', MN.nr); return da || sessionStorage.getItem('magierschach-mn') === MN.nr; } catch (e) { return da; }
+}
+function mnZurueck() { if (history.length > 1 && mnVonDort()) history.back(); else location.href = '../matrix-noir/'; }
+function mnHinweis() {
+  if (!MN) return; var el = $('mnHinweis'), K = aktKampf();
+  if (S.mnFertig && MN.nr) el.innerHTML = 'Deine Nummer für Matrix Noir: <b>' + MS_HACKER.nummer(MN.nr) + '</b>'; else el.textContent = 'Ein Kampf reicht. Danach bekommst Du Deine Nummer.';
+  el.hidden = !MN.nr || (!S.mnFertig && !!K && (K.k.runde > 0 || !!S.partie.lauf));
+}
+function mnNummerZeigen() {
+  if (!MN || !MN.nr || !S.mnFertig || S.mnGesehen || ANRUF.offen || SPIEL.laeuft) return;
+  anrufKarte('<h3>Deine Nummer für Matrix Noir</h3><div class="zahl-gross">' + MS_HACKER.nummer(MN.nr) + '</div><p>Merk Dir die Nummer und tipp sie in Matrix Noir ein.</p>'
+    + '<button class="stark" data-anruf="mnzurueck">Zurück zu Matrix Noir</button><button class="mitte" data-anruf="mnweiter">Weiter spielen</button>', 'mn-nummer');
+  $('anruf').scrollIntoView({ block: 'nearest' });
+}
+function mnStart() {
+  if (!MN) return;
+  mnVonDort(); document.body.classList.add('mn'); $('mn').hidden = false; $('mnZurueck').onclick = mnZurueck;
+  if (MN.bis) { mnUhr(); setInterval(mnUhr, 500); }
+  if (S.mnNr === MN.nr) { alles(); mnNummerZeigen(); return; }   /* neu geladen: derselbe Besuch geht weiter */
+  var alt = null; try { alt = JSON.parse(localStorage.getItem(HAUPT_KEY) || 'null'); } catch (e) {}
+  S = leer(); if (alt && alt.v === 1) ['roster', 'wunden', 'wahl', 'hackerCode', 'kalleAus', 'ansicht'].forEach(function (f) { if (alt[f] !== undefined) S[f] = alt[f]; });
+  S.ver = MS_VERSION; S.mnNr = MN.nr; starten('demo');
+}
 
 /* ---------- Ereignisse der Bedienung ---------- */
 document.addEventListener('change', function (ev) {
@@ -1254,7 +1329,7 @@ var drop = $('drop');
 ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('ueber'); }); });
 drop.addEventListener('drop', function (e) { var d = e.dataTransfer.files && e.dataTransfer.files[0]; if (d) dateiLesen(d); });
 $('edgeReset').onclick = function () { if (confirm('Fortuna-Verbrauch aller Spieler auf 0 setzen?')) { S.edgeVerbraucht = {}; speichern(); alles(); } };
-$('kalleSchalter').onclick = function () { S.kalleAus = !S.kalleAus; KALLE.zuletzt = null; speichern(); tickerZeigen(); alles(); };
+$('kalleSchalter').onclick = function () { S.kalleAus = !S.kalleAus; KALLE.zuletzt = null; speichern(); hauptMitnehmen(); tickerZeigen(); alles(); };
 $('neuePartie').onclick = function () { if (confirm('Neue Partie? Die laufende wird verworfen (Aufstellung bleibt).')) { neuStart(S.modus); } };
 /* 0.12.0: Startschirm. Ganze Partie ist Standard, auf dem Handy geht es gleich ins Vollbild. */
 function starten(modus) {
@@ -1298,7 +1373,8 @@ function vollbildUmschalten() {
   if (istVollbild()) {
     if (a.classList.contains('fenstervoll')) a.classList.remove('fenstervoll');
     else if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-  } else if (a.requestFullscreen) a.requestFullscreen().catch(function () { a.classList.add('fenstervoll'); alles(); });
+  } else if (MN) a.classList.add('fenstervoll');   /* sonst fehlt der Zurück-Knopf */
+  else if (a.requestFullscreen) a.requestFullscreen().catch(function () { a.classList.add('fenstervoll'); alles(); });
   else if (a.webkitRequestFullscreen) a.webkitRequestFullscreen();
   else a.classList.add('fenstervoll');
   sichtSetzen();
@@ -1344,6 +1420,7 @@ window.addEventListener('resize', sichtSetzen); sichtSetzen();
 
 /* 0.12.0: Auf dem Handy startet die Seite im Vollbild (Fokus aufs Spiel). Drehen oder Fenster ändern passt die Leisten an. */
 if (handy()) { document.querySelector('.arena').classList.add('fenstervoll'); sichtSetzen(); alles(); }
+mnStart();
 window.addEventListener('resize', function () { var v = istVollbild(); document.body.classList.toggle('handy-voll', v && handy()); });
 
 /* 0.11.0: Hamburger-Menü. Auf schmalen Bildschirmen liegt der Block mit Roster, Wunden und Modus im Menü, auf großen an seinem alten Platz. */
