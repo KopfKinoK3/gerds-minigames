@@ -8,7 +8,7 @@ Kleine Browser-Spiele aus der Welt von Blackrock 2036. Alle laufen ohne Installa
 |---|---|---|
 | Matrix Noir | [`matrix-noir/`](matrix-noir/) | Erstfassung |
 | Magierschach | [`magierschach/`](magierschach/) | Version 0.14.2 |
-| Jetball | [`jetball/`](jetball/) | Version 0.8 |
+| Jetball | [`jetball/`](jetball/) | Version 0.8.1 |
 | Matrix-Biker | [`matrix-biker/`](matrix-biker/) | Solo-Fassung 0.13.6 |
 
 ## Matrix Noir
@@ -23,7 +23,7 @@ Optional lässt sich ein Roster als JSON laden, dann kommen die Spielerwerte dar
 
 ## Jetball
 
-Ballsport auf Jetskis im Hafenbecken Gelsenkirchen: Hafenhaie gegen Docker, drei Chukker, kommentiert von Kalle Hauer (Kettwig.TV). Du fährst immer den Hai mit dem Ball. Kommt ein Gegner zu nah oder stehst Du vor dem Tor, läuft die Zeit langsam und Du wählst eine von drei Optionen, dann wird gewürfelt (W6-Pool, 5 und 6 sind Erfolge). Du spielst für die Hafenhaie oder die Docker. Einmal pro Partie kannst Du Deinen Schrauber-Kumpel anrufen, der sich mit seinem Hacker-Code aus Matrix Noir ins Spiel hackt. Wird er erwischt, wirst Du disqualifiziert. Kalles Kommentare lassen sich in den Optionen abschalten. Eine einzige HTML-Datei, läuft auf dem Handy und am Rechner.
+Ballsport auf Jetskis im Hafenbecken Gelsenkirchen: Hafenhaie gegen Docker, drei Chukker, kommentiert von Kalle Hauer (Kettwig.TV). Du fährst immer den aus Deinem Team, der den Ball hat. Kommt ein Gegner zu nah oder stehst Du vor dem Tor, läuft die Zeit langsam und Du wählst eine von drei Optionen, dann wird gewürfelt (W6-Pool, 5 und 6 sind Erfolge). Du spielst für die Hafenhaie oder die Docker. Einmal pro Partie kannst Du Deinen Schrauber-Kumpel anrufen, der sich mit seinem Hacker-Code aus Matrix Noir ins Spiel hackt. Wird er erwischt, wirst Du disqualifiziert. Kalles Kommentare lassen sich in den Optionen abschalten. Eine einzige HTML-Datei, läuft auf dem Handy und am Rechner.
 
 ## Matrix-Biker
 

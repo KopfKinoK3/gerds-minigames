@@ -42,7 +42,7 @@ button:disabled{opacity:.45;cursor:default}
 #disq{align-items:center}#disq .card{text-align:center}#disq p{font-size:clamp(20px,5.6vw,27px);font-weight:800;line-height:1.3;color:#ff6a5a;margin:4px 0 18px}#disq .btns{justify-content:center}
 body:has(.telefon:not(.hidden)) :is(#hud,#touch,#topbtns,#kalle,#countdown,#bt){opacity:0!important;pointer-events:none!important}
 #b-anruf{width:100%;margin-top:12px}.rechtlich{display:flex;gap:6px;justify-content:center;margin-top:-6px}.rechtlich button{background:none;border:0;padding:8px 10px;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 4px #000}
-.recht p{font-size:16px;line-height:1.55;color:#dfe5ee;margin:12px 0}.recht a,.erkl a{color:#5fd8dc}.recht p,.recht a{-webkit-user-select:text;user-select:text}
+.recht p{font-size:16px;line-height:1.55;color:#dfe5ee;margin:12px 0}.recht a,.erkl a,#s-code-info a{color:#5fd8dc}.recht p,.recht a{-webkit-user-select:text;user-select:text}
 .erkl{font-size:15px;line-height:1.5;color:#cfd6e0;margin:8px 0 12px}.erkl b{color:#fff}.woher{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin:14px 0 0}
 .klein{font-size:13px;color:var(--mut);line-height:1.5;margin:8px 0}
 #an-fehler{color:#ff8a7a;font-size:15px;font-weight:700;min-height:1.4em;margin:8px 0}
@@ -895,7 +895,7 @@ const AUD = {
 // =====================================================================
 // JETBALL (ab hier neu, Sprint 2)
 // =====================================================================
-const VERSION = '0.8 (Hacker-Code, Teamwahl, 27.12.2026)';
+const VERSION = '0.8.1 (Link zu Matrix Noir, 29.12.2026)';
 const WX = { cloud: 0.55, rain: 0, wet: 0 };
 LIGHT.ruhr = { sun: [-0.5, 0.62, 0.42], sunCol: [0.98, 0.94, 0.86], sky: [0.52, 0.57, 0.65], gnd: [0.3, 0.29, 0.27], fog: [0.72, 0.75, 0.79], zen: [0.32, 0.45, 0.64], tun: [0.6, 0.55, 0.5], fogD: 0.0011 };
 LT = LTBASE = LIGHT.ruhr;
@@ -1442,7 +1442,7 @@ function mnZurueck() { if (history.length > 1 && document.referrer.includes('/ma
 function mnAn() { if (!MN) return; document.body.classList.add('mn'); $('mn').classList.remove('hidden'); $('b-mn').onclick = mnZurueck; mnUhr(); setInterval(mnUhr, 500); }
 
 // ---------- Update-Ping: nur mit Zustimmung, höchstens alle 3 Tage ----------
-const FASSUNG = '20261227-230610';   // beim Veröffentlichen ersetzt, gleicher Wert wie in version.json
+const FASSUNG = '20261229-013208';   // beim Veröffentlichen ersetzt, gleicher Wert wie in version.json
 const PING = 'jetball-ping', PING_ZULETZT = 'jetball-ping-zuletzt', PING_ABSTAND = 3 * 864e5;
 const pingAn = () => { try { return localStorage.getItem(PING) === '1'; } catch (e) { return false; } };
 function pingSetzen(an) { try { if (an) localStorage.setItem(PING, '1'); else localStorage.removeItem(PING); } catch (e) { } SET.pingGefragt = true; saveSet(); $('c-ping').checked = pingAn(); if (an) versionPruefen(); }
@@ -2618,7 +2618,8 @@ function showMenu() {
 }
 function codeInfo() {
   const t = $('s-code').value.trim(), k = t && kumpelLesen(t), el = $('s-code-info');
-  el.textContent = !t ? '' : k ? 'Erkannt: ' + k.worte.join(', ') + ' · Chance ' + k.chance + ' %' : 'Kein Anschluss unter diesem Code.'; return k;
+  if (!t) el.innerHTML = 'Noch keinen? Lies <a href="https://kopfkinok3.github.io/gerds-minigames/matrix-noir/" target="_blank" rel="noopener">Matrix Noir</a>, am Ende bekommst Du Deinen Hacker-Code.';
+  else el.textContent = k ? 'Erkannt: ' + k.worte.join(', ') + ' · Chance ' + k.chance + ' %' : 'Kein Anschluss unter diesem Code.'; return k;
 }
 addEventListener('keydown', e => {
   const tag = (e.target && e.target.tagName) || ''; if (tag === 'INPUT' || tag === 'SELECT') return;
