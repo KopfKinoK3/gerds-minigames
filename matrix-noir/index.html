@@ -82,6 +82,7 @@ button.sel{border:2px solid var(--amber)}
 .spiele{display:flex;justify-content:center;gap:16px} .spiele a{width:130px;background:#000;border:1px solid #1f7a55;border-radius:12px;overflow:hidden;text-align:center;text-decoration:none;color:#3df5a0;padding-bottom:7px} .spiele img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px} .spiele b{display:block;font-size:13px}
 #rechtlich{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px} #rechtlich a{padding:8px 10px;font-size:12px;color:#6b757c;text-decoration:underline}
 #imp{position:absolute;inset:0;z-index:20;background:#000;color:#c9d2d7;padding:40px 28px 28px;display:flex;flex-direction:column;overflow:auto;font:16px/1.7 -apple-system,Helvetica,sans-serif} #imp h1{color:#7dffb5;margin:0 0 20px} #imp p{margin:0 0 22px} #imp a{color:#3df5a0} #imp .ds{font-size:13px;line-height:1.6;color:#8b979d} #imp button{margin-top:auto;flex-shrink:0;background:#3df5a0;border:0;border-radius:8px;color:#04140c;font:700 15px -apple-system,Helvetica,sans-serif;padding:13px}
+.emp{display:flex;flex-direction:column;gap:10px;flex-shrink:0;text-align:center}.emp .pillen,.emp .wege{display:flex;justify-content:center;gap:12px}.emp .wege[hidden]{display:none}.emp .wege a,.emp small a{color:inherit;text-decoration:underline}.emp button.b.pille{flex:0 1 auto;min-width:0;width:auto;margin:0;border:2px solid #2f7bff;border-radius:999px;padding:6px 14px;text-align:center}.emp button.b.pille.rot{border-color:#e0383f}.emp .pille b,.emp .pille small{display:block;line-height:1.3}
 .fuss2{display:flex;justify-content:center;align-items:center;gap:18px} .fuss2 a{color:#1f6f78;font-size:13px}
 #tour{position:absolute;inset:0;z-index:8}
 #spot{position:absolute;border:3px solid var(--cyan);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.76)}
@@ -466,12 +467,22 @@ function jetballFeld(){const j=st.jb;if(!j||j.ok)return;const d=box('<b>Jetball<
 function kalle(){st.paused=true;karte('Kalle Hauer, Kettwig.TV','„Montag? Da saß ich im Hügoloss. Gyros, Ouzo, Knall um halb elf. Hab ich alles der Kripo erzählt, hat keinen interessiert.“',{t:'Weiter',fn:()=>st.paused=false})}
 // ---- Rückmeldung am Ende: direkte Frage, Versand als E-Mail
 const POST='gerdnrw@gmail.com';
-function feedback(unterwegs){if($('imp'))return;const o=document.createElement('div');o.id='imp';o.innerHTML=unterwegs?'<h1>Wie läuft’s?</h1><p>Die Uhr steht so lange.</p>':'<h1>Danke fürs Lesen.</h1><p>Wo hast Du gehangen?</p>';let wahl='';const stand=st.paused;if(unterwegs)st.paused=true;
+// titel gesetzt: Fenster hinter den Pillen, nur Textfeld (Duke 29.12.)
+function feedback(unterwegs,titel){if($('imp'))return;const o=document.createElement('div');o.id='imp';o.innerHTML=titel?'<h1>'+titel+'</h1>'+(unterwegs?'<p>Die Uhr steht so lange.</p>':''):unterwegs?'<h1>Wie läuft’s?</h1><p>Die Uhr steht so lange.</p>':'<h1>Danke fürs Lesen.</h1><p>Wo hast Du gehangen?</p>';let wahl='';const stand=st.paused;if(unterwegs)st.paused=true;
  const knopf=(t,f,c='')=>{const b=document.createElement('button');b.className='b '+c;b.textContent=t;b.onclick=f;o.append(b);return b};
- const w=(unterwegs?['Läuft','Ich komme nicht weiter','Zu viel Warten']:['Nirgends','Ich wusste nicht weiter','Zu viel Warten']).map(t=>knopf(t,()=>{wahl=t;w.forEach(b=>b.classList.toggle('sel',b.textContent===t))}));
+ const w=(titel?[]:unterwegs?['Läuft','Ich komme nicht weiter','Zu viel Warten']:['Nirgends','Ich wusste nicht weiter','Zu viel Warten']).map(t=>knopf(t,()=>{wahl=t;w.forEach(b=>b.classList.toggle('sel',b.textContent===t))}));
  const x=document.createElement('textarea');x.rows=4;x.placeholder='Was ich noch sagen will';x.setAttribute('aria-label','Rückmeldung');o.append(x);
- knopf('Als E-Mail senden',()=>{location.href='mailto:'+POST+'?subject='+encodeURIComponent('Matrix Noir'+(wahl?': '+wahl:''))+'&body='+encodeURIComponent((wahl?(unterwegs?'Unterwegs: ':'Wo ich gehangen habe: ')+wahl+'\n\n':'')+x.value)},'dark');
+ knopf('Als E-Mail senden',()=>{location.href='mailto:'+POST+'?subject='+encodeURIComponent('Matrix Noir'+(titel?': '+titel:wahl?': '+wahl:''))+'&body='+encodeURIComponent((wahl?(unterwegs?'Unterwegs: ':'Wo ich gehangen habe: ')+wahl+'\n\n':'')+x.value)},'dark');
  const a=knopf(POST+' kopieren',()=>{kopiere(POST);a.textContent='Kopiert ✓'});knopf('Schließen',()=>{o.remove();if(unterwegs){st.paused=stand;aktiv=Date.now()}},'neben');$('phone').append(o)}
+// ---- Empfehlen (Duke 29.12.): blaue und rote Pille, am Ende der ersten gehackten Seite und im Epilog
+const SEITE='https://kopfkinok3.github.io/gerds-minigames/matrix-noir/',SEITENTEXT='Matrix Noir, ein Interaktives LitRPG eBook fürs Handy';
+function empfehlKasten(unterwegs){const k=document.createElement('div'),e=encodeURIComponent,pille=(f,o,u)=>'<button class="b pille '+f+'"><b>'+o+'</b><small>'+u+'</small></button>';
+ k.className='box emp';k.dataset.id='emp';k.innerHTML='<b>Gefällt Dir Matrix Noir?</b><div>Wie bei blauer und roter Pille:</div><div>Gefällt es Dir,<br>erzähl es gern weiter.</div><div>Gefällt es Dir nicht,<br>sag es mir ins Gesicht.</div><div class="pillen">'+pille('blau','Blau','gefällt mir')+pille('rot','Rot','gefällt mir nicht')+'</div><div class="wege" hidden></div><small>Natürlich darfst Du mir auch<br><a href="#">sagen, was Dir gefällt</a>.</small>';
+ const wege=k.querySelector('.wege');[['Mail','mailto:?subject='+e('Matrix Noir')+'&body='+e(SEITENTEXT+': '+SEITE)],['WhatsApp','https://wa.me/?text='+e(SEITENTEXT+': '+SEITE)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(SEITE)]].forEach(([n,h])=>{const a=document.createElement('a');a.textContent=n;a.href=h;a.target='_blank';a.rel='noopener';wege.append(a)});
+ // Teilen-Menü des Handys, sonst die drei Links
+ k.querySelector('.blau').onclick=()=>{if(navigator.share)navigator.share({title:'Matrix Noir',text:SEITENTEXT,url:SEITE}).catch(x=>{if(x.name!=='AbortError')wege.hidden=false});else wege.hidden=false};
+ k.querySelector('.rot').onclick=()=>feedback(unterwegs,'Sag es mir ins Gesicht.');
+ k.querySelector('small a').onclick=x=>{x.preventDefault();feedback(unterwegs,'Was gefällt Dir?')};return k}
 function worteSeite(){satz('„Büdchen hat mich beschrieben“, sage ich. Sie wartet auf mehr.');
  box('<b>Ein eBook von Gerhard Schröder im Blackrock 2036-Setting.</b><div class="nach">Ein Hacker-Code merkt sich, wer Du bist und was Du gelernt hast. Am Ende kannst Du ihn kopieren und in ein Joint Game mitnehmen.<br><br>Noch keinen? Dann fragt Dich die Frau aus, und am Ende bekommst Du Deinen.</div>','dash');
  btn('Ich habe noch keinen Hacker',()=>go('antwort1'),'dark oben');
@@ -635,7 +646,7 @@ function hackKnopf(h,erwischt){const key='ana_'+h,hk='h:'+key,label='Inhaltsverz
   ergebnis=document.createElement('div');
   const zeige=zweite=>{ergebnis.className='box '+(r.ok?'tick':'dash');
    let html='<small>Du: Hacken '+r.a+' + Grips '+r.l+(r.c?' + Codegenie '+r.c:'')+(r.t?' + Büdchens Tipp '+r.t:'')+', höchstens '+r.max+' Erfolge (Schleicher)'+(zweite?' · Fehlwürfel neu geworfen':'')+'</small>'+augen(r.ich,true)+'<small>'+r.e+(r.e===1?' Erfolg':' Erfolge')+'</small><small>Host Stufe '+r.x.stufe+' wehrt sich mit '+r.er.length+' Würfeln</small>'+augen(r.er,true)+'<small>'+r.g+(r.g===1?' Erfolg':' Erfolge')+' · Arg +'+r.g+'</small>';
-   if(r.ok){st.zugang[h]=1;(st.war=st.war||{})[h]=1;html+='<div class="nach"><b>Du bist drin.</b></div>';b.remove()}
+   if(r.ok){st.zugang[h]=1;(st.war=st.war||{})[h]=1;html+='<div class="nach"><b>Du bist drin.</b></div>';b.remove();if(Object.keys(st.war)[0]===h&&!$('body').querySelector('.emp'))add(empfehlKasten(true))}
    else html+='<div class="nach"><b>Alarm.</b> Du bist nicht drin, der Host setzt eine Marke auf Dich. Beim nächsten Einbruch wartet sein Ice. Noch einmal versuchen, oder ausstöpseln und den Alarm loswerden.</div>';
    ergebnis.innerHTML=html;
    if(!r.ok&&!zweite&&!erwischt&&st.edge>0){const z=document.createElement('button');z.className='b neben';z.textContent='Glück einsetzen: Fehlwürfel neu (GL '+st.edge+')';z.onclick=()=>{st.edge--;r.ich=r.ich.map(v=>v>4?v:(window.SICHER?6:w6()));r.e=Math.min(r.max,r.ich.filter(v=>v>4).length);r.ok=r.e>r.g;zeige(true);if(r.ok){st.alarm[h]=r.vorher;st.spur[h]=r.spur;drin(h,r.g,key,hk,label,ergebnis)}hud();speichern()};ergebnis.append(z)}};
@@ -808,7 +819,7 @@ blackrock(){zurueck();
 ende(){const e=st.aus||{n:-1};
  if(e.tot){box('<b>Game Over</b><div class="nach">'+e.tot+'</div><div class="nach">Frau Schmidt, später: „Wir sehen uns nicht. Ich kenne Dich nicht.“</div>','dash');nochmal()}
  else{finale(e.n);st.paused=true;btn('Epilog',()=>go('epilog'),'dark')}},
-epilog(){const s=STUFEN[(st.aus||{n:-1}).n];add(document.createElement('h1')).textContent='Epilog';const P0=STORY.P.epilog;satz(P0[0]);satz('Auf den Bildschirmen über den Türen ist es 20 Uhr, und da steht sie. Ohne Sonnenbrille, am Fuß der Treppe vor dem Hügoloss, dem der Abriss schon die halbe Terrasse genommen hat. Unter ihr läuft ein Name durchs Bild: Franziska Röhrich. Sie spricht in die Kamera, als hätte sie nie in einer Nische gesessen.');sendeblatt();if(st.sent.some(c=>c.includes('Ivanov'))){satz('Sie hat seinen Namen gesagt. Seinen Tisch, sein Hotel, seine Firma, live und vor der halben Stadt. Männer wie dieser Ivanov schreiben keine Leserbriefe. Von jetzt an hat die Mafia ein neues Ziel, und es steht gerade noch lächelnd an einer Treppe am See.');if(anrufer()==='ivanov')satz('Und er weiß, in welcher Nische ich gesessen habe.')}gelernt();P0.slice(1).forEach(satz);
+epilog(){const s=STUFEN[(st.aus||{n:-1}).n];add(document.createElement('h1')).textContent='Epilog';const P0=STORY.P.epilog;satz(P0[0]);satz('Auf den Bildschirmen über den Türen ist es 20 Uhr, und da steht sie. Ohne Sonnenbrille, am Fuß der Treppe vor dem Hügoloss, dem der Abriss schon die halbe Terrasse genommen hat. Unter ihr läuft ein Name durchs Bild: Franziska Röhrich. Sie spricht in die Kamera, als hätte sie nie in einer Nische gesessen.');sendeblatt();if(st.sent.some(c=>c.includes('Ivanov'))){satz('Sie hat seinen Namen gesagt. Seinen Tisch, sein Hotel, seine Firma, live und vor der halben Stadt. Männer wie dieser Ivanov schreiben keine Leserbriefe. Von jetzt an hat die Mafia ein neues Ziel, und es steht gerade noch lächelnd an einer Treppe am See.');if(anrufer()==='ivanov')satz('Und er weiß, in welcher Nische ich gesessen habe.')}gelernt();add(empfehlKasten(false));P0.slice(1).forEach(satz);
  zitat('<b>„Merk dir eins, Jung. Trau nie ’nem Reporter, der selber zahlt.“</b>');
  const proz=(x,m)=>' ('+Math.min(100,Math.round(100*x/m))+' %)';
  box('<b>Dein Tag</b><div class="nach">Verdient: '+euro(st.verdient+1000)+' von '+euro(MAXI.geld)+proz(st.verdient+1000,MAXI.geld)+'<br>XP gesammelt: '+st.xpSum+' von '+MAXI.xp+proz(st.xpSum,MAXI.xp)+'<br>Story-Happen: '+st.cards.length+' von '+MAXI.happen+proz(st.cards.length,MAXI.happen)+'<br>Schlagzeile: '+(s?s[0]:'keine')+'</div>');weiter('mitnehmen')},
@@ -907,7 +918,7 @@ function go(v){const bleibt=v===st.view||v==='netz';st.scroll[st.view]=$('body')
  const menu=['netz','krupp','rest','sbahn','kripo','host','cafe','chat','komm','bones','buedchen','modem','crow','apps','akte','blackrock'].includes(v);
  const mx=menu;$('fuss').hidden=!TESTEN||mx||v==='ende'||v==='mitnehmen';$('phone').classList.toggle('matrix',mx);$('phone').classList.toggle('schwarz',v==='start');male(mx?MATRIX:ROMAN);
  $('top').hidden=!st.running||v==='start'||v==='echtzeit';$('handle').hidden=!menu||st.hack;$('body').classList.toggle('pad',menu&&!st.hack);
- V[v]();sprueche(v);weglegbar(v);$('body').scrollTop=bleibt?st.scroll[v]||0:0;if(v==='netz'&&!st.intro){st.intro=true;tour(0)}if(st.running)hud()}
+ V[v]();sprueche(v);weglegbar(v);if(HOSTSICHT.includes(v)&&Object.keys(st.war||{})[0]===(v==='host'?'hotel':v))add(empfehlKasten(true));$('body').scrollTop=bleibt?st.scroll[v]||0:0;if(v==='netz'&&!st.intro){st.intro=true;tour(0)}if(st.running)hud()}
 // Eigene Symbole fürs Seitenmenü, nicht die der Recherche-Arten (Duke 25.12.)
 const MENUBILD={netz:svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
  chat:svg('<path d="M4 5h16v11H10l-5 4v-4H4z"/>'),
@@ -978,7 +989,7 @@ if(''==='#test'){window.SICHER=true;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261228-220810';
+const VERSION='20261229-124421';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
