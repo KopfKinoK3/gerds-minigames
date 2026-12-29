@@ -342,7 +342,7 @@ const glatt=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/
   var ENDEN = ['', 'reuss', 'ivanov', 'frau'];
   var GELDSTUFE = 100;
   /* Spiele als Ja/Nein, Reihenfolge fest, Platz für 10 */
-  var SPIELE = ['mn1', 'mn2', 'jetball', 'magierschach', 'biker'];
+  var SPIELE = ['mn1', 'mn2', 'jetball', 'magierschach', 'biker', 'kripo'];  /* kripo: in Teil 1 auf dem Kripo-Server gewesen (30.12.) */
   /* Feldliste Fassung 1 (MN1 und MN2): [Name, Anzahl Werte]. Ein Teil 3 bekommt eine EIGENE Liste mit eigenem SALZ,
      diese hier nie ändern. figur: 0 noch keine, 1 bis 3. ende2: 0 noch keins, 1 bis 3. fan: 0 keiner, 1 Docker, 2 Haie, 3 beide. */
   var FELDER = [['a1', 3], ['a2', 3], ['ar', 4], ['glueck', 4], ['gelernt', 2]].concat(PROGS)
@@ -435,7 +435,7 @@ function deckerWorte(){if(st.a1i===undefined||st.a2i===undefined)return '';const
  ['schmoeker','toolbox','tarnkappe','ausnutzen','krypta','hammer'].forEach(k=>progs[k]=Math.max(st.progs[k]||0,(g.progs||{})[k]||0));
  return HACKERCODE.schreiben({a1:st.a1i,a2:st.a2i,ar:st.ar,glueck:Math.max(st.edgeMax,g.glueck||2),gelernt:st.codes,progs,deck:g.deck||2,
   ende:!e||e.tot?'':anrufer(),krupp:!!(g.krupp||(st.war&&st.war.krupp)||(st.spur&&st.spur.krupp)),crema:!!(g.crema||(st.done&&st.done.kasseC)),
-  figur:g.figur,klinge:g.klinge,flink:g.flink,ende2:g.ende2,spiele:{...g.spiele,mn1:true,jetball:!!(st.jetball||(g.spiele||{}).jetball)},fan:(g.fan||0)|st.fan,xp:st.karma,geld:st.geld})}
+  figur:g.figur,klinge:g.klinge,flink:g.flink,ende2:g.ende2,spiele:{...g.spiele,mn1:true,jetball:!!(st.jetball||(g.spiele||{}).jetball),kripo:!!((g.spiele||{}).kripo||st.kripo||(st.war&&st.war.kripo))},fan:(g.fan||0)|st.fan,xp:st.karma,geld:st.geld})}
 function deckerLaden(text){const h=HACKERCODE.lesen(text);if(!h)return false;const a=h.a1,b=h.a2,c=(Math.min(4,h.glueck)-2)*2+(h.gelernt?1:0);
  st.geladen=h;st.a1i=a;st.a1=STORY.A1[a][1];st.a2i=b;st.a2=STORY.A2[b][1];st.ar=h.ar;st.edgeMax=st.edge=Math.min(4,h.glueck);st.codes=h.gelernt;
  st.progs={};st.slots=[];Object.entries(h.progs).forEach(([k,n])=>{if(n){st.progs[k]=Math.min(2,n);if(st.slots.length<3)st.slots.push(k)}});
@@ -645,7 +645,7 @@ function hackKnopf(h,erwischt){const key='ana_'+h,hk='h:'+key,label='Inhaltsverz
  else{if(st.laeuft[hk]!==undefined)return add(laufbox(hk,label));
   if(st.zugang[h])return btn(IC.suche+label+'<small>'+(angehalten(hk)||(st.hsf[hk]==='leer'?wuerfel(hk)+'. Nichts gefunden. Noch einmal analysieren.':'Du bist drin: Host analysieren, 10 Min'))+'</small>',()=>{if(hostsuche(key,label))go(st.view)})}
  if(st.zu[h]>st.min)return box(IC.hack+'Host knacken<small>Host gesperrt. Weiter um '+uhrzeit(Math.ceil(st.zu[h]))+' Uhr.</small>','dash');
- if(h==='kripo'&&st.pw)return btn(IC.offen+'Mit Passwort anmelden<small>„Hafenhaie2036“: kein Hack, kein Arg, kein Ice</small>',()=>{st.zugang[h]=1;delete st.alarm[h];speichern();go(st.view)});
+ if(h==='kripo'&&st.pw)return btn(IC.offen+'Mit Passwort anmelden<small>„Hafenhaie2036“: kein Hack, kein Arg, kein Ice</small>',()=>{st.zugang[h]=1;st.kripo=1;delete st.alarm[h];speichern();go(st.view)});
  if(st.ruhe>st.min)return box(IC.hack+'Host knacken<small>Nach dem Ausstöpseln: Pause. Weiter um '+uhrzeit(Math.ceil(st.ruhe))+' Uhr.</small>','dash');
  let ergebnis;
  btn(IC.hack+'Host knacken<small>'+(st.inhalt[h]?'zurück in den Host':'danach 10 Min Analyse')+'</small>',ev=>{const b=ev.currentTarget;if(!st.hackinfo&&!window.SICHER)return karte('Dein erster Hack',HACKINFO,{t:'Verstanden, hacken',fn:()=>{st.hackinfo=1;b.click()}},'Noch nicht');
@@ -997,7 +997,7 @@ if(''==='#test'){window.SICHER=true;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261229-141226';
+const VERSION='20261229-154630';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
