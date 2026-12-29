@@ -212,7 +212,7 @@ function bericht(n,txt){st.frage=n;nachricht(FS,txt,true);st.edge=st.edgeMax;cro
 function nachhaken(n){if(st.frage===n)nachricht(FS,'Ich warte. Ohne Bericht gibt es keinen Abschlag.',true)}
 const jetball=x=>()=>nachricht('Kalle Hauer',x,false),jonas=x=>()=>nachricht('Jonas Berger · Kettwig TV',x,false);
 const PLAN=[
- [870,()=>nachricht('Büdchen','Na, sitzt sie noch da? Wenn Du was findest, das Geld wert ist: Ich kaufe. Und ich frage nicht, wem Du es sonst versprochen hast. Du findest mich im Handy.',true)],
+ [870,()=>nachricht('Büdchen','Na, sitzt sie noch da? Wenn Du was findest, das Geld wert ist: Ich kaufe. Und ich frage nicht, wem Du es sonst versprochen hast. Du findest mich im Nixphone.',true)],
  [885,()=>nachricht(FS,'Sind Sie drin? Was wissen Sie zur Verabredung am See?',true)],
  [900,jonas('In eigener Sache: Die Ruhr News sind seit heute Hamburger. Kettwig TV bleibt, wo es hingehört.')],
  [930,jonas('Söldnertruppe Molot steht 200 Kilometer vor Moskau.')],
@@ -342,7 +342,7 @@ const glatt=x=>x.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/
   var ENDEN = ['', 'reuss', 'ivanov', 'frau'];
   var GELDSTUFE = 100;
   /* Spiele als Ja/Nein, Reihenfolge fest, Platz für 10 */
-  var SPIELE = ['mn1', 'mn2', 'jetball', 'magierschach', 'biker', 'kripo'];  /* kripo: in Teil 1 auf dem Kripo-Server gewesen (30.12.) */
+  var SPIELE = ['mn1', 'mn2', 'jetball', 'magierschach', 'biker', 'kripo', 'spez_suche', 'spez_kampf'];  /* kripo: in Teil 1 auf dem Kripo-Server gewesen; spez_*: Spezialisierungen aus Teil 2 (30.12.). Reihenfolge nie ändern. */
   /* Feldliste Fassung 1 (MN1 und MN2): [Name, Anzahl Werte]. Ein Teil 3 bekommt eine EIGENE Liste mit eigenem SALZ,
      diese hier nie ändern. figur: 0 noch keine, 1 bis 3. ende2: 0 noch keins, 1 bis 3. fan: 0 keiner, 1 Docker, 2 Haie, 3 beide. */
   var FELDER = [['a1', 3], ['a2', 3], ['ar', 4], ['glueck', 4], ['gelernt', 2]].concat(PROGS)
@@ -540,7 +540,7 @@ function text(k){STORY.P[k].forEach(x=>{const p=document.createElement('p');p.te
 function seite(k,halb=true){pic('cafe','Nische drei',halb);text(k)}
 function weiter(v,t='Weiter'){btn(t,()=>go(v),'dark')}
 function zurueck(){btn('Zurück zur Recherche',()=>go('netz'),'dark zur')}
-function zumKomm(){btn('Zurück zum Handy',()=>go('komm'),'dark zur')}
+function zumKomm(){btn('Zurück zum Nixphone',()=>go('komm'),'dark zur')}
 // Jeder Ort nur einmal, auch wenn zwei Suchen auf denselben Server führen (Duke 25.12.)
 function ort(t,fn){if($('body').querySelector('[data-ort="'+t+'"]'))return;btn(IC.ort+t,fn).dataset.ort=t}
 function antworten(liste,key,ziel){liste.forEach((a,i)=>btn(a[0]+'<small>'+a[1]+'</small>',()=>{st[key]=a[1];st[key+'i']=i;go(ziel)},'wahl'))}
@@ -840,7 +840,7 @@ const W=(k,w)=>'<a data-g="'+k+'">'+w+'</a>';
 const TOUR=[
  ['.ort','<b>Das Netz ist Dein Revier.</b><br>Tipp auf eine Suche. Was sie findet, führt Dich zu Orten und ihrem '+W('host','Host')+'. Offenes liest Du, Gesichertes musst Du '+W('hacken','hacken')+'. Funde bringen '+W('karma','XP')+'.'],
  ['#top','<b>Oben hast Du alles im Blick.</b><br>Der Countdown läuft bis zur Abgabe um 19:45 Uhr, darunter steht die Uhrzeit. Daneben stehen Dein Geld, Deine '+W('karma','XP')+', Dein Glück ('+W('edge','GL')+') und der Arg ('+W('ow','A')+').<br><br>Jeder Hack treibt der Arg nach oben, und wird er zu hoch, fliegst Du auf, sofern Du nicht vorher ans '+W('aus','Ausstöpseln')+' denkst.<br><br>Unterstrichene Wörter kannst Du antippen.'],
- ['#handle','<b>Der Griff rechts am Rand.</b><br><b>Chat:</b> Hier meldet sich Deine Auftraggeberin.<br><b>Handy:</b> Hier stecken Deine Leute. <b>Crow</b> geht für Dich hin, wo kein Kabel reicht. <b>Büdchen</b> kauft, was Du weißt. <b>Modem</b> tauscht XP gegen Tricks. <b>Bones</b> sitzt in der Gerichtsmedizin.<br><b>'+W('apps','App-Store')+':</b> Programme für Dein Tablet, von denen drei gleichzeitig darauf passen.<br><b>Akte:</b> Alles, was Du gelesen hast, auch der Schnellhefter. Hier gibst Du Deine Hinweise ab, bevor der Countdown bei null ist.<br><br>Und wenn was hakt: Unter <b>Handy</b> steht <b>Gerd</b>. Der hat das hier geschrieben, schreib ihm.']];
+ ['#handle','<b>Der Griff rechts am Rand.</b><br><b>Chat:</b> Hier meldet sich Deine Auftraggeberin.<br><b>Nixphone:</b> Hier stecken Deine Leute. <b>Crow</b> geht für Dich hin, wo kein Kabel reicht. <b>Büdchen</b> kauft, was Du weißt. <b>Modem</b> tauscht XP gegen Tricks. <b>Bones</b> sitzt in der Gerichtsmedizin.<br><b>'+W('apps','App-Store')+':</b> Programme für Dein Tablet, von denen drei gleichzeitig darauf passen.<br><b>Akte:</b> Alles, was Du gelesen hast, auch der Schnellhefter. Hier gibst Du Deine Hinweise ab, bevor der Countdown bei null ist.<br><br>Und wenn was hakt: Unter <b>Nixphone</b> steht <b>Gerd</b>. Der hat das hier geschrieben, schreib ihm.']];
 const G={
  zeit:['Countdown','So viel Zeit bleibt Dir noch, bis Deine Hinweise abgegeben sein müssen. Die Uhr läuft in Echtzeit.'],
  karma:['XP','Erfahrung, die Du für Hinweise bekommst, die den Fall voranbringen. Beim Mentor Modem tauschst Du sie gegen mehr Glück oder neue Stärken.'],
@@ -849,7 +849,7 @@ const G={
  aus:['Ausstöpseln','Du trennst selbst die Verbindung zur Matrix. Der Arg geht zurück auf 0, Du bist aber aus dem Host heraus und brauchst 30 Minuten Pause, bevor Du wieder hacken kannst.'],
  host:['Host','Ein Server in der Matrix, zum Beispiel der eines Hotels. Darin liegen Dateien, manche offen, manche gesichert.'],
  hacken:['Hacken','Du verschaffst Dir ohne Erlaubnis Zugriff. Dafür wird gewürfelt, und der Arg steigt.'],
- apps:['Apps','Programme für Dein Tablet, legale und illegale, gekauft im Handy. Umladen geht nur, wenn Du nicht gerade hackst.']
+ apps:['Apps','Programme für Dein Tablet, legale und illegale, gekauft im Nixphone. Umladen geht nur, wenn Du nicht gerade hackst.']
 };
 function popup(k){const o=$('pop');o.replaceChildren();const d=document.createElement('div');d.className='karte';
  d.innerHTML='<b>'+G[k][0]+'</b><div>'+G[k][1]+'</div>';const b=document.createElement('button');b.className='b dark';b.textContent='Verstanden';b.onclick=()=>o.hidden=true;d.append(b);o.append(d);o.hidden=false}
@@ -936,7 +936,7 @@ const MENUBILD={netz:svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c
  blackrock:svg('<path d="M5 21 10 8h4l5 13M8 16h8M12 8V3M9 5h6"/><circle cx="12" cy="8" r="2.5"/>'),
  instant:svg('<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>')};
 $('handle').onclick=()=>{st.menu=true;const d=$('drawer');d.replaceChildren();
- [['✕',null],['Recherche','netz'],['Chat'+(st.ungelesen?' ('+st.ungelesen+')':''),'chat'],['Handy','komm'],['App-Store','apps'],['Akte','akte'],['Hilfe','hilfe'],['Über mich','blackrock'],...(TESTEN?[['Test: Instant '+(st.instant?'an':'aus'),'instant']]:[])].forEach(([t,v])=>{const b=document.createElement('button');b.innerHTML=(v==='akte'?IC.akte:MENUBILD[v]||'')+t;b.onclick=()=>v==='sprung'?(d.hidden=true,vorspulen()):v==='instant'?(st.instant=!st.instant,d.hidden=true):v==='hilfe'?fuehrung():v?go(v):d.hidden=true;d.append(b)});const p=document.createElement('button');p.innerHTML=MENUBILD.netz+'Update-Ping: '+(pingAn()?'an':'aus');p.onclick=()=>{pingSetzen(!pingAn());d.hidden=true};d.append(p);d.hidden=false};
+ [['✕',null],['Recherche','netz'],['Chat'+(st.ungelesen?' ('+st.ungelesen+')':''),'chat'],['Nixphone','komm'],['App-Store','apps'],['Akte','akte'],['Hilfe','hilfe'],['Über mich','blackrock'],...(TESTEN?[['Test: Instant '+(st.instant?'an':'aus'),'instant']]:[])].forEach(([t,v])=>{const b=document.createElement('button');b.innerHTML=(v==='akte'?IC.akte:MENUBILD[v]||'')+t;b.onclick=()=>v==='sprung'?(d.hidden=true,vorspulen()):v==='instant'?(st.instant=!st.instant,d.hidden=true):v==='hilfe'?fuehrung():v?go(v):d.hidden=true;d.append(b)});const p=document.createElement('button');p.innerHTML=MENUBILD.netz+'Update-Ping: '+(pingAn()?'an':'aus');p.onclick=()=>{pingSetzen(!pingAn());d.hidden=true};d.append(p);d.hidden=false};
 function vorspulen(){const n=PLAN.find(([m],i)=>!st.ev[i]&&m>st.min);if(n)tick((n[0]-st.min)*60+1)}
 function karte(titel,text,knopf,nein){const o=$('pop');o.replaceChildren();const d=document.createElement('div');d.className='karte';d.innerHTML='<b>'+titel+'</b><div>'+text+'</div>';const b=document.createElement('button');b.className='b dark';b.textContent=knopf.t;b.onclick=()=>{o.hidden=true;if(knopf.fn)knopf.fn()};d.append(b);if(nein){const x=document.createElement('button');x.className='b';x.textContent=nein;x.onclick=()=>o.hidden=true;d.append(x)}o.append(d);o.hidden=false}
 function halt(){st.paused=true;karte('Pause','Die Uhr steht.',{t:'Weiterspielen',fn:()=>st.paused=false})}
@@ -992,12 +992,12 @@ if(''==='#test'){window.SICHER=true;
  const schritte=ts=>ts.forEach(tap);
  try{schritte(['Weiter','Start','Weiter','Weiter','Weiter','Büdchen hat nichts','Ich komme rein','Weiter','Dann schlage','So bin ich','Weiter','Reden wir über Geld','Abgemacht','An die Arbeit','Stecker rein','Weiter','Weiter','Alles klar','☰','Akte','Zurück zur Recherche','„Restaurant']);
   const lang=st.laeuft.rest>=20;tick(61);const fertig=st.found.rest===1&&!laufend()&&lang;
-  schritte(['Restaurant Hügoloss','Host knacken']);tick(1801);schritte(['Reservierungsbuch']);tick(61);schritte(['Zurück','Hotel Hügel','Host knacken']);tick(1801);schritte(['Reservierung Tisch']);tick(61);st.geld+=500;st.found.kripo=1;schritte(['Ausstöpseln','☰','Handy','Bones','Tausend','☰','Akte','Bissform','Herr Ivanov','Endabgabe','Ja, abgeben']);const ende3=st.aus&&st.aus.n===2&&st.verdient===3000;st.aus=null;st.paused=false;go('netz');
+  schritte(['Restaurant Hügoloss','Host knacken']);tick(1801);schritte(['Reservierungsbuch']);tick(61);schritte(['Zurück','Hotel Hügel','Host knacken']);tick(1801);schritte(['Reservierung Tisch']);tick(61);st.geld+=500;st.found.kripo=1;schritte(['Ausstöpseln','☰','Nixphone','Bones','Tausend','☰','Akte','Bissform','Herr Ivanov','Endabgabe','Ja, abgeben']);const ende3=st.aus&&st.aus.n===2&&st.verdient===3000;st.aus=null;st.paused=false;go('netz');
   st.ow=1;tick(900);const zeit=st.ow>=3;st.ow=39;go('kripo');st.ow=40;tick(1);const sperre=st.zu.kripo>st.min&&st.ow===0;st.zu={};st.ruhe=0;$('pop').hidden=true;const ok=ende3,titel=st.gelesen.map(g=>g[0]).join('|');go('netz');st.found.foto=st.found.sperre=1;go('kripo');tap('Host knacken');tick(1801);tap('Einsatzprotokoll');tick(61);const neben=st.gelesen.some(g=>g[0].includes('Einsatzprotokoll'));delete st.found.sperre;SPEZIELL.push('sperre');suche('sperre');SPEZIELL.pop();const spez=st.laeuft.sperre>=900;tap('Suche abbrechen');const ab=!laufend()&&spez;$('handle').click();tap('Über mich');const br=st.view==='blackrock';st.found.name=st.found.kripo=1;go('netz');$('body').scrollTop=200;const y=$('body').scrollTop;go('netz');const haelt=y>0&&$('body').scrollTop===y;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261229-154630';
+const VERSION='20261229-201157';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
