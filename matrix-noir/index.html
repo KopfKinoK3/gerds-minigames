@@ -35,7 +35,7 @@ small{display:block;color:var(--muted);font-size:inherit}button.dark small{color
 button.wahl{font:16px/1.55 "Iowan Old Style",Palatino,Georgia,serif}
 button.wahl small{font:16px/1.45 -apple-system,Helvetica,sans-serif;color:var(--cyan);margin-top:8px}
 button.dark{background:var(--amber);border-color:var(--amber);color:var(--auf);font-weight:700;text-align:center;margin-top:auto;padding:13px}
-button.neben{background:transparent;border:1px solid var(--cyan);color:var(--cyan);text-align:center;align-self:center;border-radius:20px;padding:6px 18px;font-size:13px}
+button.neben{background:transparent;border:1px solid #3df5a0;color:#3df5a0;text-align:center;align-self:center;border-radius:20px;padding:6px 18px;font-size:13px}
 button.sel{border:2px solid var(--amber)}
 .dash{border-style:dashed}.tick{border-color:var(--cyan)}
 
@@ -79,7 +79,7 @@ button.sel{border:2px solid var(--amber)}
 #body:has(.ausweis){gap:9px} #body:has(.ausweis) p{font-size:15px;line-height:1.5} #body:has(.ausweis) p a{color:#1f6f78;font-weight:700} #body:has(.ausweis) h1{margin:0}
 #body:has(.ausweis) :is(.ausweis,.spiele){width:276px;max-width:100%;align-self:center;box-sizing:border-box}
 #body:has(.ausweis) .box.ausweis{margin-top:12px} #body:has(.ausweis) .spiele{margin-bottom:14px}
-#body .box.ausweis{background:#14181c;border:2px solid #3df5a0;border-radius:14px;color:#d5e2e8;padding:10px 14px 12px} .ausweis small{font-size:10px;letter-spacing:.3em;color:#3df5a0} .ausweis>b{display:block;font:700 15px/1.45 ui-monospace,Menlo,monospace;margin:5px 0 9px} .ausweis .kopie{display:block;width:100%;background:#3df5a0;color:#04140c;border:0;border-radius:8px;padding:8px;font:700 14px -apple-system,Helvetica,sans-serif;cursor:pointer}
+#body .box.ausweis{background:#14181c;border:2px solid #3df5a0;border-radius:14px;color:#d5e2e8;padding:10px 14px 12px} .ausweis small{font-size:10px;letter-spacing:.3em;color:#3df5a0} .ausweis>b{display:block;font:700 15px/1.45 ui-monospace,Menlo,monospace;margin:5px 0 9px} .ausweis .kopie{display:block;width:100%;background:#3df5a0;color:#04140c;border:0;border-radius:8px;padding:8px;font:700 14px -apple-system,Helvetica,sans-serif;cursor:pointer} .ausweis .paar{display:flex;gap:8px} .ausweis .paar .kopie{flex:1}
 .spiele{display:flex;justify-content:center;gap:16px} .spiele a{width:130px;background:#000;border:1px solid #1f7a55;border-radius:12px;overflow:hidden;text-align:center;text-decoration:none;color:#3df5a0;padding-bottom:7px} .spiele img{display:block;width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px} .spiele b{display:block;font-size:13px}
 #rechtlich{position:absolute;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px} #rechtlich a{padding:8px 10px;font-size:12px;color:#6b757c;text-decoration:underline}
 #imp{position:absolute;inset:0;z-index:20;background:#000;color:#c9d2d7;padding:40px 28px 28px;display:flex;flex-direction:column;overflow:auto;font:16px/1.7 -apple-system,Helvetica,sans-serif} #imp h1{color:#7dffb5;margin:0 0 20px} #imp p{margin:0 0 22px} #imp a{color:#3df5a0} #imp .ds{font-size:13px;line-height:1.6;color:#8b979d} #imp button{margin-top:auto;flex-shrink:0;background:#3df5a0;border:0;border-radius:8px;color:#04140c;font:700 15px -apple-system,Helvetica,sans-serif;padding:13px}
@@ -291,7 +291,8 @@ function gelernt(){const e=st.epi||(st.epi=erkenntnisse());
 const MAXI={geld:16900,xp:37,happen:6};
 function nochmal(spruch=true){st.paused=true;
  const w=deckerWorte();if(w){const t=w.split('-'),d=box('<small>HACKER-AUSWEIS · 2036</small><b>'+t.slice(0,2).join('-')+'<br><span>'+t.slice(2).join('-')+'</span></b>','ausweis');
-  const b=document.createElement('button');b.className='kopie';b.textContent='Code kopieren';b.onclick=()=>{kopiere(w);b.textContent='Kopiert ✓'};d.append(b);
+  const b=document.createElement('button');b.className='kopie';b.textContent='Copy Code';b.onclick=()=>{kopiere(w);b.textContent='Kopiert ✓'};const p=document.createElement('div');p.className='paar';p.append(b);d.append(p);
+  const m=document.createElement('button');m.className='kopie';m.textContent='Mail me Code';m.onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('Mein Hacker-Code für Matrix Noir')+'&body='+encodeURIComponent('Mein Hacker-Code: '+w+'\n\nGut aufheben, er gilt für das nächste Joint Game.\n\nMatrix Noir: '+SEITE)};p.append(m);
   const k=(u,bild,n)=>'<a href="https://kopfkinok3.github.io/gerds-minigames/'+u+'/" target="_blank" rel="noopener"><img src="'+IMG[bild]+'" alt=""><b>'+n+' ▸</b></a>';
   add(document.createElement('div')).outerHTML='<div class="spiele">'+k('magierschach','spielms','Magierschach')+k('jetball','spieljb','Jetball')+'</div>'}
  if(spruch)zitat('Noch ein Durchgang? Du hast nicht alles gesehen.','schluss');
@@ -807,7 +808,7 @@ apps(){zurueck();box('<b>App-Store</b><small>'+slottext()+'<br>Du hast '+euro(st
   if(!stufe)knopf('Kaufen, '+euro(preis),()=>{if(!zahlen(preis))return;st.progs[k]=1;laden();go('apps')});
   else{knopf(geladen?'Entladen':'Laden',()=>{if(geladen)st.slots.splice(st.slots.indexOf(k),1);else if(st.slots.length<3)laden();else return karte('Kein Platz','Entlade zuerst ein anderes Programm.',{t:'Verstanden'});go('apps')});
    if(stufe===1&&auf)knopf('Stufe 2, '+euro(auf),()=>{if(!zahlen(auf))return;st.progs[k]=2;go('apps')})}})},
-akte(){zurueck();box(IC.akte+'Deine Hinweise ('+st.pick.length+'/3)'+(st.frage?'<small>Frau Schmidt wartet auf den Zwischenbericht. Tipp bis zu drei Hinweise an, dann auf „Zwischenbericht senden“.</small>':'<small>Tipp bis zu drei Hinweise an.</small>'),'dash');
+akte(){zurueck();box(IC.akte+'Deine Hinweise ('+st.pick.length+'/3)'+(st.frage?'<small>Frau Schmidt wartet auf den Zwischenbericht. Tipp bis zu drei Hinweise an, dann auf „Zwischenbericht senden“.</small>':'<small>Tipp bis zu drei Hinweise an.</small>')+'<small>Du musst nicht bis 19:45 Uhr warten: Wenn Du meinst, die besten Hinweise zu haben, mach die Endabgabe.</small>','dash');
  if(!st.cards.length)box('Noch nichts gefunden.');
  st.cards.forEach(c=>btn(c+(st.sent.includes(c)?'<small>schon geschickt</small>':'')+(st.verkauft.includes(c)?'<small>an Büdchen verkauft</small>':''),()=>{const i=st.pick.indexOf(c);if(i>=0)st.pick.splice(i,1);else if(st.pick.length<3)st.pick.push(c);go('akte')},st.pick.includes(c)?'sel':''));
  if(st.frage)btn('Zwischenbericht senden',()=>{if(st.pick.length)zwischenbericht()},'dark oben');
@@ -996,7 +997,7 @@ if(''==='#test'){window.SICHER=true;
   const motor=motortest();document.title='TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261229-131052';
+const VERSION='20261229-141226';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
