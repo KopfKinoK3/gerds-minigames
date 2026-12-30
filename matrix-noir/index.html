@@ -518,7 +518,8 @@ const PATCH=V12
 const MODUS='matrix-noir-modus';
 const storyAn=()=>{try{return localStorage.getItem(MODUS)==='story'}catch(e){return false}};
 const modusWahl=()=>wahlen(['Realtime-Mode','Story-Mode'],()=>storyAn()?1:0,i=>{try{i?localStorage.setItem(MODUS,'story'):localStorage.removeItem(MODUS)}catch(e){}});
-function neuesFenster(){let weg=false;try{weg=localStorage.getItem(NEUES)===NEUES_NR}catch(e){}if(weg||''!==''||$('neues'))return;
+// Wer zum ersten Mal da ist, hat nichts verpasst: nur zeigen, wenn ein Stand oder ein früheres Fenster gemerkt ist (Duke 30.12.)
+function neuesFenster(){let weg=false;try{const war=localStorage.getItem(NEUES);weg=war===NEUES_NR;if(war===null&&localStorage.getItem(SPEICHER)===null){localStorage.setItem(NEUES,NEUES_NR);weg=true}}catch(e){}if(weg||''!==''||$('neues'))return;
  const o=document.createElement('div');o.id='neues';o.innerHTML='<div class="kasten patch"><b class="titel">Neu in dieser Fassung</b>'+V12+'<p>Unter <b>Update</b> im Menü kannst Du jederzeit wechseln.</p></div>';o.firstChild.append(modusWahl());
  const b=document.createElement('button');b.className='ok';b.textContent='Verstanden';b.onclick=()=>{try{localStorage.setItem(NEUES,NEUES_NR)}catch(e){}o.remove()};o.firstChild.append(b);$('phone').append(o)}
 function worteSeite(){satz('„Büdchen hat mich beschrieben“, sage ich. Sie wartet auf mehr.');
@@ -1037,7 +1038,7 @@ if(''==='#test'){window.SICHER=true;
   const motor=motortest(),story=storytest();document.title=story!==true?'TEST '+story:'TEST '+(motor===true&&ok&&br&&haelt&&ab&&neben&&fertig&&zeit&&sperre&&titel.includes('Schnellhefter')&&titel.includes('Tisch 5')&&titel.includes('Bones')?'OK':'FALSCH '+[motor,ok,haelt,ab,neben,fertig,zeit,sperre,y,titel])}catch(e){document.title='TEST '+e.message}
 }
 // Neue Fassung? (Duke 27.12.) Beim Start, beim Zurückholen und alle 6 Stunden version.json fragen. Nie von selbst neu laden.
-const VERSION='20261230-184145';
+const VERSION='20261230-232434';
 const ZULETZT='matrix-noir-ping-zuletzt';
 function versionPruefen(){if(!/^https?:$/.test(location.protocol)||!pingAn()||document.getElementById('neufassung'))return;try{if(Date.now()-localStorage.getItem(ZULETZT)<3*864e5)return;localStorage.setItem(ZULETZT,Date.now())}catch(e){return}
  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.v||j.v===VERSION||document.getElementById('neufassung'))return;
